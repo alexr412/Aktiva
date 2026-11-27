@@ -23,7 +23,6 @@ import {
     Copy,
     Check,
     FolderPlus,
-    MoreHorizontal,
     Share2,
     ThumbsUp,
     ThumbsDown,
@@ -32,7 +31,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { Place, Activity, Review } from '@/lib/types';
 import { ActivityInfoSheet } from './activity-info-sheet';
 import { useFavorites } from '@/contexts/favorites-context';
@@ -517,6 +515,15 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
                             <Bookmark className={cn("h-4 w-4 shrink-0", isFavorite && "fill-current")} />
                             <span className="whitespace-nowrap truncate">{isFavorite ? (language === 'de' ? 'Gespeichert' : 'Saved') : (language === 'de' ? 'Speichern' : 'Save')}</span>
                         </Button>
+                        <Button
+                            onClick={() => setIsSaveToCollectionOpen(true)}
+                            variant="ghost"
+                            aria-haspopup="dialog"
+                            className="text-muted-foreground hover:text-foreground"
+                        >
+                            <FolderPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span className="whitespace-nowrap truncate">{language === 'de' ? 'Zur Liste' : 'Add to list'}</span>
+                        </Button>
                         <Button 
                             onClick={handleSharePlace}
                             variant="ghost"
@@ -525,30 +532,6 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
                             <Share2 className="h-4 w-4 shrink-0" />
                             <span className="whitespace-nowrap truncate">{language === 'de' ? 'Teilen' : 'Share'}</span>
                         </Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={language === 'de' ? 'Weitere Optionen' : 'More options'}
-                                    className="text-muted-foreground hover:text-foreground"
-                                >
-                                    <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="end"
-                                side="top"
-                                onCloseAutoFocus={(event) => {
-                                    if (isSaveToCollectionOpen) event.preventDefault();
-                                }}
-                            >
-                                <DropdownMenuItem onSelect={() => setIsSaveToCollectionOpen(true)} className="min-h-11">
-                                    <FolderPlus className="h-4 w-4" aria-hidden="true" />
-                                    {language === 'de' ? 'In Liste speichern' : 'Save to list'}
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
                     </div>
 
                     {/* Show community feedback once a rating is available. */}

@@ -65,8 +65,8 @@
 .activityRow .join { height:40px; border-radius:11px; background:#2d6b50; color:#fff; font-weight:600; box-shadow:none; }
 .activityRow .join:hover { background:#24583f; }
 .activityRow .join:disabled { background:var(--detail-soft); color:var(--detail-muted); }
-.tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) 44px; gap:6px; margin-top:20px; padding-top:12px; border-top:1px solid var(--detail-border); }
-.tools > button { min-width:0; padding:0 7px; height:44px; border-radius:10px; font-size:12px; font-weight:500; }
+.tools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:20px; padding-top:12px; border-top:1px solid var(--detail-border); }
+.tools > button { min-width:0; gap:6px; padding:0 7px; height:44px; border-radius:10px; font-size:12px; font-weight:500; }
 .tools > button:hover { background:var(--detail-soft); }
 .summary { color:var(--detail-muted); }
 .summary > button { min-height:34px; font-size:11px; }
