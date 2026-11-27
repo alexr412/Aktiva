@@ -259,6 +259,8 @@ export function ActivaMap({
     try {
       observer.observe(container);
 
+      // The explicit URL lets Next emit the v6 worker as a versioned same-origin asset.
+      maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
       map = new maplibregl.Map({
         container: container,
         style: styleUrl,
@@ -276,13 +278,13 @@ export function ActivaMap({
       };
       styleDataHandlerRef.current = handleStyleData;
 
-      const handleMissingImage = (e: { id: string }) => {
+      const handleMissingImage = (id: string) => {
         if (!map) return;
-        handleOptionalMissingImage(map, e);
+        handleOptionalMissingImage(map, { id });
       };
 
       map.on('styledata', handleStyleData);
-      map.on('styleimagemissing', handleMissingImage);
+      map.setMissingStyleImageResolver(handleMissingImage);
 
       map.on('load', () => {
         const activeMap = map;
