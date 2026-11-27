@@ -1,0 +1,140 @@
+# Activa Android – erster Release
+
+Stand: 27. November 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
+sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigegeben ist.
+
+## Festgelegte Version
+
+- Mindestalter: **16 Jahre**. Das Geburtsdatum wird bei Registrierung, Onboarding
+  und fehlenden Angaben bestehender Konten abgefragt. Dies ist eine Selbstauskunft.
+- Kostenloser Start. Premium-Käufe liefern keinen erfolgreichen Kauf zurück;
+  im Upgrade-Dialog werden keine kostenpflichtigen Angebote angezeigt.
+- Web-Ursprung: `https://aktiva-six.vercel.app/`.
+- Android-Paket: `app.aktiva.social`, Version `1.0.0`, Versionscode `1`.
+- Android API 36, Mindestversion API 23. Trusted Web Activity mit Chrome/Custom Tabs.
+- Die Paketkennung vor dem ersten Play-Upload prüfen: Nach Veröffentlichung kann
+  sie für dieselbe Play-App nicht mehr geändert werden.
+
+## Android-Build und Signierung
+
+```powershell
+# Nur beim ersten Mal; ersetzt niemals einen vorhandenen Schlüssel.
+.\scripts\build-android-release.ps1 -InitializeUploadKey
+# Alle weiteren Builds:
+.\scripts\build-android-release.ps1
+```
+
+Voraussetzungen: JDK 17 oder neuer, Android SDK, `android/local.properties` mit
+lokalem SDK-Pfad. Gradle-Wrapper und dessen Prüfsumme sind im Repository enthalten.
+
+Ergebnisse:
+
+- Play-Upload: `android/app/build/outputs/bundle/release/app-release.aab`
+- Direkter Gerätetest: `android/app/build/outputs/apk/release/app-release.apk`
+- Lint: `android/app/build/reports/lint-results-release.html`
+
+`/.release-secrets/` enthält den Uploadschlüssel und die zugehörigen Kennwörter.
+Beide Dateien zusammen sicher außerhalb des Rechners sichern. Sie sind aus Git
+ausgeschlossen und dürfen weder in ein Ticket noch in den Store hochgeladen werden.
+
+`public/.well-known/assetlinks.json` enthält ausschließlich den öffentlichen
+Zertifikatsfingerabdruck. Nach Aktivierung von **Play App Signing** muss zusätzlich
+der SHA-256-Fingerabdruck des **App-Signaturschlüssels von Google Play** eingetragen
+werden. Der Uploadschlüssel allein reicht für die aus dem Store installierte App
+nicht aus. Bis die Zuordnung verifiziert ist, kann eine Browserleiste sichtbar sein.
+
+## Entwurf für den Store-Eintrag
+
+Name: **Activa – Gemeinsam aktiv**
+
+Kurzbeschreibung:
+
+> Entdecke Orte, plane gemeinsame Aktivitäten und lerne neue Leute kennen.
+
+Beschreibung:
+
+> Etwas unternehmen macht zusammen mehr Spaß. Mit Activa entdeckst du Orte in
+> deiner Umgebung und findest Ideen für gemeinsame Freizeitaktivitäten.
+>
+> Suche nach Cafés, Parks und Freizeitangeboten. Plane ein Treffen mit Ort und
+> Termin oder schließe dich einer vorhandenen Aktivität an. Im gemeinsamen Chat
+> könnt ihr die Details besprechen. Lieblingsorte kannst du speichern und in
+> persönlichen Listen sammeln.
+>
+> Der erste kuratierte Stadtkatalog startet in Bremerhaven. Die Verfügbarkeit und
+> Qualität von Ortsdaten kann je nach Region variieren. Illustrationen zeigen
+> beispielhafte Aktivitäten und sind keine Fotos der konkreten Orte.
+>
+> Activa ist ab 16 Jahren verfügbar und startet kostenlos. Standortzugriff ist
+> für Vorschläge in deiner Nähe vorgesehen; du kannst auch eine Stadt auswählen.
+> Triff neue Personen zunächst an einem öffentlichen Ort.
+
+Kategorie-Vorschlag: Soziale Netzwerke. Die endgültige Auswahl und sämtliche
+Play-Erklärungen müssen zum tatsächlich ausgelieferten Funktionsumfang passen.
+
+## Öffentliche Pflichtinformationen
+
+- Datenschutz: `https://aktiva-six.vercel.app/privacy`
+- Konto-/Datenlöschung: `https://aktiva-six.vercel.app/privacy?view=delete-account#konto-loeschen`
+- Kinderschutzstandards: `https://aktiva-six.vercel.app/terms?view=child-safety#kinderschutz`
+- Nutzungsbedingungen: `https://aktiva-six.vercel.app/terms`
+- Support: `roetzbusiness@gmail.com`
+
+Die Texte benötigen die abschließende Prüfung des Betreibers. Insbesondere
+Aufbewahrungsfristen, internationale Verarbeitung, Auskunft/Löschung und der
+praktische Ablauf von Missbrauchs-/Kinderschutzmeldungen müssen stimmen.
+Gemeinsame Chatverläufe und historische Aktivitätsaufzeichnungen werden noch
+nicht vollständig automatisch gelöscht; die öffentliche Löschinformation nennt
+deshalb zusätzlich den Kontakt zur Prüfung zugehöriger Daten.
+
+## Vor dem öffentlichen Release noch erforderlich
+
+1. Auf einem echten Android-Gerät prüfen: Google-Anmeldung, Altersabfrage,
+   Standortfreigabe und manuelle Stadtwahl, Spots/Filter, Treffen erstellen und
+   beitreten, Chat, Melden/Blockieren, Speichern/Listen, Abmelden und Kontolöschung
+   mit einem ausdrücklich dafür angelegten Testkonto.
+2. Signiertes AAB zuerst in den internen Play-Test hochladen und den
+   Pre-Launch-Bericht auswerten. Play-App-Signatur zu `assetlinks.json` ergänzen.
+3. Play-Eintrag vervollständigen: echtes App-Icon, Feature-Grafik, aktuelle
+   Smartphone-Screenshots, Kontakt, Länder und kostenloser Preis.
+4. Zielgruppe 16–17 und Erwachsene sowie IARC-Fragebogen, Datensicherheit,
+   App-Zugriff und Kinderschutzangaben anhand des Codes und der tatsächlichen
+   Betriebsabläufe prüfen. Die Inhaltsbewertung wird vom Fragebogen bestimmt;
+   das Mindestalter allein ist keine IARC/PEGI-Einstufung.
+5. Falls Play dies für das persönliche Entwicklerkonto verlangt: geschlossener
+   Test mit mindestens 12 angemeldeten Testern über 14 ununterbrochene Tage und
+   anschließend Produktionszugang beantragen. Die Console zeigt an, ob dies gilt.
+6. Den früher im Browser ausgelieferten Geoapify-Schlüssel beim Anbieter rotieren
+   und den neuen Wert ausschließlich serverseitig als `GEOAPIFY_API_KEY` speichern.
+7. App Check nach Prüfung echter Web-/Android-Anfragen von Beobachtung auf
+   Durchsetzung umstellen. Preview und öffentliche Einladungslinks getrennt prüfen.
+
+## Serveridentität
+
+`scripts/configure-vercel-firebase-identity.cjs` zeigt ohne `--apply` einen Plan.
+Die freigegebene OIDC-Anbindung erlaubt ausschließlich Vercel-Projekt `aktiva`
+in Production und Preview den Zugriff als `activa-vercel-api`. Die benutzerdefinierte
+Rolle umfasst Firestore Lesen/Anlegen/Ändern und `firebaseauth.users.get` für
+Widerrufsprüfungen. Es gibt keine privaten Service-Account-Schlüssel und keine
+Lösch-, Benutzerverwaltungs- oder IAM-Verwaltungsrechte dieser Serveridentität.
+
+Vercel-Konfiguration: `FIREBASE_WIF_AUDIENCE` und
+`FIREBASE_WIF_SERVICE_ACCOUNT`; beide enthalten öffentliche Identitätsmetadaten.
+API-Routen prüfen zusätzlich die Anmeldung und verteilen Zugriffslimits über
+Firestore. Bei einem Ausfall wird der kostenpflichtige Providerzugriff abgewiesen.
+
+## Nachweise
+
+- Web-Produktionsabhängigkeiten: `npm audit --omit=dev`.
+- Backend-Abhängigkeiten: frisches `npm ci` im isolierten Paket und Audit.
+- `npm run test:release`, OIDC- und Kontolöschtests, App-Check-, Discovery- und
+  Backend-Tests; Sicherheitsregressionen im Firestore-Emulator.
+- Next-Produktionsbuild und Android `bundleRelease assembleRelease lintRelease`.
+- APK-Signatur mit `apksigner verify`, Bundle-Signatur mit `jarsigner -verify`.
+
+Quellen für die noch zu prüfenden Store-Vorgaben:
+
+- https://support.google.com/googleplay/android-developer/answer/14151465
+- https://support.google.com/googleplay/android-developer/answer/13327111
+- https://support.google.com/googleplay/android-developer/answer/14747720
+- https://developer.android.com/google/play/requirements/target-sdk

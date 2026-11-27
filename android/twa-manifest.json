@@ -1,0 +1,54 @@
+{
+  "packageId": "app.aktiva.social",
+  "host": "aktiva-six.vercel.app",
+  "name": "Activa",
+  "launcherName": "Activa",
+  "display": "standalone",
+  "themeColor": "#101416",
+  "themeColorDark": "#101416",
+  "navigationColor": "#101416",
+  "navigationColorDark": "#101416",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#101416",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://aktiva-six.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://aktiva-six.vercel.app/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "../.release-secrets/activa-upload.keystore",
+    "alias": "activa-upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://aktiva-six.vercel.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://aktiva-six.vercel.app/",
+  "minSdkVersion": 23,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

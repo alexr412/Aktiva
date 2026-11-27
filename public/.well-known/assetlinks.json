@@ -1,0 +1,14 @@
+[
+  {
+    "target": {
+      "sha256_cert_fingerprints": [
+        "6E:E0:1E:02:BB:30:44:2D:71:22:C4:EA:33:B1:C1:C4:F4:21:1E:4C:EC:8E:6E:46:A3:0E:C3:91:2B:F4:E9:82"
+      ],
+      "package_name": "app.aktiva.social",
+      "namespace": "android_app"
+    },
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ]
+  }
+]

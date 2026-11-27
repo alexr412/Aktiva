@@ -47,3 +47,15 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# Android build outputs and local signing material
+/android/.gradle/
+/android/.gradle-user-home/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/*.apk
+/android/*.aab
+/android/*.keystore
+/android/*.jks
+/.release-secrets/
