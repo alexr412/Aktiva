@@ -21,6 +21,7 @@ import { FriendRadarProvider } from '@/hooks/use-friend-radar';
 import { AppSplashScreen } from '@/components/common/AppSplashScreen';
 import { AppTutorialProvider } from '@/lib/tutorial/tutorial-context';
 import { TutorialOverlay } from '@/components/tutorial/TutorialOverlay';
+import { MinimumAgeGate } from '@/components/common/MinimumAgeGate';
 
 export const metadata: Metadata = {
   title: 'Activa',
@@ -121,7 +122,7 @@ export default function RootLayout({
                             <div className="relative flex h-dvh w-full flex-col bg-background overflow-hidden">
                               <PlanningModeBanner />
                               <main className="flex-1 min-h-0 w-full relative flex flex-col overflow-hidden">
-                                {children}
+                                <MinimumAgeGate>{children}</MinimumAgeGate>
                               </main>
                               <BottomNav />
                               <AdminQuickNavigator />

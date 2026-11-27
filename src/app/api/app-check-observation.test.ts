@@ -32,7 +32,7 @@ test('Geoapify and search honor observation mode while enforcement still rejects
               },
             } as any;
             const handler = route === 'geoapify'
-              ? createGeoapifyHandler({ verifyAppCheck, auth, cache,
+              ? createGeoapifyHandler({ apiKey: 'synthetic-provider-key', verifyAppCheck, auth, cache,
                   limiter: async () => { limitCalls++; return { success: true } as any; },
                   fetch: async () => { providerCalls++; return Response.json({ features: [{ properties: { place_id: 'museum' } }] }); },
                   recordTransaction: async () => ({ credits: 1, duplicate: false }),

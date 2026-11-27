@@ -69,12 +69,13 @@ import { reverseGeocode, geocodeAddress, formatOnboardingLocationDisplay } from 
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { serverTimestamp } from 'firebase/firestore';
+import { meetsMinimumAge, normalizeBirthday } from '@/lib/minimum-age';
 
 export const dynamic = 'force-dynamic';
 
 const profileSchema = z.object({
   displayName: z.string().min(2, { message: 'Name too short' }).optional(),
-  birthDate: z.string().optional(),
+  birthDate: z.string().refine(value => meetsMinimumAge(value), 'Activa ist ab 16 Jahren verfügbar.'),
   bio: z.string().max(160, { message: 'Bio too long' }).optional(),
   location: z.string().optional(),
   interests: z.array(z.string()).default([]),
@@ -89,7 +90,7 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 
 const onboardingSteps = [
   { id: 1, title: { de: "Activa benötigt deinen Standort", en: "Activa needs your location" }, fields: [] },
-  { id: 2, title: { de: "Über dich", en: "About you" }, fields: ['username', 'bio', 'referralCode'] },
+  { id: 2, title: { de: "Über dich", en: "About you" }, fields: ['username', 'birthDate', 'bio', 'referralCode'] },
   { id: 3, title: { de: "Deine Interessen", en: "Your interests" }, fields: ['interests'] },
   { id: 4, title: { de: "Deine Hobbys", en: "Your Hobbies" }, fields: ['tinderInterests'] },
   { id: 5, title: { de: "Dein Gesicht", en: "Your photo" }, fields: ['photoURL'] }
@@ -203,11 +204,11 @@ function OnboardingContent() {
     0
   );
 
-  const form = useForm<ProfileFormData>({
+  const form = useForm<z.input<typeof profileSchema>, unknown, ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       displayName: userProfile?.displayName || userProfile?.username || '',
-      birthDate: userProfile?.birthday || '',
+      birthDate: normalizeBirthday(userProfile?.birthday) || '',
       bio: userProfile?.bio || '',
       location: userProfile?.location || '',
       interests: [],
@@ -232,7 +233,7 @@ function OnboardingContent() {
 
       const birthDateState = form.getFieldState('birthDate');
       if (!birthDateState.isDirty && !form.getValues('birthDate') && userProfile.birthday) {
-        form.setValue('birthDate', userProfile.birthday);
+        form.setValue('birthDate', normalizeBirthday(userProfile.birthday) || '');
       }
 
       const photoURLState = form.getFieldState('photoURL');
@@ -256,12 +257,12 @@ function OnboardingContent() {
       }
 
       const tinderInterestsState = form.getFieldState('tinderInterests');
-      if (!tinderInterestsState.isDirty && form.getValues('tinderInterests').length === 0 && userProfile.tinderInterests?.length) {
+      if (!tinderInterestsState.isDirty && (form.getValues('tinderInterests') || []).length === 0 && userProfile.tinderInterests?.length) {
         form.setValue('tinderInterests', userProfile.tinderInterests);
       }
 
       const interestsState = form.getFieldState('interests');
-      if (!interestsState.isDirty && form.getValues('interests').length === 0 && userProfile.interests?.length) {
+      if (!interestsState.isDirty && (form.getValues('interests') || []).length === 0 && userProfile.interests?.length) {
         form.setValue('interests', userProfile.interests);
       }
 
@@ -274,7 +275,7 @@ function OnboardingContent() {
       }
 
       const affinitiesState = form.getFieldState('affinities');
-      if (!affinitiesState.isDirty && Object.keys(form.getValues('affinities')).length === 0 && userProfile.categoryAffinities) {
+      if (!affinitiesState.isDirty && Object.keys(form.getValues('affinities') || {}).length === 0 && userProfile.categoryAffinities) {
         form.setValue('affinities', userProfile.categoryAffinities);
       }
     }
@@ -890,6 +891,17 @@ function OnboardingContent() {
                         </>
                       )}
 
+                      <FormField
+                        control={form.control}
+                        name="birthDate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{language === 'de' ? 'Geburtsdatum · ab 16 Jahren' : 'Date of birth · ages 16+'}</FormLabel>
+                            <FormControl><Input type="date" {...field} /></FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                       <FormField
                         control={form.control}
                         name="bio"

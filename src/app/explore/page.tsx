@@ -80,7 +80,7 @@ export default function ExplorePage() {
     };
 
     useEffect(() => {
-        if (!db || !user || isLocationLoading) return;
+        if (!db || !user || !userProfile || userProfile.onboardingCompleted === false || isLocationLoading) return;
 
         setIsLoading(true);
 

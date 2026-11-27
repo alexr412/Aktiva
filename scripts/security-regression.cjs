@@ -135,6 +135,22 @@ async function run() {
     assert.equal(publicResult.title, base.title);
     assert.equal('participantIds' in publicResult, false);
     console.log('PASS public callable returns only the approved preview fields.');
+
+    const { getSearchVector } = require('../functions/src/embeddings.ts');
+    await assert.rejects(getSearchVector.run({ data: { queryText: 'Synthetic' } }), error => error.code === 'unauthenticated');
+    for (const uid of ['missing', 'banned']) {
+      await assert.rejects(getSearchVector.run({ auth: { uid }, data: { queryText: 'Synthetic' } }), error => error.code === 'permission-denied');
+    }
+    await assert.rejects(getSearchVector.run({ auth: { uid: 'other' }, data: { queryText: 'x'.repeat(201) } }), error => error.code === 'invalid-argument');
+    const embeddingVector = admin.firestore.FieldValue.vector(Array(768).fill(0.01));
+    for (const [id, extra] of [['search-public', {}], ['search-private', { isPrivate: true }], ['search-cancelled', { status: 'cancelled' }]]) {
+      await database.doc(`activities/${id}`).set({ ...base, embeddingVector, ...extra });
+    }
+    const search = await getSearchVector.run({ auth: { uid: 'other' }, data: { queryText: 'Synthetic' } });
+    assert.ok(search.results.some(item => item.id === 'search-public'));
+    assert.equal(search.results.some(item => ['search-private', 'search-cancelled'].includes(item.id)), false);
+    assert.equal(search.results.some(item => 'embeddingVector' in item), false);
+    console.log('PASS vector search requires an eligible user and excludes private or cancelled meetings.');
   } finally {
     await environment.cleanup();
     await app.delete();

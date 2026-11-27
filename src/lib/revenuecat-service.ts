@@ -44,13 +44,6 @@ export class RevenueCatService {
   }
 
   public static async purchaseTier(tier: 'tier1' | 'tier2' | 'tier3', isAnnual: boolean): Promise<boolean> {
-    console.log(`[RevenueCat] Initiating purchase for ${tier} (annual: ${isAnnual})`);
-    
-    // Web / Stripe Fallback or Native Purchases Trigger
-    if (typeof window !== 'undefined') {
-      alert(`[RevenueCat Payment Sheet]\n\nGewähltes Paket: Activa ${tier.toUpperCase()}\nAbrechnung: ${isAnnual ? 'Jährlich' : 'Monatlich'}\n\nHier öffnet sich in Produktion der native App Store / Play Store oder Stripe Checkout.`);
-      return true;
-    }
     return false;
   }
 }

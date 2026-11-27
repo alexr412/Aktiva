@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { GEOAPIFY_API_KEY } from '@/lib/config';
+import { readGeoapifyServerKey } from '../geoapify/provider-config';
 import { rateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   if (process.env.NODE_ENV !== 'development') {
     return new Response('Not Found', { status: 404 });
   }
+  const GEOAPIFY_API_KEY = readGeoapifyServerKey();
 
   // Rate Limiting (Basisschutz im Dev Mode)
   const limitCheck = rateLimit(request, 60, 60000); // 60 requests per minute

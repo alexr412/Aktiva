@@ -123,8 +123,8 @@ function SignupPageContent() {
         if (m < 0 || (m === 0 && now.getDate() < date.getDate())) {
           age--;
         }
-        return age >= 12;
-      }, { message: language === 'de' ? 'Du musst mindestens 12 Jahre alt sein.' : 'You must be at least 12 years old.' }),
+        return age >= 16;
+      }, { message: language === 'de' ? 'Du musst mindestens 16 Jahre alt sein.' : 'You must be at least 16 years old.' }),
     password: z.string()
       .min(8, { message: language === 'de' ? 'Mindestens 8 Zeichen.' : 'Minimum 8 characters.' })
       .max(32, { message: language === 'de' ? 'Maximal 32 Zeichen.' : 'Maximum 32 characters.' })
@@ -143,7 +143,7 @@ function SignupPageContent() {
     path: ["confirmPassword"],
   });
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<z.input<typeof formSchema>, unknown, z.output<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',

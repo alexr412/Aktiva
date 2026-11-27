@@ -38,6 +38,7 @@ test('auth and rate limits precede cache reads and no-token responses do not inv
   const cache = new ServerResponseCache({ get: async () => { reads++; return null; }, set: async () => {} });
   const unauthorized = createParseIntentHandler({ ...base, cache });
   assert.equal((await unauthorized(req('Free form query', 'Basic invalid'))).status, 401);
+  assert.equal((await unauthorized(req('Free form query', ''))).status, 401);
   const limited = createParseIntentHandler({ ...base, cache, rateLimit: () => ({ success: false, headers: {} }) });
   assert.equal((await limited(req('Free form query'))).status, 429);
   assert.equal(reads, 0);

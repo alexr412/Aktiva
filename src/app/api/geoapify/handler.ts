@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth } from '@/lib/firebase/admin-server';
-import { GEOAPIFY_API_KEY } from '@/lib/config';
+import { verifyApiUser } from '@/lib/firebase/verify-api-user';
+import { readGeoapifyServerKey } from './provider-config';
 import { checkDualDistributedRateLimit } from '@/lib/rate-limiter';
 import { buildGeoapifyRequestUrl } from './request-url';
 import {
@@ -12,6 +13,7 @@ import {
 import { sharedApiCache } from '@/lib/shared-api-cache';
 import { ServerResponseCache, responseCacheKey } from '@/lib/server-response-cache';
 export interface GeoapifyDependencies {
+  apiKey?: string;
   verifyAppCheck?: typeof verifyNextRequestAppCheck;
   auth?: typeof adminAuth;
   limiter?: typeof checkDualDistributedRateLimit;
@@ -79,22 +81,9 @@ return async function POST(req: NextRequest) {
   if (!appCheckRes.valid && appCheckRes.errorResponse) return appCheckRes.errorResponse;
 
   // 2. Verify Authentication & Extract Server-Side UID
-  let uid = 'anonymous';
-  const authHeader = req.headers.get('authorization') || '';
-
-  if (authHeader) {
-    if (!authHeader.startsWith('Bearer ') || !authHeader.substring(7).trim()) return NextResponse.json({ error: 'Invalid Authorization header' }, { status: 401 });
-    if (!auth) return NextResponse.json({ error: 'Authentication unavailable' }, { status: 503 });
-    const idToken = authHeader.substring(7);
-    if (auth) {
-      try {
-        const decoded = await auth.verifyIdToken(idToken.trim(), true);
-        uid = decoded.uid;
-      } catch (authErr) {
-        return NextResponse.json({ error: 'Invalid or expired Firebase ID token' }, { status: 401 });
-      }
-    }
-  }
+  const authenticated = await verifyApiUser(req, auth);
+  if (authenticated.errorResponse) return authenticated.errorResponse;
+  const uid = authenticated.uid;
 
   // 3. Distributed Dual Rate Limiting (UID: 60 req/min, Hashed IP: 120 req/min)
   const clientIp = req.headers.get('x-forwarded-for') || '127.0.0.1';
@@ -104,7 +93,7 @@ return async function POST(req: NextRequest) {
     return NextResponse.json({
       error: rateLimitResult.reason || 'Too many requests. Rate limit exceeded.',
       retryAfterMs: rateLimitResult.resetTimeMs - Date.now(),
-    }, { status: 429 });
+    }, { status: rateLimitResult.unavailable ? 503 : 429 });
   }
 
   try {
@@ -143,12 +132,14 @@ return async function POST(req: NextRequest) {
     else if (service === 'autocomplete') targetEndpoint = 'https://api.geoapify.com/v1/geocode/autocomplete';
     else if (service === 'place_details') targetEndpoint = 'https://api.geoapify.com/v2/place-details';
 
-    const url = buildGeoapifyRequestUrl(targetEndpoint, sanitizedParams, GEOAPIFY_API_KEY || '');
+    const apiKey = deps.apiKey ?? readGeoapifyServerKey();
+    const url = buildGeoapifyRequestUrl(targetEndpoint, sanitizedParams, apiKey);
 
     const cacheKey = responseCacheKey('geoapify-v1-' + service, sanitizedParams);
     const cached = await cache.get<unknown>(cacheKey);
     if (cached !== null) return NextResponse.json(cached, { headers: { 'X-Aktiva-Cache': 'hit' } });
     const { value, shared } = await cache.coalesce(cacheKey, async () => {
+    if (!apiKey) return { error: 'Place search is temporarily unavailable.', status: 503, details: undefined };
     // Only the owner performs the provider request and records actual credits.
     // 8. Execute Geoapify Fetch
     const res = await (deps.fetch ?? fetch)(url.toString(), {

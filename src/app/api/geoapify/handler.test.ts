@@ -3,12 +3,12 @@ import { test } from 'node:test';
 import { createGeoapifyHandler } from './handler';
 import { ServerResponseCache } from '@/lib/server-response-cache';
 
-const request = (params: Record<string, string>, authorization = '') => ({
+const request = (params: Record<string, string>, authorization = 'Bearer valid') => ({
   headers: new Headers(authorization ? { authorization } : {}),
   json: async () => ({ service: 'places', params }),
 }) as any;
 const params = { categories: 'entertainment.cinema', filter: 'circle:8,53,5000', limit: '30', offset: '0' };
-const base = { verifyAppCheck: async () => ({ valid: true }), limiter: async () => ({ success: true }) as any };
+const base = { apiKey: 'synthetic-provider-key', verifyAppCheck: async () => ({ valid: true }), auth: { verifyIdToken: async () => ({ uid: 'user-1' }) } as any, limiter: async () => ({ success: true }) as any };
 
 test('identical Geoapify responses are shared, category/page/radius changes fetch separately and credits count provider calls only', async () => {
   let calls = 0, transactions = 0;
@@ -34,7 +34,11 @@ test('provider errors are never cached and App Check/auth/rate limits run before
   const invalidAppCheck = createGeoapifyHandler({ ...deps, verifyAppCheck: async () => ({ valid: false, errorResponse: Response.json({ error: 'Unauthorized' }, { status: 401 }) as any }) });
   assert.equal((await invalidAppCheck(request(params))).status, 401);
   assert.equal((await handler(request(params, 'Basic invalid'))).status, 401);
+  assert.equal((await handler(request(params, ''))).status, 401);
   const limited = createGeoapifyHandler({ ...deps, limiter: async () => ({ success: false, resetTimeMs: Date.now() }) as any });
   assert.equal((await limited(request(params))).status, 429);
+  assert.equal(cacheReads, previousReads);
+  const unavailable = createGeoapifyHandler({ ...deps, limiter: async () => ({ success: false, unavailable: true, resetTimeMs: Date.now() }) as any });
+  assert.equal((await unavailable(request(params))).status, 503);
   assert.equal(cacheReads, previousReads);
 });

@@ -446,6 +446,12 @@ function HomeContent() {
   }, [isMySpotsCategory, hasJoinedSpots]);
 
   useEffect(() => {
+    if (authLoading || !user?.uid || !userProfile || userProfile.onboardingCompleted === false) {
+      setCommunityActivities([]);
+      setCommunityError(null);
+      setIsCommunityLoading(false);
+      return;
+    }
     setIsCommunityLoading(true);
     setCommunityError(null);
 
@@ -464,7 +470,7 @@ function HomeContent() {
     return () => {
       unsubscribe();
     };
-  }, [communityRetryTrigger]);
+  }, [communityRetryTrigger, authLoading, user?.uid, userProfile?.onboardingCompleted]);
 
   // MULTI-SOURCE FETCHER (Geoapify vs Firestore)
   const multiFetcher = async (key: any) => {
@@ -623,6 +629,7 @@ function HomeContent() {
   const GEOAPIFY_MAX_OFFSET = 500;
 
   const getKey = (pageIndex: number, previousPageData: any) => {
+    if (authLoading || !user?.uid || !userProfile || userProfile.onboardingCompleted === false) return null;
     if (isFavoritesCategory) return null;
     if (previousPageData?._catalog) {
       if (!previousPageData._catalogHasMore) return null;
@@ -700,7 +707,10 @@ function HomeContent() {
       };
   }
 
-  const { data, size, setSize, isValidating, error, mutate } = useSWRInfinite(getKey, multiFetcher, {
+  const { data, size, setSize, isValidating, error, mutate } = useSWRInfinite((pageIndex, previousPageData) => {
+    const key = getKey(pageIndex, previousPageData);
+    return key ? { ...key, uid: user?.uid } : null;
+  }, multiFetcher, {
     revalidateFirstPage: false,
     dedupingInterval: 300000, // Increase deduping interval to 5 mins to prevent redundant API queries
   });

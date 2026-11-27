@@ -11,6 +11,18 @@ export default function LegalSettingsPage() {
 
     const legalLinks = [
         {
+            title: language === 'de' ? 'Konto und Daten löschen' : 'Delete account and data',
+            icon: Shield,
+            href: '/privacy?view=delete-account#konto-loeschen',
+            description: language === 'de' ? 'Löschung auch ohne installierte App anfordern.' : 'Request deletion even without the app.'
+        },
+        {
+            title: language === 'de' ? 'Kinderschutzstandards' : 'Child safety standards',
+            icon: Shield,
+            href: '/terms?view=child-safety#kinderschutz',
+            description: language === 'de' ? 'Melden, blockieren und Schutz vor Ausbeutung.' : 'Reporting, blocking and protection from exploitation.'
+        },
+        {
             title: language === 'de' ? 'Impressum' : 'Imprint',
             icon: FileText,
             href: '/imprint',

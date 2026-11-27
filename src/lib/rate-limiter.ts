@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 
 export interface DualRateLimitResult {
   success: boolean;
+  unavailable?: boolean;
   reason?: string;
   uidRemaining: number;
   ipRemaining: number;
@@ -40,7 +41,7 @@ export async function checkDualDistributedRateLimit(
   const ipDocId = `ip_${hashedIp}_${minuteBucketKey}`;
 
   if (!adminDb) {
-    return { success: true, uidRemaining: uidLimit, ipRemaining: ipLimit, resetTimeMs };
+    return { success: false, unavailable: true, reason: 'Rate limiting unavailable', uidRemaining: 0, ipRemaining: 0, resetTimeMs };
   }
 
   const uidRef = adminDb.collection('rate_limit').doc(uidDocId);
@@ -118,6 +119,6 @@ export async function checkDualDistributedRateLimit(
     });
   } catch (error) {
     console.error('[Dual Rate Limiter] Transaction error:', error);
-    return { success: true, uidRemaining: uidLimit, ipRemaining: ipLimit, resetTimeMs };
+    return { success: false, unavailable: true, reason: 'Rate limiting unavailable', uidRemaining: 0, ipRemaining: 0, resetTimeMs };
   }
 }

@@ -235,11 +235,13 @@ export function ActivaMap({
     const container = mapContainerRef.current;
 
     // Resolve Style URL: use NEXT_PUBLIC_MAP_STYLE_URL if configured, otherwise fallback to OpenFreeMap Positron
-    const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/positron';
+    const fallbackStyleUrl = 'https://tiles.openfreemap.org/styles/positron';
+    const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL || fallbackStyleUrl;
 
     let map: maplibregl.Map | null = null;
     let resizeFrame: number | null = null;
     let isReady = false;
+    let hasRetriedDefaultStyle = false;
 
     // ResizeObserver for responsive container resizing with requestAnimationFrame debouncing
     const observer = new ResizeObserver(() => {
@@ -588,6 +590,12 @@ export function ActivaMap({
         if (isReady) {
           // Non-fatal runtime errors post-load (e.g. tile 404, missing optional image) are logged as warnings and DO NOT unmount map
           console.warn('[ActivaMap] Non-fatal runtime map event:', e.error?.message || e);
+          return;
+        }
+        const status = (e.error as Error & { status?: number })?.status;
+        if (!hasRetriedDefaultStyle && styleUrl !== fallbackStyleUrl && (status === 401 || status === 403)) {
+          hasRetriedDefaultStyle = true;
+          map?.setStyle(fallbackStyleUrl);
           return;
         }
         console.error('[ActivaMap] Map load error:', e.error?.message || e);

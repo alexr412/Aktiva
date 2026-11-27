@@ -138,7 +138,7 @@ export function useDiscoverPlaces() {
   const { position, cityName: resolvedCityName } = useLocation();
   const { planningState } = usePlanningMode();
   const manualDestination = planningState.isPlanning ? planningState.destination : null;
-  const { userProfile } = useAuth();
+  const { user, userProfile, loading: authLoading } = useAuth();
   const { favorites } = useFavorites();
 
   const userLocation = useMemo(() => {
@@ -252,6 +252,11 @@ export function useDiscoverPlaces() {
 
   // Subscribe to Firestore Community Activities
   useEffect(() => {
+    if (authLoading || !user?.uid || !userProfile || userProfile.onboardingCompleted === false) {
+      setCommunityActivities([]);
+      setIsCommunityLoading(false);
+      return;
+    }
     setIsCommunityLoading(true);
     const unsubscribe = subscribeCommunityActivities(
       (activities) => {
@@ -263,11 +268,12 @@ export function useDiscoverPlaces() {
       }
     );
     return () => unsubscribe();
-  }, []);
+  }, [authLoading, user?.uid, userProfile?.onboardingCompleted]);
 
   const radiusMeters = (maxDistance || 10) * 1000;
 
   const getKey = (pageIndex: number, previousPageData: any) => {
+    if (authLoading || !user?.uid || !userProfile || userProfile.onboardingCompleted === false) return null;
     if (!userLocation) return null;
     if (previousPageData?._catalog) {
       if (!previousPageData._catalogHasMore) return null;

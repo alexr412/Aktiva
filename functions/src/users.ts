@@ -6,6 +6,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { isReservedUsername, isValidUsername } from './reserved-usernames';
 import { createNotificationAndDispatch } from './notifications';
 import { canManageSystem, canViewAdminDashboard, canManageUsers } from './permissions';
+import { deleteOwnedPrivateData } from './deleted-user-private-data';
 
 /**
  * MODUL 23: Production-Grade Fan-Out System.
@@ -592,7 +593,7 @@ export const cleanupEmptyChats = onCall(async (request) => {
  * Performs a cascading delete to clean up the user's document in Firestore
  * and remove their references from activities, chats, friends, and notifications.
  */
-export const onUserDeleted = functions.auth.user().onDelete(async (user) => {
+export const onUserDeleted = functions.runWith({ failurePolicy: true }).auth.user().onDelete(async (user) => {
   const userId = user.uid;
   const db = admin.firestore();
   
@@ -791,14 +792,10 @@ export const onUserDeleted = functions.auth.user().onDelete(async (user) => {
     console.error(`Error cleaning up reviews for user ${userId}:`, err);
   }
 
-  // 8. Best-effort Storage cleanup for user's avatar folder (users/{uid}/)
-  try {
-    const bucket = admin.storage().bucket();
-    await bucket.deleteFiles({ prefix: `users/${userId}/` });
-    console.log(`Successfully cleaned up Storage files for user ${userId}`);
-  } catch (storageErr) {
-    console.warn(`Storage cleanup failed for user ${userId} (best-effort):`, storageErr);
-  }
+  // Unlike a root document delete, recursive deletion also removes private
+  // subcollections. KYC uploads/requests and public profile/name locks must go too.
+  // Do not report success if this privacy-critical phase failed.
+  await deleteOwnedPrivateData(db, admin.storage().bucket(), userId);
 
   console.log(`Successfully completed cascading delete for user ${userId}`);
 });

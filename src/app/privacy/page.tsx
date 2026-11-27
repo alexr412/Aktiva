@@ -1,20 +1,24 @@
 import { Metadata } from 'next';
 import { Shield } from 'lucide-react';
 import { LegalLayout } from '@/components/legal/LegalLayout';
+import { AccountDeletionInfo } from '@/components/legal/AccountDeletionInfo';
 
 export const metadata: Metadata = {
   title: 'Datenschutzerklärung - Activa',
   description: 'Datenschutzerklärung und Informationen zur Datenverarbeitung für die Activa App.',
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const deletionView = (await searchParams).view === 'delete-account';
+  if (deletionView) return <LegalLayout title="Activa-Konto und Daten löschen" versionText="Stand 27.11.2026" icon={Shield}><AccountDeletionInfo /></LegalLayout>;
   return (
     <LegalLayout
       title="Datenschutzerklärung"
-      versionText="Global Safety Standard • Stand 08.05.2026"
+      versionText="Stand 27.11.2026"
       icon={Shield}
     >
       <p>Deine Privatsphäre ist unser höchstes Gut. Diese Erklärung informiert über die Verarbeitung personenbezogener Daten in der App Activa.</p>
+      <p><a className="font-semibold underline" href="/privacy?view=delete-account#konto-loeschen">Activa-Konto und zugehörige Daten löschen</a></p>
       
       <div className="space-y-4">
         <h3 className="text-slate-900 dark:text-white font-black uppercase text-sm tracking-wider">1. Verantwortlicher</h3>
@@ -25,7 +29,7 @@ export default function PrivacyPage() {
         <h3 className="text-slate-900 dark:text-white font-black uppercase text-sm tracking-wider">2. Erfasste Datenpunkte & Zweck</h3>
         <ul className="list-disc pl-5 space-y-2 text-sm">
           <li><strong>Identitätsdaten:</strong> Name, E-Mail-Adresse, Profilfoto (Zweck: Authentifizierung via Firebase).</li>
-          <li><strong>Profildaten:</strong> Benutzername, Bio, Alter, Geschlecht, Interessen, "Social Battery" (Zweck: Personalisierung).</li>
+          <li><strong>Profildaten:</strong> Benutzername, Bio, Geburtsdatum, Alter, Geschlecht, Interessen, "Social Battery" (Zweck: Personalisierung und Prüfung des Mindestalters von 16 Jahren).</li>
           <li><strong>Standortdaten:</strong> Präzise GPS-Koordinaten (Zweck: Ermittlung lokaler Aktivitäten via Geoapify).</li>
           <li><strong>Soziale Daten:</strong> Chat-Nachrichten, Freundesliste, Aktivitätsteilnahmen (Zweck: In-App-Interaktion).</li>
         </ul>
@@ -34,11 +38,14 @@ export default function PrivacyPage() {
       <div className="space-y-4">
         <h3 className="text-slate-900 dark:text-white font-black uppercase text-sm tracking-wider">3. Drittanbieter-Technologien</h3>
         <ul className="list-disc pl-5 space-y-2 text-sm">
-          <li><strong>Google Firebase:</strong> Hosting der Datenbanken (Firestore) und Authentifizierung. Datenstandort: Primär EU (Frankfurt).</li>
-          <li><strong>Geoapify:</strong> Kartenmaterial und Geokodierung.</li>
+          <li><strong>Google Firebase:</strong> Authentifizierung, Firestore-Datenbank, Dateiablage und serverseitige Funktionen. Cloud Functions werden auch in der US-Region us-central1 ausgeführt.</li>
+          <li><strong>Geoapify:</strong> Ortssuche und Geokodierung. Dafür werden Suchbegriffe beziehungsweise Standortkoordinaten verarbeitet und Antworten zwischengespeichert.</li>
+          <li><strong>MapTiler und OpenFreeMap:</strong> Darstellung von Karten. Beim Laden werden unter anderem die angeforderte Kartenregion und die IP-Adresse an den jeweiligen Anbieter übertragen.</li>
+          <li><strong>Groq und Google Gemini:</strong> Optionale Auswertung von Suchtexten beziehungsweise numerische Aufbereitung von Aktivitätstexten für die Suche. Einfache Suchanfragen werden nach Möglichkeit ohne KI verarbeitet.</li>
           <li><strong>Vercel Inc.:</strong> Hosting der API und Web-Komponenten.</li>
         </ul>
       </div>
+      <AccountDeletionInfo />
 
       <div className="space-y-4">
         <h3 className="text-slate-900 dark:text-white font-black uppercase text-sm tracking-wider">4. Rechtsgrundlage</h3>

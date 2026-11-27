@@ -2,22 +2,9 @@ import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/fire
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { FieldValue } from "firebase-admin/firestore";
 import * as admin from 'firebase-admin';
-
-let aiInstance: any = null;
-
-function getAi() {
-  if (!aiInstance) {
-    const { genkit } = require('genkit');
-    const { googleAI } = require('@genkit-ai/google-genai');
-    aiInstance = genkit({
-      plugins: [googleAI()],
-      model: 'googleai/gemini-2.5-flash',
-    });
-  }
-  return aiInstance;
-}
-
-const embeddingModel = 'googleai/gemini-embedding-001';
+import { generateEmbeddingVector } from './embedding-client';
+import { enforceRateLimit } from './rate-limit';
+import { parseTimestampMillis } from './limits-policy';
 
 interface ActivityData {
   placeName?: string;
@@ -31,11 +18,7 @@ async function generateVector(text: string): Promise<number[]> {
     return new Array(768).fill(0.01);
   }
   try {
-    const embeddingResponse = await getAi().embed({
-      embedder: embeddingModel,
-      content: text,
-    });
-    return embeddingResponse[0].embedding.slice(0, 768);
+    return await generateEmbeddingVector(text);
   } catch (error) {
     console.error("Error generating vector:", error);
     throw error;
@@ -93,15 +76,27 @@ export const onActivityUpdated = onDocumentUpdated("activities/{activityId}", as
 });
 
 export const getSearchVector = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Bitte melde dich an.');
+  const uid = request.auth.uid;
   const queryText = request.data?.queryText;
-  if (!queryText || typeof queryText !== 'string') {
+  if (typeof queryText !== 'string' || !queryText.trim() || queryText.length > 200) {
     throw new HttpsError('invalid-argument', 'The function must be called with a valid string "queryText".');
   }
+
+  const db = admin.firestore();
+  const profile = (await db.collection('users').doc(uid).get()).data();
+  const suspendedUntil = parseTimestampMillis(profile?.suspendedUntil);
+  if (!profile || profile.onboardingCompleted === false || profile.isBanned === true || profile.disabled === true ||
+      ['banned', 'deleted', 'disabled'].includes(profile.accountStatus) ||
+      (profile.accountStatus === 'suspended' && (suspendedUntil === null || !Number.isFinite(suspendedUntil) || suspendedUntil > Date.now())) ||
+      (suspendedUntil !== null && suspendedUntil > Date.now())) {
+    throw new HttpsError('permission-denied', 'Dein Konto ist für die Suche nicht freigegeben.');
+  }
+  await enforceRateLimit(uid, 'vector_search', 20, 60);
 
   try {
     const vector = await generateVector(queryText);
     
-    const db = admin.firestore();
     const coll = db.collection('activities');
     const vectorQuery = coll.findNearest('embeddingVector', FieldValue.vector(vector), {
       limit: 10,
@@ -109,7 +104,10 @@ export const getSearchVector = onCall(async (request) => {
     });
     
     const snapshot = await vectorQuery.get();
-    const results = snapshot.docs.map(doc => {
+    const results = snapshot.docs.filter(doc => {
+      const data = doc.data();
+      return data.status === 'active' && (!(data.isPrivate === true || data.visibility === 'private') || data.participantIds?.includes(uid));
+    }).map(doc => {
       const data = doc.data();
       delete data.embeddingVector;
       // Convert timestamps to primitive values for JSON transmission or send them as objects

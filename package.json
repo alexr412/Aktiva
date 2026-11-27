@@ -7,8 +7,6 @@
   },
   "scripts": {
     "dev": "next dev --turbopack -p 9002",
-    "genkit:dev": "genkit start -- tsx src/ai/dev.ts",
-    "genkit:watch": "genkit start -- tsx --watch src/ai/dev.ts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -42,6 +40,7 @@
     "test:app-check": "npx tsx src/lib/firebase/app-check.test.ts && npx tsx src/lib/api-client.test.ts && npx tsx src/lib/firebase/admin-app-check.test.ts && npx tsx src/app/api/admin/usage/route.test.ts && npx tsx src/app/api/routes-app-check.test.ts && npx tsx src/app/api/app-check-observation.test.ts",
     "test:security": "npm run test:permissions && npm run test:admin-api",
     "test:security-regression": "node --import tsx scripts/security-regression.cjs",
+    "test:release": "node --import tsx --test src/lib/minimum-age.test.ts src/lib/revenuecat-service.test.ts src/lib/firebase/verify-api-user.test.ts src/lib/firebase/vercel-credential.test.ts src/app/api/geoapify/handler.test.ts src/app/api/parse-intent/handler.test.ts src/app/api/app-check-observation.test.ts functions/src/embedding-client.test.ts functions/src/deleted-user-private-data.test.ts",
     "test:backend": "npm --prefix functions run test",
     "test:integration:guard": "node scripts/run-integration-isolated.mjs --self-test",
     "test:integration": "npm --prefix functions run build && node scripts/run-integration-isolated.mjs",
@@ -50,8 +49,7 @@
     "test:all": "npm run test:ranking && npm run test:duplicate && npm run test:moderation && npm run test:reserved && npm run test:premium && npm run test:map && npm run test:radar-client && npm run test:radar-backend && npm run test:location && npm run test:communication && npm run test:referral && npm run test:reset-password && npm run test:address && npm run test:optimistic-chat && npm run test:notifications && npm run test:geoapify && npm run test:feed && npm run test:activity && npm run test:place-details && npm run test:profile-activity && npm run test:permissions && npm run test:app-check && npm run test:security && npm run test:backend && npm run test:rules && npm run test:integration"
   },
   "dependencies": {
-    "@genkit-ai/google-genai": "^1.44.0",
-    "@hookform/resolvers": "^4.1.3",
+    "@hookform/resolvers": "^7.0.9",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-alert-dialog": "^1.1.6",
     "@radix-ui/react-avatar": "^1.1.3",
@@ -73,15 +71,16 @@
     "@radix-ui/react-tabs": "^1.1.3",
     "@radix-ui/react-toast": "^1.2.6",
     "@radix-ui/react-tooltip": "^1.1.8",
+    "@vercel/oidc": "^5.0.0",
     "@vis.gl/react-google-maps": "^1.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "dotenv": "^16.5.0",
     "embla-carousel-react": "^8.6.0",
-    "firebase": "^11.9.1",
+    "firebase": "11.10.0",
     "framer-motion": "^11.5.7",
-    "genkit": "^1.44.0",
+    "google-auth-library": "^10.9.1",
     "html5-qrcode": "^2.3.8",
     "idb": "^8.0.3",
     "lucide-react": "^1.8.0",
@@ -94,14 +93,13 @@
     "react-day-picker": "^9.14.0",
     "react-dom": "^19.2.1",
     "react-easy-crop": "^5.2.0",
-    "react-hook-form": "^7.54.2",
+    "react-hook-form": "^7.55.0",
     "recharts": "^2.15.1",
     "sharp": "0.35.5",
     "swr": "^2.2.5",
     "tailwind-merge": "^3.0.1",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^3.24.2",
-    "zod-to-json-schema": "3.24.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.1",
@@ -110,13 +108,14 @@
     "@types/react-dom": "^19.2.1",
     "firebase-admin": "^13.10.0",
     "firebase-tools": "15.29.0",
-    "genkit-cli": "^1.28.0",
     "postcss": "8.5.34",
     "puppeteer-core": "^24.43.1",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "overrides": {
+    "@grpc/grpc-js": "1.14.7",
     "postcss": "$postcss",
     "react": "$react",
     "react-dom": "$react-dom"

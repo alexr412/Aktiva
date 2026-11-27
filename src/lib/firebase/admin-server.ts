@@ -1,4 +1,13 @@
 import * as admin from 'firebase-admin';
+import { Firestore } from 'firebase-admin/firestore';
+import { createVercelCredential } from './vercel-credential';
+
+const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.GCP_PROJECT || 'activa-444220';
+const audience = process.env.FIREBASE_WIF_AUDIENCE;
+const serviceAccount = process.env.FIREBASE_WIF_SERVICE_ACCOUNT;
+const federation = process.env.VERCEL && audience && serviceAccount
+  ? createVercelCredential(audience, serviceAccount)
+  : null;
 
 if (!admin.apps.length) {
   try {
@@ -9,8 +18,9 @@ if (!admin.apps.length) {
         credential: admin.credential.cert(serviceAccount),
         projectId: serviceAccount.project_id || 'activa-444220',
       });
+    } else if (federation) {
+      admin.initializeApp({ projectId, credential: federation.credential });
     } else {
-      const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.GCP_PROJECT || 'activa-444220';
       admin.initializeApp({ projectId });
     }
   } catch (e) {
@@ -18,6 +28,10 @@ if (!admin.apps.length) {
   }
 }
 
-export const adminDb = admin.apps.length ? admin.firestore() : null;
+// The Admin Firestore factory only accepts certificate/ADC credentials. The
+// official Firestore client accepts the same federated Google auth client directly.
+export const adminDb = admin.apps.length
+  ? federation ? new Firestore({ projectId, authClient: federation.client }) : admin.firestore()
+  : null;
 export const adminAuth = admin.apps.length ? admin.auth() : null;
 export const adminAppCheck = admin.apps.length ? admin.appCheck() : null;

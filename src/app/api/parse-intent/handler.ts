@@ -5,6 +5,7 @@ import { parseLocalSearchIntent, normalizeSearchQuery, VALID_SEARCH_TAGS, type S
 import { rateLimit } from '@/lib/rate-limit';
 import { verifyNextRequestAppCheck } from '@/lib/firebase/admin-app-check';
 import { adminAuth } from '@/lib/firebase/admin-server';
+import { verifyApiUser } from '@/lib/firebase/verify-api-user';
 import { sharedApiCache } from '@/lib/shared-api-cache';
 import { ServerResponseCache, responseCacheKey } from '@/lib/server-response-cache';
 
@@ -32,16 +33,9 @@ export function createParseIntentHandler(deps: ParseIntentDependencies = {}) {
     const appCheckRes = await verifier(req, { routeId: 'API_PARSE_INTENT' });
     // Observation mode reports missing/invalid tokens without a rejection response.
     if (!appCheckRes.valid && appCheckRes.errorResponse) return appCheckRes.errorResponse;
-    let userId = 'anonymous';
-    const authHeader = req.headers.get('authorization') || '';
-    if (authHeader) {
-      if (!authHeader.startsWith('Bearer ') || !authHeader.substring(7).trim()) {
-        return NextResponse.json({ error: 'Unauthorized: Invalid Authorization header' }, { status: 401 });
-      }
-      if (!auth) return NextResponse.json({ error: 'Authentication unavailable' }, { status: 503 });
-      try { userId = (await auth.verifyIdToken(authHeader.substring(7).trim(), true)).uid; }
-      catch { return NextResponse.json({ error: 'Unauthorized: Invalid or revoked token' }, { status: 401 }); }
-    }
+    const authenticated = await verifyApiUser(req, auth);
+    if (authenticated.errorResponse) return authenticated.errorResponse;
+    const userId = authenticated.uid;
     const limitCheck = limiter(req, 30, 60000);
     if (!limitCheck.success) return new Response('Too Many Requests', { status: 429, headers: limitCheck.headers });
     let query: string;

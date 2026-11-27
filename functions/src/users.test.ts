@@ -307,6 +307,12 @@ class MockTransaction {
 const mockDb = {
   collection: (path: string) => new MockCollectionReference(path),
   collectionGroup: (path: string) => new MockCollectionReference(path),
+  recursiveDelete: async (ref: MockDocumentReference) => {
+    delete mockDbState[ref.collectionPath]?.[ref.docId];
+    for (const path of Object.keys(mockDbState)) {
+      if (path.startsWith(ref.path + '/')) delete mockDbState[path];
+    }
+  },
   batch: () => new MockBatch(),
   runTransaction: async (callback: any) => {
     mockTransactionsRun++;
@@ -395,6 +401,7 @@ const mockFunctionsFirestore = {
 mockModule("firebase-functions/v2/firestore", mockFunctionsFirestore);
 
 const mockFunctionsV1 = {
+  runWith: (_options: any): any => mockFunctionsV1,
   config: () => ({}),
   https: {
     onCall: (handler: any) => handler,
