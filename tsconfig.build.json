@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", ".next/types/**/*.ts", "next.config.ts", "tailwind.config.ts"],
+  "exclude": ["node_modules", "functions", "src/**/*.test.ts", "src/**/*.test.tsx", "src/**/__tests__/**"]
+}

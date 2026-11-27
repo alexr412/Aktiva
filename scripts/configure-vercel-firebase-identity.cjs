@@ -26,6 +26,18 @@ const permissions = ['datastore.databases.get', 'datastore.entities.get', 'datas
   const plan = { projectId, projectNumber: number, serviceAccount, audience: `//iam.googleapis.com/${root}/providers/${providerId}`, issuer: 'https://oidc.vercel.com/alexr412s-projects', allowedAudience: 'https://vercel.com/alexr412s-projects', subjects, permissions, privateKeysCreated: false };
   console.log(JSON.stringify(plan, null, 2));
   if (!process.argv.includes('--apply')) return;
+  // Token exchange and service-account impersonation are required by this identity.
+  for (const service of ['sts.googleapis.com', 'iamcredentials.googleapis.com']) {
+    const url = `https://serviceusage.googleapis.com/v1/projects/${number}/services/${service}`;
+    if ((await request(url)).state !== 'ENABLED') {
+      let op = await request(`${url}:enable`, 'POST', {});
+      while (op?.name && !op.done) {
+        await new Promise(r => setTimeout(r, 1500));
+        op = await request(`https://serviceusage.googleapis.com/v1/${op.name}`);
+      }
+      if (op?.error) throw new Error(JSON.stringify(op.error));
+    }
+  }
   // Await each creation; never replace unrelated providers, roles or IAM bindings.
   const operation = async op => {
     while (op?.name && !op.done) {

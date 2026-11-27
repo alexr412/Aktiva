@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   typescript: {
     ignoreBuildErrors: false,
+    // Cross-package tests are checked separately; Vercel only installs the web package.
+    tsconfigPath: './tsconfig.build.json',
   },
   eslint: {
     ignoreDuringBuilds: false,
