@@ -1,14 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useCollections } from '@/hooks/use-collections';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Plus, FolderPlus, Folder, Check, Lock, Sparkles } from 'lucide-react';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Check, Folder, Plus, X } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 import { PremiumUpgradeModal } from './PremiumUpgradeModal';
-import { cn } from '@/lib/utils';
 
 interface SaveToCollectionModalProps {
   placeId: string;
@@ -19,8 +18,10 @@ interface SaveToCollectionModalProps {
 
 export function SaveToCollectionModal({ placeId, placeName, open, onOpenChange }: SaveToCollectionModalProps) {
   const language = useLanguage();
+  const german = language === 'de';
   const {
     collections,
+    loading,
     createCollection,
     addPlaceToCollection,
     isPremium,
@@ -29,10 +30,14 @@ export function SaveToCollectionModal({ placeId, placeName, open, onOpenChange }
 
   const [newCollectionName, setNewCollectionName] = useState('');
   const [isUpsellOpen, setIsUpsellOpen] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const atLimit = collections.length >= maxCollections;
 
-  const handleCreate = async () => {
-    if (!newCollectionName.trim()) return;
-    const success = await createCollection(newCollectionName.trim());
+  const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = newCollectionName.trim();
+    if (loading || atLimit || !name) return;
+    const success = await createCollection(name);
     if (success) {
       setNewCollectionName('');
     }
@@ -48,113 +53,96 @@ export function SaveToCollectionModal({ placeId, placeName, open, onOpenChange }
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md dark:bg-neutral-900 border-none rounded-3xl shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="font-black text-xl flex items-center gap-2 text-slate-800 dark:text-neutral-200">
-              <FolderPlus className="h-5 w-5 text-emerald-500" />
-              {language === 'de' ? 'In Sammlung speichern' : 'Save to Collection'}
+        <DialogContent
+          hideCloseButton
+          overlayClassName="bg-black/50"
+          className="max-w-[420px] gap-4 rounded-[22px] border-[#e4eae5] bg-white p-5 text-[#24342c] dark:border-[#2b3d40] dark:bg-[#142126] dark:text-[#edf4f1] sm:p-6"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            titleRef.current?.focus();
+          }}
+        >
+          <DialogClose
+            aria-label={german ? 'Schließen' : 'Close'}
+            className="absolute right-3 top-3 grid size-11 place-items-center rounded-xl text-muted-foreground outline-offset-2 hover:bg-[#eef4ef] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring dark:hover:bg-[#1c3332]"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </DialogClose>
+
+          <DialogHeader className="pr-10 text-left">
+            <DialogTitle ref={titleRef} tabIndex={-1} className="text-xl leading-tight focus:outline-none">
+              {german ? 'Zur Liste hinzufügen' : 'Add to a list'}
             </DialogTitle>
-            <DialogDescription className="text-xs font-semibold text-slate-400 dark:text-neutral-400">
-              {language === 'de' 
-                ? `Speichere "${placeName}" in einer deiner persönlichen Listen.` 
-                : `Save "${placeName}" to one of your custom lists.`}
-            </DialogDescription>
+            <DialogDescription className="break-words">{placeName}</DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 my-2">
-            {/* Create Collection Input */}
-            <div className="flex gap-2 items-center">
+          {loading ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {german ? 'Listen werden geladen …' : 'Loading lists…'}
+            </p>
+          ) : collections.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{german ? 'Du hast noch keine Listen.' : 'You don’t have any lists yet.'}</p>
+          ) : (
+            <ul className="max-h-[min(36dvh,240px)] space-y-1 overflow-y-auto">
+              {collections.map((collection) => {
+                const alreadySaved = collection.places.includes(placeId);
+                return (
+                  <li key={collection.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveToCol(collection.id)}
+                      disabled={alreadySaved}
+                      className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring enabled:hover:bg-[#eef4ef] dark:enabled:hover:bg-[#1c3332]"
+                    >
+                      <Folder className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 break-words text-sm font-medium">{collection.name}</span>
+                      {alreadySaved ? (
+                        <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+                          <Check className="size-4" aria-hidden="true" />
+                          {german ? 'Gespeichert' : 'Saved'}
+                        </span>
+                      ) : (
+                        <Plus className="size-4 shrink-0 text-[#2d6b50] dark:text-[#a1dec1]" aria-hidden="true" />
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {!atLimit && (
+            <form onSubmit={handleCreate} className="flex min-w-0 gap-2">
               <Input
-                placeholder={language === 'de' ? 'Neue Sammlung...' : 'New collection...'}
+                aria-label={german ? 'Name der neuen Liste' : 'New list name'}
+                placeholder={german ? 'Neue Liste' : 'New list'}
                 value={newCollectionName}
-                onChange={(e) => setNewCollectionName(e.target.value)}
-                className="rounded-full bg-slate-50 dark:bg-neutral-800 border-none font-bold text-xs shadow-inner h-11"
+                onChange={(event) => setNewCollectionName(event.target.value)}
+                className="h-11 min-w-0 rounded-xl border-[#e4eae5] bg-[#f7faf8] focus-visible:ring-1 focus-visible:ring-offset-0 dark:border-[#2b3d40] dark:bg-[#1c2b2d]"
               />
-              <Button 
-                onClick={handleCreate}
-                className="rounded-full h-11 px-5 font-black text-xs uppercase"
+              <Button
+                type="submit"
+                disabled={loading || !newCollectionName.trim()}
+                className="h-11 rounded-xl bg-[#2d6b50] px-3 text-sm text-white hover:bg-[#24583f] disabled:bg-[#eef4ef] disabled:text-[#52685c] disabled:opacity-100 dark:bg-[#246b54] dark:hover:bg-[#2e7d63] dark:disabled:bg-[#1c3332] dark:disabled:text-[#a4b6b2]"
               >
-                <Plus className="h-4 w-4 mr-1.5" />
-                {language === 'de' ? 'Erstellen' : 'Create'}
+                {german ? 'Erstellen' : 'Create'}
+              </Button>
+            </form>
+          )}
+
+          {!isPremium && !loading && (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-muted-foreground">
+              <span>{german ? `${collections.length} von ${maxCollections} Listen` : `${collections.length} of ${maxCollections} lists`}</span>
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => setIsUpsellOpen(true)}
+                className="h-11 px-0 text-xs text-[#2d6b50] dark:text-[#a1dec1]"
+              >
+                {german ? 'Mehr Listen mit Premium' : 'More lists with Premium'}
               </Button>
             </div>
-
-            {/* Collections Limit Indicator */}
-            <div className="flex justify-between items-center text-[10px] uppercase tracking-wider font-black text-slate-400 dark:text-neutral-500 px-1">
-              <span>{language === 'de' ? 'Deine Sammlungen' : 'Your Collections'}</span>
-              <span>
-                {isPremium 
-                  ? 'Premium Unlimited 👑' 
-                  : `${collections.length} / ${maxCollections} ${language === 'de' ? 'Sammlungen' : 'Collections'}`}
-              </span>
-            </div>
-
-            {/* List of existing collections */}
-            <div className="max-h-[250px] overflow-y-auto pr-1 space-y-2">
-              {collections.length === 0 ? (
-                <div className="text-center py-8 text-xs font-bold text-slate-400 dark:text-neutral-500">
-                  {language === 'de' ? 'Noch keine Sammlungen vorhanden.' : 'No collections created yet.'}
-                </div>
-              ) : (
-                collections.map((col) => {
-                  const alreadySaved = col.places.includes(placeId);
-                  return (
-                    <button
-                      key={col.id}
-                      onClick={() => !alreadySaved && handleSaveToCol(col.id)}
-                      disabled={alreadySaved}
-                      className={cn(
-                        "w-full flex items-center justify-between p-3.5 rounded-2xl transition-all border border-slate-100 dark:border-neutral-800 hover:border-emerald-500/20 dark:hover:border-emerald-500/20 text-left",
-                        alreadySaved 
-                          ? "bg-slate-50 dark:bg-neutral-800/50 opacity-60 cursor-not-allowed" 
-                          : "bg-white dark:bg-neutral-800 active:scale-[0.98]"
-                      )}
-                    >
-                      <div className="flex items-center gap-3">
-                        <Folder className={cn("h-5 w-5", alreadySaved ? "text-slate-400" : "text-emerald-500")} />
-                        <div>
-                          <p className="font-bold text-xs uppercase tracking-tight text-slate-800 dark:text-neutral-200">
-                            {col.name}
-                          </p>
-                          <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-                            {col.places.length} {col.places.length === 1 
-                              ? (language === 'de' ? 'Ort' : 'Place') 
-                              : (language === 'de' ? 'Orte' : 'Places')}
-                          </p>
-                        </div>
-                      </div>
-                      {alreadySaved && <Check className="h-4 w-4 text-slate-400" />}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Premium Upsell Widget inside the modal */}
-            {!isPremium && (
-              <button
-                onClick={() => setIsUpsellOpen(true)}
-                className="w-full mt-2 flex items-center justify-between p-3.5 bg-gradient-to-r from-amber-500/10 to-orange-500/10 dark:from-amber-500/20 dark:to-orange-500/20 rounded-2xl border border-amber-500/20 text-left active:scale-[0.98] transition-all"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="bg-amber-500 p-2 rounded-xl text-white">
-                    <Sparkles className="h-4 w-4 fill-white/10" />
-                  </div>
-                  <div>
-                    <p className="font-black text-xs text-slate-800 dark:text-neutral-200 uppercase tracking-tight flex items-center gap-1">
-                      Activa Premium
-                    </p>
-                    <p className="text-[10px] text-slate-500 dark:text-neutral-400 font-semibold mt-0.5">
-                      {language === 'de' 
-                        ? 'Unbegrenzte Listen & Orte freischalten.' 
-                        : 'Unlock unlimited lists & places.'}
-                    </p>
-                  </div>
-                </div>
-                <Lock className="h-4 w-4 text-amber-500 shrink-0" />
-              </button>
-            )}
-          </div>
+          )}
         </DialogContent>
       </Dialog>
 
