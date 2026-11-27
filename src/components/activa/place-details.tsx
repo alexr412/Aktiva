@@ -23,7 +23,7 @@ import {
     Copy,
     Check,
     FolderPlus,
-    BarChart3,
+    MoreHorizontal,
     Share2,
     ThumbsUp,
     ThumbsDown,
@@ -32,11 +32,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { Place, Activity, Review } from '@/lib/types';
 import { ActivityInfoSheet } from './activity-info-sheet';
 import { useFavorites } from '@/contexts/favorites-context';
 import { SaveToCollectionModal } from '@/components/premium/save-to-collection-modal';
-import { OrganizerAnalyticsSheet } from '@/components/premium/organizer-analytics-sheet';
 import { cn } from '@/lib/utils';
 import { getPrimaryIconData } from '@/lib/tag-config';
 import { formatOpeningHours } from '@/lib/tag-parser';
@@ -118,7 +118,6 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
     const [selectedInfoActivity, setSelectedInfoActivity] = useState<Activity | null>(null);
     const [copied, setCopied] = useState(false);
     const [isSaveToCollectionOpen, setIsSaveToCollectionOpen] = useState(false);
-    const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
     
     const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
     const [isLoadingReviews, setIsLoadingReviews] = useState(false);
@@ -519,22 +518,6 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
                             <span className="whitespace-nowrap truncate">{isFavorite ? (language === 'de' ? 'Gespeichert' : 'Saved') : (language === 'de' ? 'Speichern' : 'Save')}</span>
                         </Button>
                         <Button 
-                            onClick={() => setIsSaveToCollectionOpen(true)}
-                            variant="ghost"
-                            className="h-11 px-1 rounded-xl text-muted-foreground hover:bg-muted/60 hover:text-foreground font-medium text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1.5 focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"
-                        >
-                            <FolderPlus className="h-4 w-4 shrink-0" />
-                            <span className="whitespace-nowrap truncate">{language === 'de' ? 'Liste' : 'List'}</span>
-                        </Button>
-                        <Button 
-                            onClick={() => setIsAnalyticsOpen(true)}
-                            variant="ghost"
-                            className="h-11 px-1 rounded-xl text-muted-foreground hover:bg-muted/60 hover:text-foreground font-medium text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1.5 focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"
-                        >
-                            <BarChart3 className="h-4 w-4 shrink-0" />
-                            <span className="whitespace-nowrap truncate">{language === 'de' ? 'Statistik' : 'Stats'}</span>
-                        </Button>
-                        <Button 
                             onClick={handleSharePlace}
                             variant="ghost"
                             className="h-11 px-1 rounded-xl text-muted-foreground hover:bg-muted/60 hover:text-foreground font-medium text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1.5 focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"
@@ -542,22 +525,46 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
                             <Share2 className="h-4 w-4 shrink-0" />
                             <span className="whitespace-nowrap truncate">{language === 'de' ? 'Teilen' : 'Share'}</span>
                         </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={language === 'de' ? 'Weitere Optionen' : 'More options'}
+                                    className="text-muted-foreground hover:text-foreground"
+                                >
+                                    <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                align="end"
+                                side="top"
+                                onCloseAutoFocus={(event) => {
+                                    if (isSaveToCollectionOpen) event.preventDefault();
+                                }}
+                            >
+                                <DropdownMenuItem onSelect={() => setIsSaveToCollectionOpen(true)} className="min-h-11">
+                                    <FolderPlus className="h-4 w-4" aria-hidden="true" />
+                                    {language === 'de' ? 'In Liste speichern' : 'Save to list'}
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
 
-                    {/* 4. Rating and Distance Statistics */}
-                    <div className={styles.summary}>
-                        <button 
-                            onClick={handleOpenReviewsModal}
-                            className="min-h-11 rounded-md flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                        >
-                            <Star className="w-3.5 h-3.5" />
-                            <span className="underline decoration-muted-foreground/40 underline-offset-2">
-                                {placeMeta.avgRating > 0
-                                    ? `${placeMeta.avgRating.toFixed(1)} · Community`
-                                    : (language === 'de' ? 'Noch keine Bewertungen' : 'No reviews yet')}
-                            </span>
-                        </button>
-                    </div>
+                    {/* Show community feedback once a rating is available. */}
+                    {placeMeta.avgRating > 0 && (
+                        <div className={styles.summary}>
+                            <button
+                                onClick={handleOpenReviewsModal}
+                                className="min-h-11 rounded-md flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            >
+                                <Star className="w-3.5 h-3.5" />
+                                <span className="underline decoration-muted-foreground/40 underline-offset-2">
+                                    {`${placeMeta.avgRating.toFixed(1)} · Community`}
+                                </span>
+                            </button>
+                        </div>
+                    )}
 
                 </div>
             </div>
@@ -614,14 +621,6 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
                 placeName={place.name}
                 open={isSaveToCollectionOpen}
                 onOpenChange={setIsSaveToCollectionOpen}
-            />
-
-            {/* Reusable OrganizerAnalyticsSheet */}
-            <OrganizerAnalyticsSheet
-                placeId={place.id}
-                placeName={place.name}
-                open={isAnalyticsOpen}
-                onOpenChange={setIsAnalyticsOpen}
             />
 
             {/* Reusable ActivityInfoSheet for details view */}
