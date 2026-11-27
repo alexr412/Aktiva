@@ -24,9 +24,11 @@ export function LegalSection({ title, children }: LegalSectionProps) {
 export function LegalPlaceholderNotice() {
   return (
     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[11px] font-bold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
-      Hinweis: Betreiber- und Kontaktdaten müssen vor Veröffentlichung ergänzt und rechtlich geprüft werden.
-      <br />
-      <span className="opacity-75">Notice: Operator and contact details must be completed and legally reviewed before publication.</span>
+      <a href="/imprint" className="underline">Impressum / Legal notice</a>
+      {' · '}
+      <a href="/privacy?view=delete-account#konto-loeschen" className="underline">Konto und Daten löschen / Delete account and data</a>
+      {' · '}
+      <a href="/terms?view=child-safety#kinderschutz" className="underline">Kinderschutz / Child safety</a>
     </div>
   );
 }
@@ -54,13 +56,13 @@ export function AGBText({ language }: TextProps) {
         <p>Diese Allgemeinen Geschäftsbedingungen (AGB) regeln die Nutzung der Activa-App und aller damit verbundenen Dienste. Mit der Registrierung akzeptiert der Nutzer diese Bedingungen.</p>
       </LegalSection>
       <LegalSection title="2. Anbieter / Vertragspartner">
-        <p>Der Dienst wird bereitgestellt von: [Betreiber einfügen], [Adresse einfügen], E-Mail: [E-Mail einfügen].</p>
+        <p>Der Dienst wird bereitgestellt von: Alexander Rötz (vollständige Anschrift im Impressum), E-Mail: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="3. Leistungsbeschreibung von Activa">
         <p>Activa ist eine Plattform zur Organisation von Freizeitaktivitäten, Entdeckung von Veranstaltungsorten, Erstellung von Profilen sowie zum Austausch innerhalb der Community.</p>
       </LegalSection>
       <LegalSection title="4. Registrierung und Nutzerkonto">
-        <p>Die Erstellung eines Nutzerkontos erfordert wahrheitsgemäße Angaben. Die Nutzung ist ab einem Mindestalter von 12 Jahren gestattet. Jeder Nutzer darf nur ein einziges aktives Profil führen.</p>
+        <p>Die Erstellung eines Nutzerkontos erfordert wahrheitsgemäße Angaben. Die Nutzung ist ab einem Mindestalter von 16 Jahren gestattet. Jeder Nutzer darf nur ein einziges aktives Profil führen.</p>
       </LegalSection>
       <LegalSection title="5. Verifizierung und Sicherheit">
         <p>Activa bietet Verifizierungsprozesse an, um die Sicherheit zu erhöhen. Die Weitergabe von Zugangsdaten an Dritte ist untersagt. Der Nutzer haftet für Aktivitäten über sein Konto.</p>
@@ -90,10 +92,10 @@ export function AGBText({ language }: TextProps) {
         <p>Es gilt das Recht der Bundesrepublik Deutschland. Sollten einzelne Bestimmungen unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.</p>
       </LegalSection>
       <LegalSection title="14. Kontakt">
-        <p>Für Fragen zu diesen AGB wenden Sie sich bitte an: [E-Mail einfügen].</p>
+        <p>Für Fragen zu diesen AGB wenden Sie sich bitte an: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Stand">
-        <p>Stand: [Stand einfügen] • Version 2.2</p>
+        <p>Stand: 28.11.2026 • Version 2.3</p>
       </LegalSection>
     </>
   ) : (
@@ -102,13 +104,13 @@ export function AGBText({ language }: TextProps) {
         <p>These Terms of Service (ToS) govern the use of the Activa app and all associated services. By registering, the user accepts these terms.</p>
       </LegalSection>
       <LegalSection title="2. Provider / Contracting Party">
-        <p>The service is provided by: [Insert Operator], [Insert Address], Email: [Insert Email].</p>
+        <p>The service is provided by: Alexander Rötz (full address in the legal notice), Email: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="3. Description of Activa">
         <p>Activa is a platform for organizing leisure activities, discovering event venues, creating user profiles, and communicating within the community.</p>
       </LegalSection>
       <LegalSection title="4. Registration and User Account">
-        <p>Registering an account requires accurate information. The service is permitted for users aged 12 and above. Each user may hold only one active profile.</p>
+        <p>Registering an account requires accurate information. The service is permitted for users aged 16 and above. Each user may hold only one active profile.</p>
       </LegalSection>
       <LegalSection title="5. Verification and Security">
         <p>Activa provides verification features to enhance community safety. Sharing account credentials with third parties is prohibited. The user is responsible for activities on their account.</p>
@@ -138,10 +140,10 @@ export function AGBText({ language }: TextProps) {
         <p>These terms are governed by the laws of the Federal Republic of Germany. If any provision is found invalid, the remaining provisions shall remain in full force.</p>
       </LegalSection>
       <LegalSection title="14. Contact">
-        <p>For questions regarding these Terms, contact: [Insert Email].</p>
+        <p>For questions regarding these Terms, contact: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Last Updated">
-        <p>Last Updated: [Insert Date] • Version 2.2</p>
+        <p>Last Updated: 28 November 2026 • Version 2.3</p>
       </LegalSection>
     </>
   );
@@ -189,10 +191,10 @@ export function TermsOfUseText({ language }: TextProps) {
         <p>Activa behält sich vor, diese Bedingungen anzupassen. Die Nutzer werden über Änderungen in Kenntnis gesetzt.</p>
       </LegalSection>
       <LegalSection title="13. Kontakt">
-        <p>Bei Fragen oder Missbrauchsmeldungen kontaktieren Sie uns unter [E-Mail einfügen].</p>
+        <p>Bei Fragen oder Missbrauchsmeldungen kontaktieren Sie uns unter roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Stand">
-        <p>Stand: [Stand einfügen] • Version 2.2</p>
+        <p>Stand: 28.11.2026 • Version 2.3</p>
       </LegalSection>
     </>
   ) : (
@@ -236,10 +238,10 @@ export function TermsOfUseText({ language }: TextProps) {
         <p>Activa reserves the right to modify these guidelines. Users will be informed of updates.</p>
       </LegalSection>
       <LegalSection title="13. Contact">
-        <p>For questions or abuse reports, please contact: [Insert Email].</p>
+        <p>For questions or abuse reports, please contact: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Last Updated">
-        <p>Last Updated: [Insert Date] • Version 2.2</p>
+        <p>Last Updated: 28 November 2026 • Version 2.3</p>
       </LegalSection>
     </>
   );
@@ -249,10 +251,10 @@ export function PrivacyPolicyText({ language }: TextProps) {
   return language === 'de' ? (
     <>
       <LegalSection title="1. Responsibilities">
-        <p>Der Verantwortliche im Sinne der DSGVO ist: [Betreiber einfügen], [Adresse einfügen], E-Mail: [E-Mail einfügen].</p>
+        <p>Der Verantwortliche im Sinne der DSGVO ist: Alexander Rötz (vollständige Anschrift im Impressum), E-Mail: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="2. Datenschutzkontakt">
-        <p>Für datenschutzrechtliche Anfragen wenden Sie sich bitte an: [Datenschutzkontakt einfügen].</p>
+        <p>Für datenschutzrechtliche Anfragen wenden Sie sich bitte an: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="3. Welche Daten verarbeitet werden">
         <ul className="list-disc space-y-1 pl-5">
@@ -279,7 +281,7 @@ export function PrivacyPolicyText({ language }: TextProps) {
         <p>Nutzen Sie Google/Apple Sign-In, erhalten wir Authentifizierungstoken und verknüpfte Basisdaten (wie E-Mail-Adresse). Ihr Google-Profilbild wird bei der Registrierung nicht automatisch übernommen (Sie können stattdessen Avatare wählen oder ein Bild hochladen).</p>
       </LegalSection>
       <LegalSection title="7. Speicherung in Firebase / Cloud-Diensten">
-        <p>Ihre Daten werden verschlüsselt auf Google Firebase-Servern und Cloud-Diensten (z.B. Vercel) verarbeitet. Soweit möglich, werden europäische Server-Standorte bevorzugt.</p>
+        <p>Ihre Daten werden auf Google Firebase-Servern und Cloud-Diensten (z.B. Vercel) verarbeitet. Serverseitige Funktionen laufen auch in der US-Region us-central1. Weitere Anbieter und Verarbeitungszwecke sind in der <a href="/privacy" className="underline">Datenschutzerklärung</a> beschrieben.</p>
       </LegalSection>
       <LegalSection title="8. E-Mail-Verifizierung">
         <p>Wir nutzen Firebase Authentication, um Verifizierungs-E-Mails zu versenden, um Spam-Konten zu verhindern.</p>
@@ -297,7 +299,7 @@ export function PrivacyPolicyText({ language }: TextProps) {
         <p>Sofern Daten außerhalb der EU/des EWR verarbeitet werden, stellen wir ein angemessenes Datenschutzniveau über Standardvertragsklauseln (SCC) der EU-Kommission sicher.</p>
       </LegalSection>
       <LegalSection title="13. Speicherdauer">
-        <p>Daten werden gelöscht, sobald der Zweck entfällt oder Sie Ihr Konto löschen, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
+        <p>Die Kontolöschung entfernt den Zugang und persönliche Profildaten. Gemeinsame Chatverläufe und historische Aktivitäten werden nicht vollständig automatisch entfernt. Die <a href="/privacy?view=delete-account#konto-loeschen" className="underline">Löschinformation</a> erläutert die Bereinigung und die Anforderung weiterer Datenlöschungen.</p>
       </LegalSection>
       <LegalSection title="14. Rechte der betroffenen Personen">
         <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch.</p>
@@ -315,25 +317,25 @@ export function PrivacyPolicyText({ language }: TextProps) {
         <p>Es findet keine automatisierte Entscheidungsfindung oder Profiling im Sinne des Art. 22 DSGVO statt.</p>
       </LegalSection>
       <LegalSection title="19. Minderjährige">
-        <p>Der Dienst ist für Personen ab 12 Jahren freigegeben. Wir erheben nicht wissentlich Daten von jüngeren Kindern.</p>
+        <p>Der Dienst ist für Personen ab 16 Jahren freigegeben. Wir erheben nicht wissentlich Daten von jüngeren Kindern.</p>
       </LegalSection>
       <LegalSection title="20. Cookies und ähnliche Technologien">
         <p>Activa behält sich vor, diese Erklärung anzupassen. Der aktuelle Stand wird stets in der App angezeigt.</p>
       </LegalSection>
       <LegalSection title="21. Kontakt">
-        <p>Bei datenschutzrechtlichen Fragen wenden Sie sich bitte an: [Datenschutzkontakt einfügen].</p>
+        <p>Bei datenschutzrechtlichen Fragen wenden Sie sich bitte an: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Stand">
-        <p>Stand: [Stand einfügen] • Version 2.2</p>
+        <p>Stand: 28.11.2026 • Version 2.3</p>
       </LegalSection>
     </>
   ) : (
     <>
       <LegalSection title="1. Controller">
-        <p>The data controller under GDPR is: [Insert Operator], [Insert Address], Email: [Insert Email].</p>
+        <p>The data controller under GDPR is: Alexander Rötz (full address in the legal notice), Email: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="2. Privacy Contact">
-        <p>For privacy inquiries, please contact: [Insert Privacy Contact].</p>
+        <p>For privacy inquiries, please contact: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="3. Data We Process">
         <ul className="list-disc space-y-1 pl-5">
@@ -360,7 +362,7 @@ export function PrivacyPolicyText({ language }: TextProps) {
         <p>If using social sign-in, we retrieve authentication tokens and basic details. Google profile pictures are not automatically saved.</p>
       </LegalSection>
       <LegalSection title="7. Storage in Firebase / Cloud Services">
-        <p>Data is securely stored using Google Firebase and cloud hosting (e.g., Vercel), preferably within EU-based datacenters.</p>
+        <p>Data is securely stored using Google Firebase and cloud hosting (e.g., Vercel), including server-side functions in the US region us-central1.</p>
       </LegalSection>
       <LegalSection title="8. Email Verification">
         <p>We use Firebase Authentication to dispatch verification messages.</p>
@@ -378,7 +380,7 @@ export function PrivacyPolicyText({ language }: TextProps) {
         <p>For transfers outside the EU/EEA, safeguards like Standard Contractual Clauses (SCC) are applied.</p>
       </LegalSection>
       <LegalSection title="13. Retention Periods">
-        <p>Data is deleted when the collection purpose is fulfilled or when the user account is deleted, subject to legal storage requirements.</p>
+        <p>Account deletion removes access and personal profile data. Shared chats and historical activities are not fully removed automatically. See the <a href="/privacy?view=delete-account#konto-loeschen" className="underline">deletion information</a> for cleanup details and additional data deletion requests.</p>
       </LegalSection>
       <LegalSection title="14. Data Subject Rights">
         <p>You have the right to access, correct, delete, restrict, transfer, and object to processing of your personal data.</p>
@@ -396,16 +398,16 @@ export function PrivacyPolicyText({ language }: TextProps) {
         <p>No automated decision-making or profiling under Art. 22 GDPR is performed.</p>
       </LegalSection>
       <LegalSection title="19. Minors">
-        <p>The service is permitted for users aged 12 and above. We do not knowingly collect data from younger children.</p>
+        <p>The service is permitted for users aged 16 and above. We do not knowingly collect data from younger children.</p>
       </LegalSection>
       <LegalSection title="20. Changes to this Privacy Policy">
         <p>We reserve the right to modify this policy. The current version will always be available in the app.</p>
       </LegalSection>
       <LegalSection title="21. Contact">
-        <p>For any questions, contact: [Insert Privacy Contact].</p>
+        <p>For any questions, contact: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Last Updated">
-        <p>Last Updated: [Insert Date] • Version 2.2</p>
+        <p>Last Updated: 28 November 2026 • Version 2.3</p>
       </LegalSection>
     </>
   );
@@ -452,10 +454,10 @@ export function CookiePolicyText({ language }: TextProps) {
         <p>Wir passen diese Cookie-Richtlinie an, wenn sich unsere genutzten Technologien ändern.</p>
       </LegalSection>
       <LegalSection title="11. Kontakt">
-        <p>Bei Fragen wenden Sie sich bitte an: [E-Mail einfügen].</p>
+        <p>Bei Fragen wenden Sie sich bitte an: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Stand">
-        <p>Stand: [Stand einfügen] • Version 2.2</p>
+        <p>Stand: 28.11.2026 • Version 2.3</p>
       </LegalSection>
     </>
   ) : (
@@ -498,10 +500,10 @@ export function CookiePolicyText({ language }: TextProps) {
         <p>We modify this policy to reflect any changes to the technologies we use.</p>
       </LegalSection>
       <LegalSection title="11. Contact">
-        <p>For questions, contact: [Insert Email].</p>
+        <p>For questions, contact: roetzbusiness@gmail.com.</p>
       </LegalSection>
       <LegalSection title="Last Updated">
-        <p>Last Updated: [Insert Date] • Version 2.2</p>
+        <p>Last Updated: 28 November 2026 • Version 2.3</p>
       </LegalSection>
     </>
   );
