@@ -4,6 +4,7 @@ import * as admin from "firebase-admin";
 import { FieldValue } from 'firebase-admin/firestore';
 import * as StripeModule from "stripe";
 import { validateActivityEligibility } from "./activities";
+import { getKycUpload } from './kyc-policy';
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 
@@ -757,6 +758,9 @@ export const secureCancelActivity = onCall(async (request) => {
         throw new HttpsError("failed-precondition", "Eine bereits abgeschlossene Aktivität kann nicht storniert werden.");
       }
 
+      const hostRef = db.collection("users").doc(uid);
+      const hostSnap = activityData.isPaid && activityData.price > 0 ? await transaction.get(hostRef) : null;
+
       transaction.update(activityRef, {
         status: "cancelled",
         updatedAt: FieldValue.serverTimestamp(),
@@ -768,9 +772,7 @@ export const secureCancelActivity = onCall(async (request) => {
       }
 
       if (activityData.isPaid && activityData.price > 0) {
-        const hostRef = db.collection("users").doc(uid);
-        const hostSnap = await transaction.get(hostRef);
-        if (!hostSnap.exists) throw new HttpsError("not-found", "Host-Profil nicht gefunden.");
+        if (!hostSnap?.exists) throw new HttpsError("not-found", "Host-Profil nicht gefunden.");
         const hostData = hostSnap.data() || {};
         const hostBalances = getUserBalancesInCents(hostData);
 
@@ -782,7 +784,10 @@ export const secureCancelActivity = onCall(async (request) => {
         const escrowDeductionCents = payingParticipants.length * netPerParticipant;
 
         if (escrowDeductionCents > 0) {
-          const finalEscrow = Math.max(0, hostBalances.escrowBalanceCents - escrowDeductionCents);
+          if (hostBalances.escrowBalanceCents < escrowDeductionCents) {
+            throw new HttpsError("failed-precondition", "Treuhandguthaben reicht für die Rückerstattung nicht aus.");
+          }
+          const finalEscrow = hostBalances.escrowBalanceCents - escrowDeductionCents;
 
           // ── Invariant check ─────────────────────────────────────────────
           assertBalanceInvariants("secureCancelActivity/host", hostBalances.fiatBalanceCents, finalEscrow);
@@ -1039,6 +1044,10 @@ export const secureLeaveActivity = onCall(async (request) => {
       const hostTransferFrom = activityData.hostId === uid && !isLastParticipant ? uid : null;
       const hostTransferTo = hostTransferFrom ? remainingParticipantIds[0] : null;
 
+      const refundHostRef = db.collection("users").doc(activityData.hostId);
+      const refundHostSnap = activityData.isPaid && activityData.price > 0 && activityData.hostId !== uid
+        ? await transaction.get(refundHostRef) : null;
+
       console.log(`[LEAVE_ROOM_DEBUG] uid: ${uid}`);
       console.log(`[LEAVE_ROOM_DEBUG] chatId/activityId: ${activityId}`);
       console.log(`[LEAVE_ROOM_DEBUG] participantIds before: ${JSON.stringify(participantIds)}`);
@@ -1130,10 +1139,9 @@ export const secureLeaveActivity = onCall(async (request) => {
         const priceCents = Math.round(activityData.price * 100);
         const netAmountCents = Math.round(priceCents * 0.9); // the amount the host received for this slot
 
-        const hostRef = db.collection("users").doc(hostId);
-        const hostSnap = await transaction.get(hostRef);
-        if (!hostSnap.exists) throw new HttpsError("not-found", "Host-Profil nicht gefunden.");
-        const hostData = hostSnap.data() || {};
+        const hostRef = refundHostRef;
+        if (!refundHostSnap?.exists) throw new HttpsError("not-found", "Host-Profil nicht gefunden.");
+        const hostData = refundHostSnap.data() || {};
         const hostBalances = getUserBalancesInCents(hostData);
 
         // ── Escrow lower-bound protection ─────────────────────────────────
@@ -1225,10 +1233,25 @@ export const onKycRequestCreated = onDocumentCreated("kycRequests/{requestId}", 
 
   const db = admin.firestore();
   try {
-    await db.collection("users").doc(data.userId).update({
-      kycStatus: "pending",
+    const projectId = admin.app().options.projectId || process.env.GCLOUD_PROJECT;
+    const configuredBucket = admin.app().options.storageBucket;
+    const allowedBuckets = [configuredBucket, `${projectId}.appspot.com`, `${projectId}.firebasestorage.app`].filter(Boolean) as string[];
+    const upload = getKycUpload(data, allowedBuckets);
+    if (!upload) return null;
+    // Storage rules make identity uploads immutable and bind their path to the uploader.
+    const [metadata] = await admin.storage().bucket(upload.bucket).file(upload.objectPath).getMetadata();
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(metadata.contentType || '') || Number(metadata.size) >= 10 * 1024 * 1024) return null;
+    const userRef = db.collection('users').doc(data.userId);
+    await db.runTransaction(async (transaction) => {
+      const [profile, currentRequest] = await Promise.all([
+        transaction.get(userRef), transaction.get(event.data!.ref),
+      ]);
+      const user = profile.data();
+      if (!user || currentRequest.data()?.status !== 'pending' ||
+          !['unverified', 'rejected'].includes(user.kycStatus || 'unverified') ||
+          user.isBanned === true || ['banned', 'deleted', 'disabled', 'suspended'].includes(user.accountStatus)) return;
+      transaction.update(userRef, { kycStatus: 'pending' });
     });
-    console.log(`[KYC] Set kycStatus='pending' for user ${data.userId}.`);
   } catch (e) {
     console.error(`[KYC] Failed to update kycStatus for user ${data.userId}:`, e);
     await writeDLQ(db, {

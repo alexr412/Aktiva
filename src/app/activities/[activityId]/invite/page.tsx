@@ -1,3 +1,4 @@
+import { getPublicActivityPreview as getActivityRest } from '@/lib/firebase/public-activity-preview';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -10,60 +11,6 @@ type Props = {
   params: Promise<{ activityId: string }>;
   searchParams: Promise<{ ref?: string }>;
 };
-
-function parseFirestoreRestDoc(fields: any): any {
-  if (!fields) return {};
-  const result: any = {};
-  for (const key in fields) {
-    const valObj = fields[key];
-    const type = Object.keys(valObj)[0];
-    const value = valObj[type];
-    
-    if (type === 'integerValue' || type === 'doubleValue') {
-      result[key] = Number(value);
-    } else if (type === 'booleanValue') {
-      result[key] = value === 'true' || value === true;
-    } else if (type === 'timestampValue') {
-      result[key] = {
-        toDate: () => new Date(value),
-        seconds: Math.floor(new Date(value).getTime() / 1000)
-      };
-    } else if (type === 'arrayValue') {
-      const values = valObj.arrayValue.values || [];
-      result[key] = values.map((v: any) => {
-        const t = Object.keys(v)[0];
-        const val = v[t];
-        if (t === 'mapValue') {
-          return parseFirestoreRestDoc(v.mapValue.fields);
-        }
-        return val;
-      });
-    } else if (type === 'mapValue') {
-      result[key] = parseFirestoreRestDoc(valObj.mapValue.fields);
-    } else {
-      result[key] = value;
-    }
-  }
-  return result;
-}
-
-async function getActivityRest(activityId: string) {
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'activa-444220';
-  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/activities/${activityId}`;
-  
-  try {
-    const res = await fetch(url, { next: { revalidate: 0 } });
-    if (!res.ok) {
-      return null;
-    }
-    const text = await res.text();
-    if (!text || !text.trim()) return null;
-    const data = JSON.parse(text) as any;
-    return parseFirestoreRestDoc(data.fields);
-  } catch (e) {
-    return null;
-  }
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { activityId } = await params;
@@ -105,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const activityTitle = `${statusPrefix}${activity.title || 'Treffen'} | Activa`;
 
-    const spotsLeft = (activity.maxParticipants || 0) - (activity.participantIds?.length || 0);
+    const spotsLeft = (activity.maxParticipants || 0) - activity.participantCount;
     const spotsStr = activity.maxParticipants ? `${spotsLeft} von ${activity.maxParticipants} Plätzen frei` : 'Plätze frei';
 
     let dateDisplayStr = '';
@@ -232,7 +179,7 @@ export default async function ActivityInvitePage({ params, searchParams }: Props
     dateDisplayStr = dayStr ? `${dayStr} um ${timeStr} Uhr` : '';
   }
 
-  const spotsLeft = (activity.maxParticipants || 0) - (activity.participantIds?.length || 0);
+  const spotsLeft = (activity.maxParticipants || 0) - activity.participantCount;
   const spotsStr = activity.maxParticipants
     ? `${spotsLeft} von ${activity.maxParticipants} Plätzen frei`
     : 'Plätze frei';
@@ -337,7 +284,7 @@ export default async function ActivityInvitePage({ params, searchParams }: Props
                   <div className="w-full bg-white/5 rounded-full h-1.5 mt-2 overflow-hidden border border-white/5">
                     <div 
                       className="bg-gradient-to-r from-violet-500 to-indigo-500 h-1.5 rounded-full transition-all duration-550"
-                      style={{ width: `${Math.min(100, Math.max(0, (activity.participantIds?.length || 0) / activity.maxParticipants * 100))}%` }}
+                      style={{ width: `${Math.min(100, Math.max(0, activity.participantCount / activity.maxParticipants * 100))}%` }}
                     />
                   </div>
                 )}

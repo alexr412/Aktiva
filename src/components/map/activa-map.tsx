@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import type { Place, Activity } from '@/lib/types';
@@ -104,7 +104,6 @@ export function ActivaMap({
     nearbyFriendsRef.current = nearbyFriends;
   }, [nearbyFriends]);
 
-  const [webGlSupported, setWebGlSupported] = useState<boolean>(true);
   const [mapStatus, setMapStatus] = useState<MapStatus>('loading');
   const [mapError, setMapError] = useState<string | null>(null);
 
@@ -231,14 +230,6 @@ export function ActivaMap({
   // 1. Initialize MapLibre GL Map Client-Only
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    const isSupported = typeof (maplibregl as any).supported === 'function' ? (maplibregl as any).supported() : true;
-    if (!isSupported) {
-      setWebGlSupported(false);
-      setMapStatus('error');
-      setMapError(language === 'de' ? 'WebGL wird auf deinem Gerät nicht unterstützt.' : 'WebGL is not supported on your browser.');
-      return;
-    }
 
     if (!mapContainerRef.current) return;
     const container = mapContainerRef.current;
@@ -847,7 +838,7 @@ export function ActivaMap({
     mapInstanceRef.current?.flyTo({ center: effectiveCenter, zoom: 14 });
   };
 
-  if (!webGlSupported || (mapStatus === 'error' && !isMapLoaded)) {
+  if (mapStatus === 'error' && !isMapLoaded) {
     return (
       <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center bg-slate-50 dark:bg-neutral-900">
         <AlertTriangle className="h-10 w-10 text-rose-500 mb-3" />

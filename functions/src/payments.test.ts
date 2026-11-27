@@ -1311,7 +1311,7 @@ async function testSecureCancelActivity() {
   assert.strictEqual(ledgerUser2.status, "pending");
   assert.strictEqual(ledgerUser2.operationId, "op_cancel_paid_refund_user2");
 
-  // Test Case J (part 2): host escrow lower-bound soft capping behavior
+  // Insufficient escrow must not create unfunded refunds.
   resetMockDb();
   mockDbState["activities"] = {
     act1: { status: "active", isPaid: true, price: 20.0, hostId: "host1", participantIds: ["host1", "user2", "user3"] }
@@ -1320,25 +1320,13 @@ async function testSecureCancelActivity() {
     host1: { fiatBalance: 100.0, escrowBalance: 20.0, balancesInCents: false }
   };
 
-  // total escrowDeduction = 3600 cents. host escrow starts at 20.0 (2000 cents).
-  // host escrow should cap at 0 instead of throwing an error or going negative.
-  // Verify refund documents are still created for full amounts.
-  // Verify whether any deficit is tracked or recorded anywhere (no deficit fields in production code).
-  await (secureCancelActivity as any)({ activityId: "act1", operationId: "op_cancel_softcap" }, { uid: "host1" });
-  assert.strictEqual(mockDbState["users"]["host1"].escrowBalance, 0); // Capped at 0
-  assert.strictEqual(mockDbState["users"]["host1"].balancesInCents, true);
-
-  const softcapRefunds = Object.values(mockDbState["refunds"] || {});
-  assert.strictEqual(softcapRefunds.length, 2);
-  // Full slot price (€20.00 / 2000 cents) is still refunded despite host escrow deficiency!
-  assert.strictEqual(softcapRefunds[0].amount, 20.0);
-  assert.strictEqual(softcapRefunds[0].amountCents, 2000);
-  assert.strictEqual(softcapRefunds[1].amount, 20.0);
-  assert.strictEqual(softcapRefunds[1].amountCents, 2000);
-
-  // Verify that NO deficit is written to any collections (no 'deficit' field in refunds, ledger or activities)
-  assert.ok(softcapRefunds.every((r: any) => r.deficit === undefined));
-  assert.ok(Object.values(mockDbState["financial_ledger"] || {}).every((l: any) => l.deficit === undefined));
+  await assert.rejects(
+    (secureCancelActivity as any)({ activityId: "act1", operationId: "op_cancel_insufficient" }, { uid: "host1" }),
+    (error: any) => error.code === 'failed-precondition'
+  );
+  assert.strictEqual(mockDbState["users"]["host1"].escrowBalance, 20.0);
+  assert.strictEqual(Object.keys(mockDbState["refunds"] || {}).length, 0);
+  assert.strictEqual(Object.keys(mockDbState["financial_ledger"] || {}).length, 0);
 
   // Test Case K: duplicate operationId is idempotent
   mockDbState["processed_operations"] = {

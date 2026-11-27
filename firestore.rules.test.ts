@@ -4,7 +4,7 @@ import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebas
 import { doc, setDoc, updateDoc, getDoc, deleteDoc, writeBatch, serverTimestamp, arrayUnion, Timestamp } from 'firebase/firestore';
 import { ref, uploadBytes, deleteObject, getBytes } from 'firebase/storage';
 
-const PROJECT_ID = 'activa-444220';
+const PROJECT_ID = 'demo-aktiva-rules';
 
 export async function runFirestoreRulesTests() {
   const hostEnv = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
@@ -337,10 +337,10 @@ export async function runFirestoreRulesTests() {
     console.log('Testing assertion 5...');
     await assertSucceeds(updateDoc(doc(hostDb, 'activities/actFree'), { status: 'cancelled' }));
 
-    // Participant leaves free activity directly (allowed by participant edit rules)
+    // Leaving is server-owned so membership and chat cleanup stay atomic.
     console.log('Testing assertion 6...');
     await seedDoc('activities/actFree', initialFreeActivity);
-    await assertSucceeds(updateDoc(doc(userDb, 'activities/actFree'), {
+    await assertFails(updateDoc(doc(userDb, 'activities/actFree'), {
       participantIds: ['host1'],
       participantsPreview: [{ uid: 'host1' }],
       participantDetails: { user1: null }

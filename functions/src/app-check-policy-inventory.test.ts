@@ -27,6 +27,7 @@ export interface EndpointPolicyManifestEntry {
 }
 
 export const ENDPOINT_POLICY_MANIFEST: Record<string, EndpointPolicyManifestEntry> = {
+  getPublicActivityPreview: { name: 'getPublicActivityPreview', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'not_referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'exempt', description: 'Server-rendered invites call this anonymous, rate-limited endpoint through HTTP, using an explicit public field allowlist' },
   // Callables & Express Handlers (Deployed)
   triggerWeeklyReportManual: { name: 'triggerWeeklyReportManual', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'D', description: 'Admin callable to manually trigger host report' },
   getSearchVector: { name: 'getSearchVector', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable for vector embeddings search' },
@@ -347,7 +348,7 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
     }
   });
 
-  await t.test('verifies exact overall App Check distribution assertion (enforced:2, explicitly_disabled:2, implicit_not_enforced:52, exempt:19, total:75)', () => {
+  await t.test('verifies overall App Check distribution including the anonymous preview endpoint', () => {
     const counts = {
       enforced: 0,
       explicitly_disabled: 0,
@@ -360,10 +361,10 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
       counts[entry.currentAppCheck]++;
     }
 
-    assert.strictEqual(manifestEntries.length, 75, 'Total inventory count must be exactly 75');
+    assert.strictEqual(manifestEntries.length, 76, 'Total inventory count must be exactly 76');
     assert.strictEqual(counts.enforced, 2, 'Must have exactly 2 enforced handlers (submitSupportTicket, matchContacts)');
     assert.strictEqual(counts.explicitly_disabled, 2, 'Must have exactly 2 explicitly_disabled handlers (secureCreateActivity, secureBoostEntity)');
-    assert.strictEqual(counts.implicit_not_enforced, 52, 'Must have exactly 52 implicit_not_enforced handlers');
+    assert.strictEqual(counts.implicit_not_enforced, 53, 'Must have exactly 53 implicit_not_enforced handlers');
     assert.strictEqual(counts.exempt, 19, 'Must have exactly 19 exempt non-callable handlers');
 
     // Document & assert that of the 2 enforced handlers, submitSupportTicket is deployed and matchContacts is source_only
@@ -373,7 +374,7 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
     assert.strictEqual(matchEntry.deploymentState, 'source_only', 'matchContacts must be source_only');
   });
 
-  await t.test('verifies exact overall Handler Type distribution assertion (callable: 56, firestore: 11, auth: 2, scheduler: 5, http: 1, total: 75)', () => {
+  await t.test('verifies handler type distribution including the preview callable', () => {
     const counts = {
       callable: 0,
       firestore: 0,
@@ -387,8 +388,8 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
       counts[entry.sourceHandlerType]++;
     }
 
-    assert.strictEqual(manifestEntries.length, 75, 'Total inventory count must be exactly 75');
-    assert.strictEqual(counts.callable, 56, 'Must have exactly 56 callable handlers');
+    assert.strictEqual(manifestEntries.length, 76, 'Total inventory count must be exactly 76');
+    assert.strictEqual(counts.callable, 57, 'Must have exactly 57 callable handlers');
     assert.strictEqual(counts.firestore, 11, 'Must have exactly 11 firestore handlers');
     assert.strictEqual(counts.auth, 2, 'Must have exactly 2 auth handlers (onUserCreated, onUserDeleted)');
     assert.strictEqual(counts.scheduler, 5, 'Must have exactly 5 scheduler handlers');

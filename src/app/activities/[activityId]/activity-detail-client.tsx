@@ -118,7 +118,7 @@ export default function ActivityDetailClient({ activityId }: ActivityDetailClien
   }, [user, userProfile, authLoading, activityId, router]);
 
   useEffect(() => {
-    if (!activityId || !db) return;
+    if (!activityId || !db || authLoading || !user || !userProfile?.onboardingCompleted) return;
 
     let placeUnsubscribe: () => void;
 
@@ -169,7 +169,7 @@ export default function ActivityDetailClient({ activityId }: ActivityDetailClien
       unsubscribe();
       if (placeUnsubscribe) placeUnsubscribe();
     };
-  }, [activityId, language, toast, hostProfile, hostError]);
+  }, [activityId, language, toast, hostProfile, hostError, authLoading, user, userProfile?.onboardingCompleted]);
 
   const handleJoin = async () => {
     if (!user) {

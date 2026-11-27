@@ -109,6 +109,7 @@ function lazyExport(exportName, modulePath, targetName) {
 }
 
 // Semantic Vector Search Embeddings (Lazy Loaded)
+lazyExport('getPublicActivityPreview', './lib/activity-preview');
 lazyExport('generateActivityEmbeddingOnCreate', './lib/embeddings', 'onActivityCreated');
 lazyExport('generateActivityEmbeddingOnUpdate', './lib/embeddings', 'onActivityUpdated');
 lazyExport('getSearchVector', './lib/embeddings', 'getSearchVector');

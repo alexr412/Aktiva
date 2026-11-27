@@ -1,61 +1,8 @@
+import { getPublicActivityPreview as getActivityRest } from '@/lib/firebase/public-activity-preview';
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-function parseFirestoreRestDoc(fields: any): any {
-  if (!fields) return {};
-  const result: any = {};
-  for (const key in fields) {
-    const valObj = fields[key];
-    const type = Object.keys(valObj)[0];
-    const value = valObj[type];
-    
-    if (type === 'integerValue' || type === 'doubleValue') {
-      result[key] = Number(value);
-    } else if (type === 'booleanValue') {
-      result[key] = value === 'true' || value === true;
-    } else if (type === 'timestampValue') {
-      result[key] = {
-        toDate: () => new Date(value),
-        seconds: Math.floor(new Date(value).getTime() / 1000)
-      };
-    } else if (type === 'arrayValue') {
-      const values = valObj.arrayValue.values || [];
-      result[key] = values.map((v: any) => {
-        const t = Object.keys(v)[0];
-        const val = v[t];
-        if (t === 'mapValue') {
-          return parseFirestoreRestDoc(v.mapValue.fields);
-        }
-        return val;
-      });
-    } else if (type === 'mapValue') {
-      result[key] = parseFirestoreRestDoc(valObj.mapValue.fields);
-    } else {
-      result[key] = value;
-    }
-  }
-  return result;
-}
-
-async function getActivityRest(activityId: string) {
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'activa-444220';
-  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/activities/${activityId}`;
-  
-  try {
-    const res = await fetch(url, { next: { revalidate: 0 } });
-    if (!res.ok) {
-      return null;
-    }
-    const text = await res.text();
-    if (!text || !text.trim()) return null;
-    const data = JSON.parse(text) as any;
-    return parseFirestoreRestDoc(data.fields);
-  } catch (e) {
-    return null;
-  }
-}
 
 export async function GET(
   request: Request,
@@ -114,7 +61,7 @@ export async function GET(
         } else if (activity.activityDate.seconds) {
           dateObj = new Date(activity.activityDate.seconds * 1000);
         } else {
-          dateObj = new Date(activity.activityDate);
+          dateObj = new Date(String(activity.activityDate));
         }
       }
 
@@ -142,7 +89,7 @@ export async function GET(
     let spotsStr = 'Plätze frei';
     try {
       const maxParticipants = Number(activity.maxParticipants || 0);
-      const participantIdsLength = Array.isArray(activity.participantIds) ? activity.participantIds.length : 0;
+      const participantIdsLength = activity.participantCount;
       if (maxParticipants > 0) {
         const spotsLeft = Math.max(0, maxParticipants - participantIdsLength);
         spotsStr = `${spotsLeft} von ${maxParticipants} Plätzen frei`;

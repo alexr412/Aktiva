@@ -61,7 +61,8 @@ service cloud.firestore {
       let uData = (isSignedIn() && userId == request.auth.uid) ? getUserData() : (userId != null && exists(/databases/$(database)/documents/users/$(userId)) ? get(/databases/$(database)/documents/users/$(userId)).data : {});
       let status = uData.get('accountStatus', 'active');
       let isStatusBlocked = status in ['banned', 'deleted', 'disabled'] || isSuspendedFailClosed(uData);
-      return uData.get('onboardingCompleted', true) == true &&
+      return userId != null && exists(/databases/$(database)/documents/users/$(userId)) &&
+             uData.get('onboardingCompleted', true) == true &&
              uData.get('isBanned', false) == false &&
              !isStatusBlocked;
     }
@@ -352,6 +353,10 @@ service cloud.firestore {
       return (
         isSignedIn() &&
         isUserOnboardedAndActive(request.auth.uid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'participantIds', 'participantsPreview', 'participantDetails', 'stats', 'lastInteractionAt'
+        ]) &&
+        !(request.auth.uid in resource.data.get('participantIds', [])) &&
         'joinMode' in resource.data && resource.data.joinMode == 'direct' &&
         resource.data.status == 'active' &&
         resource.data.isPaid == false &&
@@ -363,62 +368,43 @@ service cloud.firestore {
         (!('requirements' in resource.data) || isValidRequirements(resource.data.requirements, uData)) &&
         
         // Exact participantIds mutation (append caller only)
-        request.resource.data.get('participantIds', []).size() == resource.data.get('participantIds', []).size() + 1 &&
-        request.auth.uid in request.resource.data.get('participantIds', []) &&
-        request.resource.data.get('participantIds', []).hasAll(resource.data.get('participantIds', [])) &&
+        request.resource.data.get('participantIds', []) == resource.data.get('participantIds', []).concat([request.auth.uid]) &&
         
         // Exact participantsPreview mutation (append caller only)
         'participantsPreview' in request.resource.data && request.resource.data.participantsPreview is list &&
+        ((resource.data.get('participantsPreview', []).size() < 5 &&
+        request.resource.data.participantsPreview == resource.data.get('participantsPreview', []).concat([
+          request.resource.data.participantsPreview[request.resource.data.participantsPreview.size() - 1]
+        ]) &&
         request.resource.data.participantsPreview.size() == resource.data.get('participantsPreview', []).size() + 1 &&
         request.resource.data.participantsPreview[request.resource.data.participantsPreview.size() - 1].uid == request.auth.uid &&
         request.resource.data.participantsPreview[request.resource.data.participantsPreview.size() - 1].keys().hasOnly(['uid', 'displayName', 'photoURL', 'username']) &&
-        request.resource.data.participantsPreview[request.resource.data.participantsPreview.size() - 1].get('username', null) == username &&
+        request.resource.data.participantsPreview[request.resource.data.participantsPreview.size() - 1].get('username', null) == username) ||
+        (resource.data.get('participantsPreview', []).size() >= 5 &&
+         request.resource.data.participantsPreview == resource.data.participantsPreview)) &&
         
         // Exact participantDetails mutation (caller's entry added)
         'participantDetails' in request.resource.data && request.resource.data.participantDetails is map &&
         request.resource.data.participantDetails.keys().size() == resource.data.get('participantDetails', {}).keys().size() + 1 &&
+        request.resource.data.participantDetails.diff(resource.data.get('participantDetails', {})).affectedKeys().hasOnly([request.auth.uid]) &&
         request.auth.uid in request.resource.data.participantDetails &&
-        request.resource.data.participantDetails.get(request.auth.uid, {}).keys().hasOnly(['displayName', 'photoURL', 'isPremium', 'isSupporter', 'checkInStatus', 'hasReviewed', 'username']) &&
+        request.resource.data.participantDetails.get(request.auth.uid, {}).keys().hasOnly(['displayName', 'photoURL', 'isPremium', 'isSupporter', 'checkInStatus', 'hasReviewed', 'username', 'averageRating', 'ratingCount']) &&
         request.resource.data.participantDetails.get(request.auth.uid, {}).get('checkInStatus', 'pending') == 'pending' &&
         request.resource.data.participantDetails.get(request.auth.uid, {}).get('hasReviewed', false) == false &&
         request.resource.data.participantDetails.get(request.auth.uid, {}).get('username', null) == username &&
+        request.resource.data.participantDetails.get(request.auth.uid, {}).get('isPremium', false) == uData.get('isPremium', false) &&
+        request.resource.data.participantDetails.get(request.auth.uid, {}).get('isSupporter', false) == uData.get('isSupporter', false) &&
+        request.resource.data.participantDetails.get(request.auth.uid, {}).get('averageRating', 0) == uData.get('averageRating', 0) &&
+        request.resource.data.participantDetails.get(request.auth.uid, {}).get('ratingCount', 0) == uData.get('ratingCount', 0) &&
         
         // Stats can only increment pushJoins or referralJoins
-        request.resource.data.get('stats', {}).get('pushJoins', 0) <= resource.data.get('stats', {}).get('pushJoins', 0) + 1 &&
-        request.resource.data.get('stats', {}).get('referralJoins', 0) <= resource.data.get('stats', {}).get('referralJoins', 0) + 1
+        request.resource.data.get('stats', {}).diff(resource.data.get('stats', {})).affectedKeys().hasOnly(['pushJoins', 'referralJoins']) &&
+        request.resource.data.get('stats', {}).get('pushJoins', 0) in [resource.data.get('stats', {}).get('pushJoins', 0), resource.data.get('stats', {}).get('pushJoins', 0) + 1] &&
+        request.resource.data.get('stats', {}).get('referralJoins', 0) in [resource.data.get('stats', {}).get('referralJoins', 0), resource.data.get('stats', {}).get('referralJoins', 0) + 1] &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastInteractionAt']) || request.resource.data.lastInteractionAt == request.time)
       );
     }
  
-    function isValidDirectLeave() {
-      return (
-        isSignedIn() &&
-        isUserOnboardedAndActive(request.auth.uid) &&
-        'joinMode' in resource.data && resource.data.joinMode == 'direct' &&
-        resource.data.status == 'active' &&
-        resource.data.isPaid == false &&
-        
-        // Exact participantIds mutation (remove caller only)
-        request.resource.data.get('participantIds', []).size() == resource.data.get('participantIds', []).size() - 1 &&
-        !(request.auth.uid in request.resource.data.get('participantIds', [])) &&
-        resource.data.get('participantIds', []).hasAll(request.resource.data.get('participantIds', [])) &&
-        
-        // Exact participantsPreview mutation (remove caller only)
-        (!('participantsPreview' in request.resource.data) || (
-          request.resource.data.participantsPreview is list &&
-          request.resource.data.participantsPreview.size() == resource.data.get('participantsPreview', []).size() - 1
-        )) &&
-        
-        // Exact participantDetails mutation (caller's entry deleted or nullified)
-        (!('participantDetails' in request.resource.data) || (
-          request.resource.data.participantDetails is map &&
-          (
-            !(request.auth.uid in request.resource.data.participantDetails) ||
-            request.resource.data.participantDetails[request.auth.uid] == null
-          )
-        ))
-      );
-    }
-
     function isParticipantAllowedUpdate() {
       let uid = request.auth.uid;
       
@@ -428,6 +414,10 @@ service cloud.firestore {
       return (
         isSignedIn() &&
         resource.data.participantIds.hasAny([uid]) &&
+        isUserOnboardedAndActive(uid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completionVotes', 'lastInteractionAt']) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastInteractionAt']) || request.resource.data.lastInteractionAt == request.time) &&
+        !(uid in resVotes) &&
         
         // Check changed fields manually to avoid diff()
         request.resource.data.get('title', '') == resource.data.get('title', '') &&
@@ -808,12 +798,12 @@ service cloud.firestore {
       return resource != null && resource.data != null && (
         ('hostId' in resource.data && resource.data.hostId == request.auth.uid) ?
           isValidActivityUpdateNormal() :
-          (isParticipantAllowedUpdate() || isValidDirectLeave() || isValidDirectJoin())
+          (isParticipantAllowedUpdate() || isValidDirectJoin())
       );
     }
 
     match /activities/{activityId} {
-      allow read: if true;
+      allow read: if isSignedIn() && isUserOnboardedAndActive(request.auth.uid);
       allow create: if false; // Cloud Functions secureCreateActivity owned
       allow update: if isSignedIn() && resource != null && resource.data != null &&
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isBoosted', 'boostedAt', 'boostExpiresAt']) && (
@@ -821,7 +811,7 @@ service cloud.firestore {
           (
             resource.data.get('hostId', '') == request.auth.uid ?
               isValidActivityUpdateNormal() :
-              (isParticipantAllowedUpdate() || isValidDirectLeave() || isValidDirectJoin())
+              (isParticipantAllowedUpdate() || isValidDirectJoin())
           )
         );
       // Activity deletion is cloud function / admin sdk owned. Client delete restricted to isAdmin().
@@ -1069,7 +1059,14 @@ service cloud.firestore {
     }
     
     match /kycRequests/{requestId} {
-      allow create: if isSignedIn();
+      allow create: if isSignedIn() && isUserOnboardedAndActive(request.auth.uid) &&
+        request.resource.data.keys().hasOnly(['userId', 'documentUrl', 'status', 'submittedAt']) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.submittedAt == request.time &&
+        getUserData().get('kycStatus', 'unverified') in ['unverified', 'rejected'] &&
+        request.resource.data.documentUrl is string &&
+        request.resource.data.documentUrl.matches('https://firebasestorage[.]googleapis[.]com/v0/b/[^/]+/o/kyc%2F' + request.auth.uid + '%2Fidentity_document[.](jpg|jpeg|png|webp|pdf)[?].*');
       allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow update: if false; // Cloud Functions owned
       allow delete: if false;

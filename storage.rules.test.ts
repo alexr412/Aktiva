@@ -4,7 +4,7 @@ import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebas
 import { ref, uploadBytes, getBytes, deleteObject } from 'firebase/storage';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 
-const PROJECT_ID = 'activa-444220';
+const PROJECT_ID = 'demo-aktiva-rules';
 
 export async function runStorageRulesTests() {
   let hostEnv = process.env.STORAGE_EMULATOR_HOST || '127.0.0.1:9199';
