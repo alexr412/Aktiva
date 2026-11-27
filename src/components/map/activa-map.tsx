@@ -587,10 +587,10 @@ export function ActivaMap({
       map.on('error', (e) => {
         if (isReady) {
           // Non-fatal runtime errors post-load (e.g. tile 404, missing optional image) are logged as warnings and DO NOT unmount map
-          console.warn('[ActivaMap] Non-fatal runtime map event:', e);
+          console.warn('[ActivaMap] Non-fatal runtime map event:', e.error?.message || e);
           return;
         }
-        console.error('[ActivaMap] Map load error:', e);
+        console.error('[ActivaMap] Map load error:', e.error?.message || e);
       });
     } catch (err: any) {
       console.error('[ActivaMap] Initialization exception:', err);
