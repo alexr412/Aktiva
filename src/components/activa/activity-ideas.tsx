@@ -21,7 +21,7 @@ export function ActivityIdeas({ language, onSelect }: { language: string; onSele
               key={idea.id}
               type="button"
               variant="outline"
-              className="h-auto min-h-11 max-w-full justify-start gap-1.5 whitespace-normal rounded-xl border-[#cbd9d0] bg-[#f2f7f4] px-2.5 py-2 text-left text-foreground hover:border-[#9db7a8] hover:bg-[#e7f1eb] hover:text-foreground dark:border-[#435653] dark:bg-[#192522] dark:hover:border-[#658a7e] dark:hover:bg-[#223532]"
+              className="h-auto min-h-11 max-w-full justify-start gap-1 whitespace-normal rounded-xl border-[#cbd9d0] bg-[#f2f7f4] px-2 py-2 text-left text-[13px] text-foreground hover:border-[#9db7a8] hover:bg-[#e7f1eb] hover:text-foreground sm:gap-1.5 sm:px-2.5 sm:text-sm dark:border-[#435653] dark:bg-[#192522] dark:hover:border-[#658a7e] dark:hover:bg-[#223532]"
               onClick={() => onSelect(idea)}
               aria-label={language === 'de' ? `${label} planen` : `Plan: ${label}`}
             >
