@@ -113,6 +113,12 @@ export async function recordGeoapifyServerTransaction(params: RecordServerGeoapi
       }
     }
 
+    // Firestore requires every read to finish before the first write.
+    const [dailySnap, monthlySnap] = await Promise.all([
+      transaction.get(dailyRef),
+      transaction.get(monthlyUserRef),
+    ]);
+
     // 2. Write Event Audit Log
     transaction.set(eventRef, {
       usageEventId,
@@ -126,7 +132,6 @@ export async function recordGeoapifyServerTransaction(params: RecordServerGeoapi
     });
 
     // 3. Update Global Daily Aggregates (usage_daily/YYYY-MM-DD)
-    const dailySnap = await transaction.get(dailyRef);
     const serviceField = `services.${service}`;
 
     if (dailySnap.exists) {
@@ -162,7 +167,6 @@ export async function recordGeoapifyServerTransaction(params: RecordServerGeoapi
     }
 
     // 4. Update Monthly User Usage (user_usage/YYYY_MM_UID)
-    const monthlySnap = await transaction.get(monthlyUserRef);
     if (monthlySnap.exists) {
       transaction.update(monthlyUserRef, {
         geoapifyCredits: FieldValue.increment(credits),
