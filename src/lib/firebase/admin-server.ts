@@ -29,9 +29,9 @@ if (!admin.apps.length) {
 }
 
 // The Admin Firestore factory only accepts certificate/ADC credentials. The
-// official Firestore client accepts the same federated Google auth client directly.
+// gRPC expects a plain header map; auth v10 returns a Headers instance.
 export const adminDb = admin.apps.length
-  ? federation ? new Firestore({ projectId, authClient: federation.client }) : admin.firestore()
+  ? federation ? new Firestore({ projectId, authClient: federation.firestoreAuthClient }) : admin.firestore()
   : null;
 export const adminAuth = admin.apps.length ? admin.auth() : null;
 export const adminAppCheck = admin.apps.length ? admin.appCheck() : null;

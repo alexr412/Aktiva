@@ -7,15 +7,18 @@ import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
 import { useChatSync } from '@/contexts/chat-sync-context';
 import { MAIN_NAV_ITEMS, getIsActiveNav } from '@/lib/navigation-config';
+import { useAuth } from '@/hooks/use-auth';
+import { meetsMinimumAge } from '@/lib/minimum-age';
 
 export function BottomNav() {
   const pathname = usePathname();
   const language = useLanguage();
   const { unreadTotal } = useChatSync();
+  const { userProfile } = useAuth();
 
   const bottomNavVisiblePaths = ['/', '/map', '/explore', '/chat', '/profile'];
   const shouldShowBottomNav = bottomNavVisiblePaths.includes(pathname);
-  if (!shouldShowBottomNav) {
+  if (!shouldShowBottomNav || !meetsMinimumAge(userProfile?.birthday)) {
     return null;
   }
 

@@ -2,6 +2,15 @@ import { getVercelOidcToken } from '@vercel/oidc';
 import { ExternalAccountClient } from 'google-auth-library';
 import type { Credential } from 'firebase-admin/app';
 
+/** Firestore's gRPC transport expects a plain header map, not auth v10's Headers. */
+export function createFirestoreAuthClient(client: { getRequestHeaders: () => Promise<Headers> }) {
+  return {
+    async getRequestHeaders() {
+      return Object.fromEntries((await client.getRequestHeaders()).entries());
+    },
+  };
+}
+
 /** Short-lived GCP credentials; the Vercel assertion is obtained inside each request. */
 export function createVercelCredential(audience: string, serviceAccount: string) {
   if (!/^\/\/iam\.googleapis\.com\/projects\/\d+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]+\/providers\/[a-z0-9-]+$/.test(audience)) {
@@ -30,5 +39,5 @@ export function createVercelCredential(audience: string, serviceAccount: string)
       };
     },
   };
-  return { client, credential };
+  return { client, credential, firestoreAuthClient: createFirestoreAuthClient(client) };
 }
