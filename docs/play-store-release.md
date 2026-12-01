@@ -1,7 +1,24 @@
 # Activa Android – erster Release
 
-Stand: 27. November 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
+Stand: 1. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
 sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigegeben ist.
+
+## Aktueller Prüfstand
+
+- Die Hauptversion unter `https://aktiva-six.vercel.app/` wurde auf den neueren
+  Stand der Testversion gebracht. Angemeldeter Spot-Abruf und gültige App-Check-
+  Nachweise wurden dort geprüft; die öffentlichen Pflichtseiten sind erreichbar.
+- Die 71 Backend-Funktionen und die geprüften Firestore-Regeln sind veröffentlicht.
+  Anonyme Einzel- und Listenabrufe privater Aktivitäten werden abgewiesen.
+- Am 1. Dezember wurde die neu gemeldete Windows-Sicherheitslücke in `cross-spawn`
+  durch das gezielte Update von 7.0.6 auf 7.1.2 behoben. Beide Produktions-Audits
+  (Web und Backend) melden danach null bekannte Sicherheitslücken. Die 33
+  Release-Tests und die vollständige Typprüfung bestehen.
+- Signiertes AAB und APK sind erstellt. Die Play-App ist noch nicht angelegt und
+  das Bundle noch nicht hochgeladen. Die Richtlinien- und Exporterklärungen im
+  vorbereiteten Erstellungsformular müssen vom Betreiber geprüft und bestätigt
+  werden. Der interne Play-Test und die Prüfung auf einem echten Android-Gerät
+  stehen noch aus.
 
 ## Festgelegte Version
 
