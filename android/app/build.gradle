@@ -21,7 +21,7 @@ plugins {
 }
 
 def twaManifest = [
-    applicationId: 'app.aktiva.social',
+    applicationId: 'app.activa.social',
     hostName: 'aktiva-six.vercel.app', // The domain being opened in the TWA.
     launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
     name: 'Activa', // The application name.
@@ -52,9 +52,9 @@ def twaManifest = [
 
 android {
     compileSdkVersion 36
-    namespace "app.aktiva.social"
+    namespace "app.activa.social"
     defaultConfig {
-        applicationId "app.aktiva.social"
+        applicationId "app.activa.social"
         minSdkVersion 23
         targetSdkVersion 36
         versionCode 1

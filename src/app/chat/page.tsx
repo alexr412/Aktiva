@@ -136,7 +136,7 @@ export default function ChatPage() {
             if (otherUserId && chat.participantDetails) {
               otherUser = chat.participantDetails[otherUserId];
               const otherUsername = otherUser?.username || null;
-              chatName = otherUsername ? `@${otherUsername.replace(/^@/, '')}` : (language === 'de' ? 'Aktiva-Nutzer' : 'Aktiva user');
+              chatName = otherUsername ? `@${otherUsername.replace(/^@/, '')}` : (language === 'de' ? 'Activa-Nutzer' : 'Activa user');
               avatarUrl = otherUser?.photoURL || undefined;
               avatarFallback = chatName.replace(/^@/, '').charAt(0).toUpperCase() || 'U';
             }

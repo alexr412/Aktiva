@@ -93,8 +93,8 @@ export function getLocationPermissionInstructions(lang: 'de' | 'en' = 'de'): Per
   if (device.isInAppBrowser) {
     const appName = device.inAppBrowserName || (lang === 'de' ? 'dieser App' : 'this app');
     inAppWarning = lang === 'de'
-      ? `Du nutzt Aktiva innerhalb von ${appName}. Die Standortfreigabe funktioniert in externen Browsern (Safari / Chrome) am zuverlässigsten.`
-      : `You are using Aktiva inside ${appName}. Location access works best in native browsers (Safari / Chrome).`;
+      ? `Du nutzt Activa innerhalb von ${appName}. Die Standortfreigabe funktioniert in externen Browsern (Safari / Chrome) am zuverlässigsten.`
+      : `You are using Activa inside ${appName}. Location access works best in native browsers (Safari / Chrome).`;
   }
 
   if (device.isIOS) {
@@ -106,14 +106,14 @@ export function getLocationPermissionInstructions(lang: 'de' | 'en' = 'de'): Per
         'Stelle sicher, dass "Ortungsdienste" eingeschaltet sind.',
         `Wähle ${device.isChrome ? 'Chrome' : 'Safari Websites'} aus.`,
         'Stelle den Zugriff auf "Beim Verwenden der App" ein.',
-        'Kehre anschließend zu Aktiva zurück und tippe erneut auf "Standort freigeben".'
+        'Kehre anschließend zu Activa zurück und tippe erneut auf "Standort freigeben".'
       ] : [
         'Open iPhone Settings.',
         'Tap "Privacy & Security" → "Location Services".',
         'Ensure "Location Services" is turned ON.',
         `Select ${device.isChrome ? 'Chrome' : 'Safari Websites'}.`,
         'Set access to "While Using the App".',
-        'Return to Aktiva and tap "Share location" again.'
+        'Return to Activa and tap "Share location" again.'
       ],
       quickTip: device.isSafari
         ? (lang === 'de'
@@ -131,12 +131,12 @@ export function getLocationPermissionInstructions(lang: 'de' | 'en' = 'de'): Per
         'Öffne die Website-Einstellungen deines Browsers (z. B. Chrome ⁝ → Einstellungen → Website-Einstellungen → Standort).',
         'Stelle den Standortzugriff für diese Website auf "Zulassen".',
         'Prüfe außerdem in den Android-Einstellungen ("Standort"), ob die Standortdienste deines Geräts aktiviert sind.',
-        'Kehre zu Aktiva zurück und tippe erneut auf "Standort freigeben".'
+        'Kehre zu Activa zurück und tippe erneut auf "Standort freigeben".'
       ] : [
         'Open your browser site settings (e.g. Chrome ⁝ → Settings → Site settings → Location).',
         'Set Location permission for this site to "Allow".',
         'Also check Android Settings ("Location") to ensure device Location Services are enabled.',
-        'Return to Aktiva and tap "Share location" again.'
+        'Return to Activa and tap "Share location" again.'
       ],
       quickTip: lang === 'de'
         ? 'Tipp: In Chrome kannst du auf die 3 Punkte ⁝ → "Einstellungen" → "Website-Einstellungen" → "Standort" tippen.'

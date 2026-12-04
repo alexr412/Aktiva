@@ -210,7 +210,7 @@ export function UserDetailDrawer({
           {loadingDetails && (
             <div className="flex items-center justify-center py-6 text-muted-foreground text-xs gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              <span>Lade Firebase Auth & Aktiva Statistiken...</span>
+              <span>Lade Firebase Auth & Activa Statistiken...</span>
             </div>
           )}
 
@@ -301,7 +301,7 @@ export function UserDetailDrawer({
               </Card>
             </TabsContent>
 
-            {/* TAB 3: AKTIVA STATS */}
+            {/* TAB 3: ACTIVA STATS */}
             <TabsContent value="stats" className="space-y-4 pt-3">
               <div className="grid grid-cols-3 gap-3">
                 <Card className="bg-white dark:bg-neutral-900 border dark:border-neutral-800 p-4 text-center">

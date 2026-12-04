@@ -293,7 +293,7 @@ export function LegalConsentDialog({
         open={isTermsOpen}
         onOpenChange={setIsTermsOpen}
         title="AGB / Terms of Service"
-        subtitle={language === 'de' ? "Vertragliche Grundlagen für die Nutzung von Aktiva." : "Contractual framework for using Aktiva."}
+        subtitle={language === 'de' ? "Vertragliche Grundlagen für die Nutzung von Activa." : "Contractual framework for using Activa."}
         icon={<FileText className="w-5 h-5 text-primary" />}
         closeText={language === 'de' ? "Schließen" : "Close"}
       >
@@ -305,7 +305,7 @@ export function LegalConsentDialog({
         open={isUseTermsOpen}
         onOpenChange={setIsUseTermsOpen}
         title={language === 'de' ? "Nutzungsbedingungen" : "Terms of Use"}
-        subtitle={language === 'de' ? "Regeln für ein sicheres und respektvolles Miteinander auf Aktiva." : "Rules for a safe and respectful community on Aktiva."}
+        subtitle={language === 'de' ? "Regeln für ein sicheres und respektvolles Miteinander auf Activa." : "Rules for a safe and respectful community on Activa."}
         icon={<FileText className="w-5 h-5 text-primary" />}
         closeText={language === 'de' ? "Schließen" : "Close"}
       >
@@ -317,7 +317,7 @@ export function LegalConsentDialog({
         open={isPrivacyOpen}
         onOpenChange={setIsPrivacyOpen}
         title="Datenschutzerklärung / Privacy Policy"
-        subtitle={language === 'de' ? "Informationen darüber, wie Aktiva personenbezogene Daten verarbeitet." : "Information on how Aktiva processes personal data."}
+        subtitle={language === 'de' ? "Informationen darüber, wie Activa personenbezogene Daten verarbeitet." : "Information on how Activa processes personal data."}
         icon={<Shield className="w-5 h-5 text-primary" />}
         closeText={language === 'de' ? "Schließen" : "Close"}
       >

@@ -27,8 +27,8 @@ export function getLevelTierInfo(level: number = 1): LevelTierInfo {
   const lvl = Math.max(1, level);
   if (lvl >= 100) {
     return {
-      titleDe: 'Aktiva Legende',
-      titleEn: 'Aktiva Legend',
+      titleDe: 'Activa Legende',
+      titleEn: 'Activa Legend',
       borderGradient: 'bg-gradient-to-tr from-cyan-400 via-indigo-500 to-pink-500 shadow-[0_0_15px_rgba(99,102,241,0.5)]',
       badgeBg: 'bg-gradient-to-r from-cyan-500 to-indigo-600',
       badgeText: 'text-white font-bold',
@@ -36,8 +36,8 @@ export function getLevelTierInfo(level: number = 1): LevelTierInfo {
   }
   if (lvl >= 50) {
     return {
-      titleDe: 'Aktiva Legende',
-      titleEn: 'Aktiva Legend',
+      titleDe: 'Activa Legende',
+      titleEn: 'Activa Legend',
       borderGradient: 'bg-gradient-to-tr from-rose-500 via-pink-500 to-red-600 shadow-[0_0_12px_rgba(244,63,94,0.4)]',
       badgeBg: 'bg-gradient-to-r from-rose-500 to-pink-600',
       badgeText: 'text-white font-bold',
@@ -126,7 +126,7 @@ export const ALL_TITLE_OPTIONS: TitleOption[] = [
   { id: 'activist', minLevel: 10, titleDe: 'Aktivist', titleEn: 'Activist' },
   { id: 'regular', minLevel: 20, titleDe: 'Stammmitglied', titleEn: 'Regular' },
   { id: 'pioneer', minLevel: 35, titleDe: 'Pionier', titleEn: 'Pioneer' },
-  { id: 'legend', minLevel: 50, titleDe: 'Aktiva Legende', titleEn: 'Aktiva Legend' },
+  { id: 'legend', minLevel: 50, titleDe: 'Activa Legende', titleEn: 'Activa Legend' },
 ];
 
 export const ALL_BORDER_OPTIONS: BorderOption[] = [
@@ -136,7 +136,7 @@ export const ALL_BORDER_OPTIONS: BorderOption[] = [
   { id: 'activist', minLevel: 10, nameDe: 'Aktivist (Saphir)', nameEn: 'Activist (Sapphire)', gradient: 'bg-gradient-to-tr from-blue-500 via-cyan-500 to-teal-400 shadow-[0_0_10px_rgba(59,130,246,0.3)]' },
   { id: 'regular', minLevel: 20, nameDe: 'Stammmitglied (Amethyst)', nameEn: 'Regular (Amethyst)', gradient: 'bg-gradient-to-tr from-violet-600 via-purple-500 to-indigo-500 shadow-[0_0_10px_rgba(147,51,234,0.3)]' },
   { id: 'pioneer', minLevel: 35, nameDe: 'Pionier (Rubin)', nameEn: 'Pioneer (Ruby)', gradient: 'bg-gradient-to-tr from-rose-500 to-purple-600 shadow-[0_0_10px_rgba(225,29,72,0.3)]' },
-  { id: 'legend', minLevel: 50, nameDe: 'Aktiva Legende (Cosmic)', nameEn: 'Aktiva Legend (Cosmic)', gradient: 'bg-gradient-to-tr from-cyan-400 via-indigo-500 to-pink-500 shadow-[0_0_15px_rgba(99,102,241,0.5)]' },
+  { id: 'legend', minLevel: 50, nameDe: 'Activa Legende (Cosmic)', nameEn: 'Activa Legend (Cosmic)', gradient: 'bg-gradient-to-tr from-cyan-400 via-indigo-500 to-pink-500 shadow-[0_0_15px_rgba(99,102,241,0.5)]' },
   { id: 'premium_gold', minLevel: 1, nameDe: 'Goldener Premium-Glow', nameEn: 'Golden Premium Glow', gradient: 'bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-700 shadow-[0_0_15px_rgba(217,119,6,0.5)]', isPremiumOnly: true },
 ];
 

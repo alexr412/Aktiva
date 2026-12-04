@@ -52,11 +52,11 @@ try {
     New-Item -ItemType Directory -Path $assetDir -Force | Out-Null
     $assetFile = Join-Path $assetDir 'assetlinks.json'
     $statements = if (Test-Path -LiteralPath $assetFile) { @(Get-Content -LiteralPath $assetFile -Raw | ConvertFrom-Json) } else { @() }
-    $entry = $statements | Where-Object { $_.target.package_name -eq 'app.aktiva.social' } | Select-Object -First 1
+    $entry = $statements | Where-Object { $_.target.package_name -eq 'app.activa.social' } | Select-Object -First 1
     if ($entry) {
         $entry.target.sha256_cert_fingerprints = @($entry.target.sha256_cert_fingerprints + $fingerprint | Select-Object -Unique)
     } else {
-        $statements += @{ relation = @('delegate_permission/common.handle_all_urls'); target = @{ namespace = 'android_app'; package_name = 'app.aktiva.social'; sha256_cert_fingerprints = @($fingerprint) } }
+        $statements += @{ relation = @('delegate_permission/common.handle_all_urls'); target = @{ namespace = 'android_app'; package_name = 'app.activa.social'; sha256_cert_fingerprints = @($fingerprint) } }
     }
     [IO.File]::WriteAllText($assetFile, (ConvertTo-Json -InputObject @($statements) -Depth 8), (New-Object Text.UTF8Encoding($false)))
     Write-Output "Signed bundle: $bundle"

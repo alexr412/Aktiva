@@ -121,7 +121,7 @@ export function ChatListSidebar({ activeChatId, className }: ChatListSidebarProp
             if (otherUserId && chat.participantDetails) {
               otherUser = chat.participantDetails[otherUserId];
               const otherUsername = otherUser?.username || null;
-              chatName = otherUsername ? `@${otherUsername.replace(/^@/, '')}` : (language === 'de' ? 'Aktiva-Nutzer' : 'Aktiva user');
+              chatName = otherUsername ? `@${otherUsername.replace(/^@/, '')}` : (language === 'de' ? 'Activa-Nutzer' : 'Activa user');
               avatarUrl = otherUser?.photoURL || undefined;
             }
           }

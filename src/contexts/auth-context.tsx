@@ -103,7 +103,7 @@ const AccountStatusScreen = ({ profile }: { profile: UserProfile | null }) => {
         </div>
         <p className="text-xs text-slate-500">
           Falls du glaubst, dass dies ein Fehler ist, kontaktiere bitte unseren Support unter{' '}
-          <strong className="text-slate-300">support@aktiva.app</strong>.
+          <strong className="text-slate-300">roetzbusiness@gmail.com</strong>.
         </p>
       </div>
     </div>
@@ -255,7 +255,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (freshUser.emailVerified) {
         toast({
           title: language === 'de' ? 'Registrierung erfolgreich' : 'Registration successful',
-          description: language === 'de' ? 'Willkommen bei Aktiva!' : 'Welcome to Aktiva!',
+          description: language === 'de' ? 'Willkommen bei Activa!' : 'Welcome to Activa!',
         });
         
         let onboardingCompleted = false;

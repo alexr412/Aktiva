@@ -311,7 +311,7 @@ export function ActivityListItem({ activity, user, onJoin, hasRequested }: Activ
                     <div className="flex items-center gap-1 flex-1 min-w-0">
                         <Users className="h-3 w-3 text-slate-300 shrink-0" />
                         <span className="text-[9px] text-slate-400 font-bold uppercase truncate flex items-center gap-1 min-w-0 flex-1">
-                            <span className="truncate">{translateAppString('activity.host', language)}: {activity.hostUsername ? `@${activity.hostUsername.replace(/^@/, '')}` : (language === 'de' ? 'Aktiva-Nutzer' : 'Aktiva user')}</span>
+                            <span className="truncate">{translateAppString('activity.host', language)}: {activity.hostUsername ? `@${activity.hostUsername.replace(/^@/, '')}` : (language === 'de' ? 'Activa-Nutzer' : 'Activa user')}</span>
                             {activity.participantDetails?.[activity.hostId] && (
                               <span className="shrink-0 inline-flex items-center">
                                 <UserBadge

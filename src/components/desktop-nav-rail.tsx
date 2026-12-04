@@ -26,9 +26,9 @@ export function DesktopNavRail({ className }: { className?: string }) {
         <Link 
           href="/" 
           className="relative h-10 w-10 flex items-center justify-center hover:scale-105 transition-transform"
-          title="Aktiva Home"
+          title="Activa Home"
         >
-          <Image src="/assets/logo-heart.png" alt="Aktiva" width={36} height={36} className="object-contain" priority />
+          <Image src="/assets/logo-heart.png" alt="Activa" width={36} height={36} className="object-contain" priority />
         </Link>
         <div className="w-8 h-[1px] bg-slate-200 dark:bg-neutral-800" />
       </div>

@@ -113,7 +113,7 @@ export function RoleChangeDialog({
                   <SelectItem value="user">
                     <div className="flex flex-col">
                       <span className="font-semibold">User</span>
-                      <span className="text-xs text-muted-foreground">Normaler Aktiva-Nutzer ohne Adminrechte</span>
+                      <span className="text-xs text-muted-foreground">Normaler Activa-Nutzer ohne Adminrechte</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="moderator">

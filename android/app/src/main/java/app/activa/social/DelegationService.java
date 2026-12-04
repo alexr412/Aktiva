@@ -1,4 +1,4 @@
-package app.aktiva.social;
+package app.activa.social;
 
 
 import com.google.androidbrowserhelper.locationdelegation.LocationDelegationExtraCommandHandler;

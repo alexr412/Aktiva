@@ -26,7 +26,7 @@ function runTrophyXpPopoverTests() {
   assert.strictEqual(tier35.titleDe, 'Pionier');
 
   const tier50 = getLevelTierInfo(50);
-  assert.strictEqual(tier50.titleDe, 'Aktiva Legende');
+  assert.strictEqual(tier50.titleDe, 'Activa Legende');
 
   // 3. Test getLevelTitle
   assert.strictEqual(getLevelTitle(1, 'de'), 'Starter');

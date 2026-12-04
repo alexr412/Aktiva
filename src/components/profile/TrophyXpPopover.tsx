@@ -153,7 +153,7 @@ function TrophyXpContent({ isDe, onClose }: { isDe: boolean; onClose: () => void
                 </span>
                 <p className="text-[11px] text-slate-600 dark:text-neutral-400 leading-snug mt-0.5">
                   {isDe 
-                    ? 'Ränge wie Starter (Lv.1), Entdecker (Lv.5), Aktivist (Lv.10), Stammmitglied (Lv.20), Pionier (Lv.35) & Aktiva Legende (Lv.50+).'
+                    ? 'Ränge wie Starter (Lv.1), Entdecker (Lv.5), Aktivist (Lv.10), Stammmitglied (Lv.20), Pionier (Lv.35) & Activa Legende (Lv.50+).'
                     : 'Titles like Starter (Lv.1), Explorer (Lv.5), Activist (Lv.10), Regular (Lv.20), Pioneer (Lv.35) & Legend (Lv.50+).'}
                 </p>
               </div>

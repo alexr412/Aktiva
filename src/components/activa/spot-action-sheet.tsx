@@ -263,7 +263,7 @@ export function SpotActionSheet({ place, open, onOpenChange, onCreateNew }: Spot
                         {language === 'de' ? 'Neue Aktivität planen' : 'Plan new activity'}
                     </Button>
                     <p className="text-[10px] text-center font-bold text-neutral-400 uppercase tracking-[0.2em] pt-2">
-                        Aktiva • Community Driven
+                        Activa • Community Driven
                     </p>
                 </SheetFooter>
             </SheetContent>

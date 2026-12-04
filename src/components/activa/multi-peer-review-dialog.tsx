@@ -159,7 +159,7 @@ export function MultiPeerReviewDialog({ open, onOpenChange, activity, currentUse
         await submitMultiReview(activity.id!, currentUser.uid, reviews);
         toast({ 
             title: language === 'de' ? 'Feedback gesendet!' : 'Feedback sent!', 
-            description: language === 'de' ? 'Danke, dass du die Aktiva Community stärkst.' : 'Thank you for strengthening the Aktiva community.' 
+            description: language === 'de' ? 'Danke, dass du die Activa Community stärkst.' : 'Thank you for strengthening the Activa community.'
         });
 
         onOpenChange(false);

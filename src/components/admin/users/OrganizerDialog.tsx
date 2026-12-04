@@ -97,7 +97,7 @@ export function OrganizerDialog({
           </div>
 
           <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg text-xs text-blue-600 dark:text-blue-400">
-            <strong>Hinweis:</strong> Organizer ist bei Aktiva ein Entitlement-Status und funktioniert unabhängig von Systemrollen (User, Moderator, Admin).
+            <strong>Hinweis:</strong> Organizer ist bei Activa ein Entitlement-Status und funktioniert unabhängig von Systemrollen (User, Moderator, Admin).
           </div>
         </div>
 

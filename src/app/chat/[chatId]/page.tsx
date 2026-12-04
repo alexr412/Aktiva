@@ -228,7 +228,7 @@ const MessageBubble = ({
                   ? `@${message.replyToSenderUsername.replace(/^@/, '')}` 
                   : (message.replyToSenderName && message.replyToSenderName.startsWith('@')
                       ? message.replyToSenderName
-                      : (language === 'de' ? 'Aktiva-Nutzer' : 'Aktiva user')
+                      : (language === 'de' ? 'Activa-Nutzer' : 'Activa user')
                     )
                 }
               </div>
@@ -1259,7 +1259,7 @@ export default function ChatRoomPage() {
                         e.stopPropagation();
                         const refCode = userProfile?.referralCode || '';
                         const shareUrl = `${window.location.origin}/activities/${activity.id}/invite${refCode ? `?ref=${refCode}` : ''}`;
-                        const shareTitle = activity.title || chat.placeName || 'Aktiva';
+                        const shareTitle = activity.title || chat.placeName || 'Activa';
                         const shareText = formatActivityInvitation(activity, shareTitle, spotsLeft, language);
 
                         if (typeof navigator !== 'undefined' && navigator.share) {
@@ -1317,7 +1317,7 @@ export default function ChatRoomPage() {
                       ? `@${pinnedUsername.replace(/^@/, '')}` 
                       : (pinnedMsg.senderName && pinnedMsg.senderName.startsWith('@')
                           ? pinnedMsg.senderName
-                          : (language === 'de' ? 'Aktiva-Nutzer' : 'Aktiva user')
+                          : (language === 'de' ? 'Activa-Nutzer' : 'Activa user')
                         );
                   })()}:</strong> {chat.pinnedMessages[chat.pinnedMessages.length - 1].text}
                 </span>
@@ -1443,7 +1443,7 @@ export default function ChatRoomPage() {
                     ? `@${replyUsername.replace(/^@/, '')}` 
                     : (replyingToMessage.senderName && replyingToMessage.senderName.startsWith('@')
                         ? replyingToMessage.senderName
-                        : (language === 'de' ? 'Aktiva-Nutzer' : 'Aktiva user')
+                        : (language === 'de' ? 'Activa-Nutzer' : 'Activa user')
                       );
                 })()}
               </span>

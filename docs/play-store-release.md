@@ -1,6 +1,6 @@
 # Activa Android – erster Release
 
-Stand: 1. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
+Stand: 4. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
 sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigegeben ist.
 
 ## Aktueller Prüfstand
@@ -14,6 +14,14 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   durch das gezielte Update von 7.0.6 auf 7.1.2 behoben. Beide Produktions-Audits
   (Web und Backend) melden danach null bekannte Sicherheitslücken. Die 33
   Release-Tests und die vollständige Typprüfung bestehen.
+- Die sichtbaren App-Texte und die Android-Paketkennung sind auf **Activa** bzw.
+  `app.activa.social` umgestellt. Das AAB und APK wurden mit der neuen Kennung
+  signiert gebaut und geprüft. Die noch ausstehende neue Webadresse wird erst nach
+  erfolgreicher Einrichtung in Android und den Einladungslinks übernommen.
+- Am 4. Dezember wurde außerdem `websocket-driver` in beiden Lockdateien gezielt
+  auf 0.8.3 aktualisiert (GHSA-j7r2-xppq-m353). Die anschließenden Produktions-Audits
+  für Web und Backend melden jeweils null bekannte Sicherheitslücken; Backend-Tests
+  und Typprüfung bestehen.
 - Signiertes AAB und APK sind erstellt. Die Play-App ist noch nicht angelegt und
   das Bundle noch nicht hochgeladen. Die Richtlinien- und Exporterklärungen im
   vorbereiteten Erstellungsformular müssen vom Betreiber geprüft und bestätigt
@@ -27,7 +35,7 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
 - Kostenloser Start. Premium-Käufe liefern keinen erfolgreichen Kauf zurück;
   im Upgrade-Dialog werden keine kostenpflichtigen Angebote angezeigt.
 - Web-Ursprung: `https://aktiva-six.vercel.app/`.
-- Android-Paket: `app.aktiva.social`, Version `1.0.0`, Versionscode `1`.
+- Android-Paket: `app.activa.social`, Version `1.0.0`, Versionscode `1`.
 - Android API 36, Mindestversion API 23. Trusted Web Activity mit Chrome/Custom Tabs.
 - Die Paketkennung vor dem ersten Play-Upload prüfen: Nach Veröffentlichung kann
   sie für dieselbe Play-App nicht mehr geändert werden.

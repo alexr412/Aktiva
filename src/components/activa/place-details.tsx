@@ -263,7 +263,7 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
         const shareUrl = `${window.location.origin}/?placeId=${place.id}`;
         const shareData = {
             title: place.name,
-            text: language === 'de' ? `Schau dir ${place.name} auf Aktiva an!` : `Check out ${place.name} on Aktiva!`,
+            text: language === 'de' ? `Schau dir ${place.name} auf Activa an!` : `Check out ${place.name} on Activa!`,
             url: shareUrl,
         };
 

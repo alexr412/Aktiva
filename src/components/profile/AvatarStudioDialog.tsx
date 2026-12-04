@@ -68,7 +68,7 @@ export function AvatarStudioDialog({
         onTriggerUpgrade();
       } else {
         toast({
-          title: language === 'de' ? 'Aktiva Premium erforderlich 👑' : 'Aktiva Premium Required 👑',
+          title: language === 'de' ? 'Activa Premium erforderlich 👑' : 'Activa Premium Required 👑',
           description:
             language === 'de'
               ? 'Das Erstellen eigener Avatare ist ein exklusives Premium-Feature. Schalte Premium frei, um deinen individuellen Avatar zu speichern!'

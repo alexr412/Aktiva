@@ -46,7 +46,7 @@ export async function GET(
     const city = activity.city ? String(activity.city).substring(0, 50) : '';
     const place = city ? `${placeName}, ${city}` : placeName;
     const hostUsernameRaw = activity.hostUsername ? String(activity.hostUsername) : '';
-    const hostName = hostUsernameRaw ? `@${hostUsernameRaw.replace(/^@/, '')}` : 'Aktiva-Nutzer';
+    const hostName = hostUsernameRaw ? `@${hostUsernameRaw.replace(/^@/, '')}` : 'Activa-Nutzer';
     const category = String(activity.category || 'Sonstiges').toUpperCase();
 
     // Normalizing Date
@@ -186,7 +186,7 @@ export async function GET(
                   <span style={{ color: 'white', fontWeight: 'bold', fontSize: '18px' }}>A</span>
                 </div>
                 <span style={{ fontSize: '24px', fontWeight: 900, color: 'white', letterSpacing: '2px' }}>
-                  AKTIVA
+                  ACTIVA
                 </span>
               </div>
               <div
@@ -321,7 +321,7 @@ export async function GET(
                 }}
               >
                 <span style={{ color: 'white', fontSize: '16px', fontWeight: 'bold' }}>
-                  Beitreten über Aktiva
+                  Beitreten über Activa
                 </span>
               </div>
             </div>

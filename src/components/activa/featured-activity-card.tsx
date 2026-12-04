@@ -281,7 +281,7 @@ export function FeaturedActivityCard({ activity, user, onJoin, hasRequested }: F
                     <div className="flex items-center gap-1.5 flex-1 min-w-0">
                         <Users className="h-3.5 w-3.5 text-slate-300 shrink-0" />
                         <span className="text-[9px] text-slate-400 font-bold uppercase truncate flex items-center gap-1">
-                            {translateAppString('activity.host', language)}: {activity.hostUsername ? `@${activity.hostUsername.replace(/^@/, '')}` : (language === 'de' ? 'Aktiva-Nutzer' : 'Aktiva user')}
+                            {translateAppString('activity.host', language)}: {activity.hostUsername ? `@${activity.hostUsername.replace(/^@/, '')}` : (language === 'de' ? 'Activa-Nutzer' : 'Activa user')}
                             {activity.participantDetails?.[activity.hostId] && (
                               <UserBadge
                                 isPremium={activity.participantDetails[activity.hostId].isPremium}

@@ -1521,8 +1521,8 @@ export default function ProfilePage() {
                             </DialogTitle>
                             <DialogDescription className="text-xs text-neutral-400 font-medium">
                                 {language === 'de' 
-                                    ? 'Personalisieren Sie Ihren Rang-Titel und Rahmen auf Aktiva.' 
-                                    : 'Personalize your rank title and frame on Aktiva.'}
+                                    ? 'Personalisieren Sie Ihren Rang-Titel und Rahmen auf Activa.'
+                                    : 'Personalize your rank title and frame on Activa.'}
                             </DialogDescription>
                         </div>
                     </div>
