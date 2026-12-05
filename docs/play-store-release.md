@@ -16,16 +16,21 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   Release-Tests und die vollständige Typprüfung bestehen.
 - Die sichtbaren App-Texte und die Android-Paketkennung sind auf **Activa** bzw.
   `app.activa.social` umgestellt. Das AAB und APK wurden mit der neuen Kennung
-  signiert gebaut und geprüft. Die Umstellung auf `https://www.activa-app.com/`
-  wird für Android und Einladungslinks vorbereitet; vor der Freigabe müssen DNS,
-  HTTPS und die ausgelieferte App geprüft sein. Die bisherige Vercel-Adresse
-  bleibt während der Umstellung erreichbar.
+  signiert gebaut und geprüft. `https://www.activa-app.com/` ist veröffentlicht;
+  HTTPS, Pflichtseiten, Einladungslinks samt Vorschaubildern und Android-Zuordnung
+  wurden geprüft. Die bisherige Vercel-Adresse bleibt erreichbar.
 - Die DNS-Zone bei Checkdomain enthält die von Vercel geforderte IPv4-Adresse
   und den `www`-CNAME. Nach der vom Betreiber bestätigten Kontaktvalidierung am
   5. Dezember zeigen die Registrierungsdaten wieder auf Checkdomain; einzelne
   Resolver lieferten bei der ersten Prüfung noch die vorherige Verifizierungsseite.
   Firebase-Anmeldung und App Check erlauben bereits `activa-app.com` und
   `www.activa-app.com`; die bestehenden Domains bleiben erhalten.
+- Der Betreiber bestätigt die Erreichbarkeit und Google-Anmeldung am Handy im
+  Browser. Mit der bisherigen Browserinstallation erschien bei der Übergabe
+  hingegen ein weißer Bildschirm. Google-Popup-Rückleitungen verwenden deshalb
+  die Firebase-Anmeldedomain außerhalb der App-Link-Bereiche; bisherige
+  App-Domains in der Build-Konfiguration werden dorthin aufgelöst. Die erneute
+  Prüfung mit installierter PWA und Android-App steht noch aus.
 - Am 4. Dezember wurde außerdem `websocket-driver` in beiden Lockdateien gezielt
   auf 0.8.3 aktualisiert (GHSA-j7r2-xppq-m353). Die anschließenden Produktions-Audits
   für Web und Backend melden jeweils null bekannte Sicherheitslücken; Backend-Tests
