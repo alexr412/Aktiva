@@ -1,6 +1,6 @@
 {
   "packageId": "app.activa.social",
-  "host": "aktiva-six.vercel.app",
+  "host": "www.activa-app.com",
   "name": "Activa",
   "launcherName": "Activa",
   "display": "standalone",
@@ -13,8 +13,8 @@
   "backgroundColor": "#101416",
   "enableNotifications": false,
   "startUrl": "/",
-  "iconUrl": "https://aktiva-six.vercel.app/icon-512.png",
-  "maskableIconUrl": "https://aktiva-six.vercel.app/icon-512.png",
+  "iconUrl": "https://www.activa-app.com/icon-512.png",
+  "maskableIconUrl": "https://www.activa-app.com/icon-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "../.release-secrets/activa-upload.keystore",
@@ -24,7 +24,7 @@
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "unknown",
-  "webManifestUrl": "https://aktiva-six.vercel.app/manifest.json",
+  "webManifestUrl": "https://www.activa-app.com/manifest.json",
   "fallbackType": "customtabs",
   "features": {
     "locationDelegation": {
@@ -40,7 +40,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://aktiva-six.vercel.app/",
+  "fullScopeUrl": "https://www.activa-app.com/",
   "minSdkVersion": 23,
   "orientation": "portrait",
   "fingerprints": [],

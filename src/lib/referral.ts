@@ -1,7 +1,10 @@
 import { getMigratedItem, setMigratedItem, removeMigratedItem } from './storage-migration';
 
+const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, '');
 export const ACTIVA_APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "https://aktiva-six.vercel.app";
+  !configuredAppUrl || configuredAppUrl === 'https://aktiva-six.vercel.app' || configuredAppUrl === 'https://activa-app.com'
+    ? 'https://www.activa-app.com'
+    : configuredAppUrl;
 
 export const INVITE_OG_VERSION = '2';
 
@@ -10,7 +13,7 @@ const STORAGE_OLD_KEY = 'aktiva:pending_referral_code';
 
 /**
  * Generates the personal referral invite link for a user.
- * Output format: https://aktiva-six.vercel.app/invite/CODE
+ * Output format: https://www.activa-app.com/invite/CODE
  */
 export function getReferralLink(referralCode: string): string {
   const code = (referralCode || '').trim();

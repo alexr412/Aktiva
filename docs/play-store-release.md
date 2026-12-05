@@ -1,6 +1,6 @@
 # Activa Android – erster Release
 
-Stand: 4. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
+Stand: 5. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
 sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigegeben ist.
 
 ## Aktueller Prüfstand
@@ -16,8 +16,16 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   Release-Tests und die vollständige Typprüfung bestehen.
 - Die sichtbaren App-Texte und die Android-Paketkennung sind auf **Activa** bzw.
   `app.activa.social` umgestellt. Das AAB und APK wurden mit der neuen Kennung
-  signiert gebaut und geprüft. Die noch ausstehende neue Webadresse wird erst nach
-  erfolgreicher Einrichtung in Android und den Einladungslinks übernommen.
+  signiert gebaut und geprüft. Die Umstellung auf `https://www.activa-app.com/`
+  wird für Android und Einladungslinks vorbereitet; vor der Freigabe müssen DNS,
+  HTTPS und die ausgelieferte App geprüft sein. Die bisherige Vercel-Adresse
+  bleibt während der Umstellung erreichbar.
+- Die DNS-Zone bei Checkdomain enthält die von Vercel geforderte IPv4-Adresse
+  und den `www`-CNAME. Nach der vom Betreiber bestätigten Kontaktvalidierung am
+  5. Dezember zeigen die Registrierungsdaten wieder auf Checkdomain; einzelne
+  Resolver lieferten bei der ersten Prüfung noch die vorherige Verifizierungsseite.
+  Firebase-Anmeldung und App Check erlauben bereits `activa-app.com` und
+  `www.activa-app.com`; die bestehenden Domains bleiben erhalten.
 - Am 4. Dezember wurde außerdem `websocket-driver` in beiden Lockdateien gezielt
   auf 0.8.3 aktualisiert (GHSA-j7r2-xppq-m353). Die anschließenden Produktions-Audits
   für Web und Backend melden jeweils null bekannte Sicherheitslücken; Backend-Tests
@@ -34,7 +42,8 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   und fehlenden Angaben bestehender Konten abgefragt. Dies ist eine Selbstauskunft.
 - Kostenloser Start. Premium-Käufe liefern keinen erfolgreichen Kauf zurück;
   im Upgrade-Dialog werden keine kostenpflichtigen Angebote angezeigt.
-- Web-Ursprung: `https://aktiva-six.vercel.app/`.
+- Neuer Web-Ursprung: `https://www.activa-app.com/` (`activa-app.com` leitet dorthin).
+- Bisheriger Web-Ursprung während der Umstellung: `https://aktiva-six.vercel.app/`.
 - Android-Paket: `app.activa.social`, Version `1.0.0`, Versionscode `1`.
 - Android API 36, Mindestversion API 23. Trusted Web Activity mit Chrome/Custom Tabs.
 - Die Paketkennung vor dem ersten Play-Upload prüfen: Nach Veröffentlichung kann
@@ -99,10 +108,10 @@ Play-Erklärungen müssen zum tatsächlich ausgelieferten Funktionsumfang passen
 
 ## Öffentliche Pflichtinformationen
 
-- Datenschutz: `https://aktiva-six.vercel.app/privacy`
-- Konto-/Datenlöschung: `https://aktiva-six.vercel.app/privacy?view=delete-account#konto-loeschen`
-- Kinderschutzstandards: `https://aktiva-six.vercel.app/terms?view=child-safety#kinderschutz`
-- Nutzungsbedingungen: `https://aktiva-six.vercel.app/terms`
+- Datenschutz: `https://www.activa-app.com/privacy`
+- Konto-/Datenlöschung: `https://www.activa-app.com/privacy?view=delete-account#konto-loeschen`
+- Kinderschutzstandards: `https://www.activa-app.com/terms?view=child-safety#kinderschutz`
+- Nutzungsbedingungen: `https://www.activa-app.com/terms`
 - Support: `roetzbusiness@gmail.com`
 
 Die Texte benötigen die abschließende Prüfung des Betreibers. Insbesondere
