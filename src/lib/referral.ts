@@ -1,10 +1,6 @@
 import { getMigratedItem, setMigratedItem, removeMigratedItem } from './storage-migration';
-
-const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, '');
-export const ACTIVA_APP_URL =
-  !configuredAppUrl || configuredAppUrl === 'https://aktiva-six.vercel.app' || configuredAppUrl === 'https://activa-app.com'
-    ? 'https://www.activa-app.com'
-    : configuredAppUrl;
+import { ACTIVA_APP_URL } from './app-origin';
+export { ACTIVA_APP_URL } from './app-origin';
 
 export const INVITE_OG_VERSION = '2';
 

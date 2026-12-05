@@ -1,4 +1,5 @@
 import { getPublicActivityPreview as getActivityRest } from '@/lib/firebase/public-activity-preview';
+import { ACTIVA_APP_URL } from '@/lib/app-origin';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const activityDescription = `${dateDisplayStr} · ${activity.placeName || 'Ort'} · ${spotsStr} · Beitreten über Activa`;
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://activa-444220.web.app';
+    const baseUrl = ACTIVA_APP_URL;
     const inviteUrl = `${baseUrl}/activities/${activityId}/invite`;
     const imageUrl = `${baseUrl}/api/og/activity/${activityId}`;
 

@@ -26,6 +26,7 @@ import { auth, db } from './client';
 import { doc, getDoc } from 'firebase/firestore';
 import { createUserProfileDocument, getUserProfile, updateUserProfile } from './firestore';
 import { deleteFCMToken } from './messaging';
+import { ACTIVA_APP_URL } from '../app-origin';
 
 export { auth };
 
@@ -113,8 +114,7 @@ export async function sendPasswordReset(email: string, continueUrl?: string): Pr
   if (!redirectUrl && typeof window !== 'undefined') {
     redirectUrl = `${window.location.origin}/login`;
   } else if (!redirectUrl) {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://activa-444220.web.app';
-    redirectUrl = `${baseUrl}/login`;
+    redirectUrl = `${ACTIVA_APP_URL}/login`;
   }
 
   const actionCodeSettings: ActionCodeSettings = {
