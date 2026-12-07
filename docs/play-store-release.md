@@ -1,6 +1,6 @@
 # Activa Android – erster Release
 
-Stand: 5. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
+Stand: 7. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
 sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigegeben ist.
 
 ## Aktueller Prüfstand
@@ -35,11 +35,12 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   auf 0.8.3 aktualisiert (GHSA-j7r2-xppq-m353). Die anschließenden Produktions-Audits
   für Web und Backend melden jeweils null bekannte Sicherheitslücken; Backend-Tests
   und Typprüfung bestehen.
-- Signiertes AAB und APK sind erstellt. Die Play-App ist noch nicht angelegt und
-  das Bundle noch nicht hochgeladen. Die Richtlinien- und Exporterklärungen im
-  vorbereiteten Erstellungsformular müssen vom Betreiber geprüft und bestätigt
-  werden. Der interne Play-Test und die Prüfung auf einem echten Android-Gerät
-  stehen noch aus.
+- Die Play-App **Activa** ist angelegt und ein interner Release-Entwurf geöffnet.
+  Der erste AAB-Upload wurde wegen Mindestversion API 23 abgewiesen. Der korrigierte
+  Build 2 mit API 24 besteht Build, Lint, Bundletool-Prüfung und Signaturprüfung;
+  Paketkennung, SDK-Versionen und Versionscode wurden direkt im fertigen AAB geprüft.
+  Der erneute Upload, der interne Play-Test und die Prüfung auf einem echten
+  Android-Gerät stehen noch aus.
 
 ## Festgelegte Version
 
@@ -49,8 +50,10 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   im Upgrade-Dialog werden keine kostenpflichtigen Angebote angezeigt.
 - Neuer Web-Ursprung: `https://www.activa-app.com/` (`activa-app.com` leitet dorthin).
 - Bisheriger Web-Ursprung während der Umstellung: `https://aktiva-six.vercel.app/`.
-- Android-Paket: `app.activa.social`, Version `1.0.0`, Versionscode `1`.
-- Android API 36, Mindestversion API 23. Trusted Web Activity mit Chrome/Custom Tabs.
+- Android-Paket: `app.activa.social`, Version `1.0.0`, Versionscode `2`.
+- Android API 36, Mindestversion API 24 (Android 7.0). Trusted Web Activity mit Chrome/Custom Tabs.
+  Der automatische Google-Play-Schutz hat den ersten Upload mit Mindestversion
+  API 23 abgewiesen; Build 2 erfüllt dessen Anforderung von mindestens API 24.
 - Die Paketkennung vor dem ersten Play-Upload prüfen: Nach Veröffentlichung kann
   sie für dieselbe Play-App nicht mehr geändert werden.
 
@@ -84,7 +87,7 @@ nicht aus. Bis die Zuordnung verifiziert ist, kann eine Browserleiste sichtbar s
 
 ## Entwurf für den Store-Eintrag
 
-Name: **Activa – Gemeinsam aktiv**
+Name: **Activa**
 
 Kurzbeschreibung:
 
@@ -140,9 +143,9 @@ deshalb zusätzlich den Kontakt zur Prüfung zugehöriger Daten.
    App-Zugriff und Kinderschutzangaben anhand des Codes und der tatsächlichen
    Betriebsabläufe prüfen. Die Inhaltsbewertung wird vom Fragebogen bestimmt;
    das Mindestalter allein ist keine IARC/PEGI-Einstufung.
-5. Falls Play dies für das persönliche Entwicklerkonto verlangt: geschlossener
-   Test mit mindestens 12 angemeldeten Testern über 14 ununterbrochene Tage und
-   anschließend Produktionszugang beantragen. Die Console zeigt an, ob dies gilt.
+5. Die Play Console verlangt für dieses persönliche Entwicklerkonto einen
+   geschlossenen Test mit mindestens 12 angemeldeten Testern über 14 ununterbrochene
+   Tage. Anschließend den Produktionszugang beantragen.
 6. Den früher im Browser ausgelieferten Geoapify-Schlüssel beim Anbieter rotieren
    und den neuen Wert ausschließlich serverseitig als `GEOAPIFY_API_KEY` speichern.
 7. App Check nach Prüfung echter Web-/Android-Anfragen von Beobachtung auf
