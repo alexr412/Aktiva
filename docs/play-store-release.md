@@ -39,8 +39,9 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   Der erste AAB-Upload wurde wegen Mindestversion API 23 abgewiesen. Der korrigierte
   Build 2 mit API 24 besteht Build, Lint, Bundletool-Prüfung und Signaturprüfung;
   Paketkennung, SDK-Versionen und Versionscode wurden direkt im fertigen AAB geprüft.
-  Der erneute Upload, der interne Play-Test und die Prüfung auf einem echten
-  Android-Gerät stehen noch aus.
+  Build 2 ist in der Play Console verarbeitet. Die Release-Vorschau zeigt als
+  einzige Warnung die noch fehlenden Tester. Der interne Test und die Prüfung
+  auf einem echten Android-Gerät stehen noch aus.
 
 ## Festgelegte Version
 
@@ -79,11 +80,12 @@ Ergebnisse:
 Beide Dateien zusammen sicher außerhalb des Rechners sichern. Sie sind aus Git
 ausgeschlossen und dürfen weder in ein Ticket noch in den Store hochgeladen werden.
 
-`public/.well-known/assetlinks.json` enthält ausschließlich den öffentlichen
-Zertifikatsfingerabdruck. Nach Aktivierung von **Play App Signing** muss zusätzlich
-der SHA-256-Fingerabdruck des **App-Signaturschlüssels von Google Play** eingetragen
-werden. Der Uploadschlüssel allein reicht für die aus dem Store installierte App
-nicht aus. Bis die Zuordnung verifiziert ist, kann eine Browserleiste sichtbar sein.
+`public/.well-known/assetlinks.json` enthält die öffentlichen Fingerabdrücke des
+Uploadzertifikats und des von Google Play bereitgestellten App-Signaturzertifikats.
+Der zusätzliche Play-Fingerabdruck wurde am 7. Dezember aus dem Digital-Asset-Links-
+Snippet der Play Console für `app.activa.social` übernommen. Der Uploadschlüssel
+allein reicht für die aus dem Store installierte App nicht aus. Die Zuordnung
+muss außerdem mit einer tatsächlich aus Play installierten App geprüft werden.
 
 ## Entwurf für den Store-Eintrag
 
@@ -136,7 +138,8 @@ deshalb zusätzlich den Kontakt zur Prüfung zugehöriger Daten.
    beitreten, Chat, Melden/Blockieren, Speichern/Listen, Abmelden und Kontolöschung
    mit einem ausdrücklich dafür angelegten Testkonto.
 2. Signiertes AAB zuerst in den internen Play-Test hochladen und den
-   Pre-Launch-Bericht auswerten. Play-App-Signatur zu `assetlinks.json` ergänzen.
+   Pre-Launch-Bericht auswerten. Die ergänzte Play-App-Signatur in `assetlinks.json`
+   auf dem echten Gerät überprüfen.
 3. Play-Eintrag vervollständigen: echtes App-Icon, Feature-Grafik, aktuelle
    Smartphone-Screenshots, Kontakt, Länder und kostenloser Preis.
 4. Zielgruppe 16–17 und Erwachsene sowie IARC-Fragebogen, Datensicherheit,

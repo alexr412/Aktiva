@@ -2,7 +2,8 @@
   {
     "target": {
       "sha256_cert_fingerprints": [
-        "6E:E0:1E:02:BB:30:44:2D:71:22:C4:EA:33:B1:C1:C4:F4:21:1E:4C:EC:8E:6E:46:A3:0E:C3:91:2B:F4:E9:82"
+        "6E:E0:1E:02:BB:30:44:2D:71:22:C4:EA:33:B1:C1:C4:F4:21:1E:4C:EC:8E:6E:46:A3:0E:C3:91:2B:F4:E9:82",
+        "44:49:7D:5B:9D:29:0D:EB:FD:BB:57:7E:76:99:58:55:E2:41:16:DC:5D:5F:72:B2:32:F4:15:16:C9:C1:64:39"
       ],
       "package_name": "app.activa.social",
       "namespace": "android_app"
