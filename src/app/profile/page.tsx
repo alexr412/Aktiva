@@ -1099,23 +1099,23 @@ export default function ProfilePage() {
                                     <div className="space-y-4"><ActivityListItemSkeleton /><ActivityListItemSkeleton /></div>
                                 ) : visibleActivities.length > 0 ? (
                                     <Tabs defaultValue="active" className="w-full">
-                                        <TabsList className="flex gap-3 bg-transparent p-0 justify-center lg:justify-start mb-6">
+                                        <TabsList className="flex h-auto gap-2 bg-transparent p-0 justify-start mb-4">
                                             <TabsTrigger
                                                 value="active"
-                                                className="rounded-full px-8 py-3 font-black text-xs uppercase tracking-widest bg-slate-100/50 data-[state=active]:bg-accent data-[state=active]:text-primary data-[state=active]:shadow-none border-none transition-all"
+                                                className="min-h-11 rounded-xl px-4 py-2 text-sm font-medium bg-transparent text-muted-foreground data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-800 dark:data-[state=active]:bg-emerald-950/50 dark:data-[state=active]:text-emerald-200 data-[state=active]:shadow-none border-none transition-colors"
                                             >
                                                 {language === 'de' ? 'Aktiv' : 'Active'} ({currentActivities.length})
                                             </TabsTrigger>
                                             <TabsTrigger
                                                 value="past"
-                                                className="rounded-full px-8 py-3 font-black text-xs uppercase tracking-widest bg-slate-100/50 data-[state=active]:bg-accent data-[state=active]:text-primary data-[state=active]:shadow-none border-none transition-all"
+                                                className="min-h-11 rounded-xl px-4 py-2 text-sm font-medium bg-transparent text-muted-foreground data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-800 dark:data-[state=active]:bg-emerald-950/50 dark:data-[state=active]:text-emerald-200 data-[state=active]:shadow-none border-none transition-colors"
                                             >
                                                 {language === 'de' ? 'Vergangen' : 'Past'} ({pastActivities.length})
                                             </TabsTrigger>
                                         </TabsList>
                                         <TabsContent value="active" className="space-y-1 mt-0">
                                             {currentActivities.length > 0 ? (
-                                                <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                                                     {currentActivities.map(activity => (
                                                         <ProfileActivityCard key={activity.id} activity={activity} user={user} onJoin={handleJoin} compact={true} />
                                                     ))}
@@ -1128,9 +1128,9 @@ export default function ProfilePage() {
                                         </TabsContent>
                                         <TabsContent value="past" className="space-y-1 mt-0">
                                             {pastActivities.length > 0 ? (
-                                                <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                                                     {pastActivities.map(activity => (
-                                                        <div key={activity.id} className="opacity-60 grayscale-[0.5] hover:opacity-100 hover:grayscale-0 transition-all">
+                                                        <div key={activity.id}>
                                                             <ProfileActivityCard activity={activity} user={user} onJoin={handleJoin} compact={true} />
                                                         </div>
                                                     ))}
