@@ -17,7 +17,6 @@ import { format, isSameDay, isToday, isYesterday } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { useLanguage } from '@/hooks/use-language';
 import Link from 'next/link';
-import { getPrimaryIconData, getRoomVisualCategory } from '@/lib/tag-config';
 
 import { ProfileAvatar } from '@/components/ui/profile-avatar';
 import { Button } from '@/components/ui/button';
@@ -27,9 +26,10 @@ import { ChatInfoSheet } from '@/components/activa/chat-info-sheet';
 import { PlaceDetails } from '@/components/activa/place-details';
 import { RoomInfoSheet } from '@/components/chat/room-info-sheet';
 import { ChatListSidebar } from '@/components/chat/chat-list-sidebar';
+import { ChatRoomAvatar } from '@/components/chat/chat-room-avatar';
 import { DesktopNavRail } from '@/components/desktop-nav-rail';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { ArrowLeft, Send, MoreVertical, Loader2, Users, Info, Reply, Edit3, Pin, Copy, CornerUpLeft, X, PinOff, Check, Share2, Clock, AlertCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Send, MoreVertical, Loader2, Info, Reply, Edit3, Pin, Copy, CornerUpLeft, X, PinOff, Check, Share2, Clock, AlertCircle, RefreshCw } from 'lucide-react';
 import { CompletionBanner } from '@/components/activa/CompletionBanner';
 import { MultiPeerReviewDialog } from '@/components/activa/multi-peer-review-dialog';
 import { UserBadge } from '@/components/common/UserBadge';
@@ -1209,32 +1209,19 @@ export default function ChatRoomPage() {
                       }
                     }}
                   >
-                    {activity ? (
-                      (() => {
-                        const visualCategoryData = getRoomVisualCategory({ activity, place, chat });
-                        const primaryStyle = getPrimaryIconData(visualCategoryData, language);
-                        const PrimaryIcon = primaryStyle.icon;
-                        return (
-                          <div className={cn("h-10 w-10 sm:h-11 sm:w-11 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md transition-transform group-hover:scale-105", primaryStyle.gradientClass || "bg-primary/10")}>
-                            <PrimaryIcon className="text-white h-6 w-6 object-contain drop-shadow-xs" />
-                          </div>
-                        );
-                      })()
-                    ) : (
-                      <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-2xl bg-primary/10 flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105">
-                        <Users className="h-5.5 w-5.5 text-primary" />
-                      </div>
-                    )}
+                    <ChatRoomAvatar chat={chat} activity={activity} place={place} className="h-10 w-10 sm:h-11 sm:w-11" />
                     <div className="flex flex-col min-w-0 flex-1">
                       <h1 className="font-black text-base sm:text-lg text-slate-900 dark:text-neutral-100 truncate group-hover:text-primary transition-colors flex items-center gap-1.5 leading-tight">
                         <span>{activity?.title || chat?.placeName}</span>
                         <Info className="h-4 w-4 text-slate-400 group-hover:text-primary transition-colors shrink-0 ml-0.5" />
                       </h1>
                       <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-neutral-400 truncate block mt-0.5">
-                        {chat?.participantIds?.length || 1}{activity?.maxParticipants ? `/${activity.maxParticipants}` : ''} {language === 'de' ? 'Mitglieder' : 'members'}
+                        {chat?.participantIds?.length || 1}{activity?.maxParticipants ? `/${activity.maxParticipants}` : ''} {language === 'de' ? 'dabei' : 'joined'}
                         {activity && activity.maxParticipants && (activity.maxParticipants - (chat?.participantIds?.length || 0)) > 0 && (
-                          <span className="text-violet-600 dark:text-violet-400 font-black ml-1.5">
-                            • Noch {activity.maxParticipants - (chat?.participantIds?.length || 0)} Plätze frei
+                          <span className="font-medium ml-1.5">
+                            · {activity.maxParticipants - (chat?.participantIds?.length || 0)} {activity.maxParticipants - (chat?.participantIds?.length || 0) === 1
+                              ? (language === 'de' ? 'Platz frei' : 'spot left')
+                              : (language === 'de' ? 'Plätze frei' : 'spots left')}
                           </span>
                         )}
                       </span>
@@ -1253,7 +1240,7 @@ export default function ChatRoomPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-10 w-10 rounded-full text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/40"
+                      className="h-10 w-10 rounded-full text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-800"
                       title={language === 'de' ? 'Link teilen' : 'Share Link'}
                       onClick={async (e) => {
                         e.stopPropagation();

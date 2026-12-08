@@ -14,17 +14,18 @@ import { useLanguage } from '@/hooks/use-language';
 import { useChatSync } from '@/contexts/chat-sync-context';
 import { matchesChatSearch } from '@/lib/chat-search';
 import { ChatSyncStatus } from '@/components/chat/chat-sync-status';
+import { ChatRoomAvatar } from '@/components/chat/chat-room-avatar';
 import { MAIN_NAV_ITEMS, getIsActiveNav } from '@/lib/navigation-config';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ProfileAvatar } from '@/components/ui/profile-avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Users, UserPlus, Search, MessageCircle, User, Building } from 'lucide-react';
+import { UserPlus, Search, MessageCircle, User } from 'lucide-react';
 import { AddFriendDialog } from '@/components/friends/AddFriendDialog';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { Input } from '@/components/ui/input';
-import { cn, formatLabel } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { getPrimaryIconData, getRoomVisualCategory } from '@/lib/tag-config';
 
 const ChatListItemSkeleton = () => (
@@ -134,7 +135,6 @@ export function ChatListSidebar({ activeChatId, className }: ChatListSidebarProp
           
           const fallbackColor = isDM ? ['#f43f5e', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'][chat.id.charCodeAt(0) % 5] : '#94a3b8';
           const displayColor = primaryStyle?.color || fallbackColor;
-          const CategoryIcon = isDM ? User : (primaryStyle?.icon || MessageCircle);
 
           return (
             <Link 
@@ -146,14 +146,11 @@ export function ChatListSidebar({ activeChatId, className }: ChatListSidebarProp
                 hasUnread && !isActive && "ring-2 ring-emerald-500/20 bg-emerald-50/10"
               )}
             >
-              <div 
-                className={cn(
-                  "h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 relative overflow-hidden",
-                  !isDM && primaryStyle ? primaryStyle.gradientClass : (isDM ? "bg-white dark:bg-neutral-800" : "bg-neutral-100 dark:bg-neutral-800")
-                )}
-                style={isDM ? { 
+              {isDM ? <div
+                className="h-12 w-12 rounded-xl flex items-center justify-center flex-shrink-0 relative overflow-hidden bg-white dark:bg-neutral-800"
+                style={{
                   backgroundColor: displayColor + '25',
-                } : undefined}
+                }}
               >
                 <Avatar 
                   className="h-12 w-12 rounded-xl"
@@ -165,16 +162,11 @@ export function ChatListSidebar({ activeChatId, className }: ChatListSidebarProp
                     <AvatarImage src={avatarUrl} alt={chatName || ''} className="object-cover" />
                   ) : (
                     <AvatarFallback className="bg-transparent">
-                      {!isDM && primaryStyle?.icon === Building ? (
-                        <span className="text-base font-black text-white drop-shadow-xs">{chatName?.charAt(0).toUpperCase()}</span>
-                      ) : (
-                        <CategoryIcon className={cn("h-6 w-6 object-contain drop-shadow-xs", !isDM && primaryStyle ? "text-white" : "")} style={isDM ? { color: displayColor } : undefined} />
-                      )}
+                      <User className="h-6 w-6" style={{ color: displayColor }} />
                     </AvatarFallback>
                   )}
                 </Avatar>
-                {!isDM && <div className="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 border border-white shadow-xs" />}
-              </div>
+              </div> : <ChatRoomAvatar chat={chat} className="h-12 w-12" />}
 
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start mb-0.5 gap-2 min-w-0">
@@ -211,11 +203,9 @@ export function ChatListSidebar({ activeChatId, className }: ChatListSidebarProp
                 </p>
 
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-[9px] font-black px-2 py-0.5 rounded-full truncate max-w-full"
-                    style={{ color: displayColor, backgroundColor: displayColor + '15' }}
-                  >
-                    {isDM ? formatLabel(language === 'de' ? 'Person' : 'Person') : formatLabel(primaryStyle?.label || (language === 'de' ? 'Ort' : 'Place'))}
-                  </div>
+                  <span className="truncate text-[11px] font-medium leading-4 text-slate-500 dark:text-neutral-400">
+                    {isDM ? 'Person' : primaryStyle?.label || (language === 'de' ? 'Ort' : 'Place')}
+                  </span>
 
                   {hasUnread && (
                     <div className="bg-emerald-500 text-white text-[10px] font-black min-w-[18px] h-4.5 rounded-full flex items-center justify-center px-1 shadow-xs shrink-0">
@@ -247,7 +237,7 @@ export function ChatListSidebar({ activeChatId, className }: ChatListSidebarProp
               />
             </Link>
             <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-neutral-100 truncate">Chats</h1>
-            <MessageCircle className="h-5 w-5 text-violet-500 fill-current opacity-30 shrink-0" />
+            <MessageCircle className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           </div>
           <div className="flex items-center gap-1 shrink-0">
             <NotificationBell />

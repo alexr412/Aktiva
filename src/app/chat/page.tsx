@@ -13,22 +13,23 @@ import { useLanguage } from '@/hooks/use-language';
 import { useChatSync } from '@/contexts/chat-sync-context';
 import { matchesChatSearch } from '@/lib/chat-search';
 import { ChatSyncStatus } from '@/components/chat/chat-sync-status';
+import { ChatRoomAvatar } from '@/components/chat/chat-room-avatar';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Users, UserPlus, Search, MessageCircle, User, Building, X } from 'lucide-react';
+import { Users, UserPlus, Search, MessageCircle, User, X } from 'lucide-react';
 import { AddFriendDialog } from '@/components/friends/AddFriendDialog';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { DesktopNav } from '@/components/desktop-nav';
 import { Input } from '@/components/ui/input';
-import { cn, formatLabel } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { getPrimaryIconData, getRoomVisualCategory } from '@/lib/tag-config';
 import { AppHeader } from '@/components/app-header';
 
 const ChatListItemSkeleton = () => (
   <div className="bg-white dark:bg-neutral-900 rounded-[2.5rem] p-5 mb-3 shadow-xs flex items-center gap-5 border border-slate-100/50 dark:border-neutral-800">
-    <Skeleton className="h-20 w-20 rounded-[2rem] shrink-0" />
+    <Skeleton className="h-14 w-14 rounded-xl shrink-0" />
     <div className="flex-1 space-y-2">
       <Skeleton className="h-5 w-1/2 rounded-full" />
       <Skeleton className="h-4 w-3/4 rounded-full" />
@@ -129,7 +130,6 @@ export default function ChatPage() {
           } | undefined;
           let chatName = chat.placeName || (language === 'de' ? 'Aktivität' : 'Activity');
           let avatarUrl: string | undefined;
-          let avatarFallback = chat.placeName?.charAt(0).toUpperCase() || 'C';
 
           if (isDM && user) {
             const otherUserId = chat.participantIds.find(id => id !== user.uid);
@@ -138,7 +138,6 @@ export default function ChatPage() {
               const otherUsername = otherUser?.username || null;
               chatName = otherUsername ? `@${otherUsername.replace(/^@/, '')}` : (language === 'de' ? 'Activa-Nutzer' : 'Activa user');
               avatarUrl = otherUser?.photoURL || undefined;
-              avatarFallback = chatName.replace(/^@/, '').charAt(0).toUpperCase() || 'U';
             }
           }
 
@@ -150,7 +149,6 @@ export default function ChatPage() {
           
           const fallbackColor = isDM ? ['#f43f5e', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'][chat.id.charCodeAt(0) % 5] : '#94a3b8';
           const displayColor = primaryStyle?.color || fallbackColor;
-          const CategoryIcon = isDM ? User : (primaryStyle?.icon || MessageCircle);
 
           return (
             <Link 
@@ -161,14 +159,12 @@ export default function ChatPage() {
                 hasUnread && "ring-2 ring-emerald-500/20 bg-emerald-50/10"
               )}
             >
-              <div className={cn(
-                "h-16 w-16 rounded-[1.25rem] flex items-center justify-center flex-shrink-0 relative overflow-hidden",
-                !isDM && primaryStyle ? primaryStyle.gradientClass : (isDM ? "bg-white dark:bg-neutral-800" : "bg-neutral-100 dark:bg-neutral-800")
-              )}
-              style={isDM ? { 
+              {isDM ? <div
+              className="h-16 w-16 rounded-[1.25rem] flex items-center justify-center flex-shrink-0 relative overflow-hidden bg-white dark:bg-neutral-800"
+              style={{
                 backgroundColor: displayColor + '25',
                 boxShadow: `inset 0 0 0 1px ${displayColor}10`
-              } : undefined}
+              }}
               >
                 <Avatar 
                   className="h-16 w-16 rounded-[1.25rem]"
@@ -180,16 +176,11 @@ export default function ChatPage() {
                     <AvatarImage src={avatarUrl} alt={chatName || ''} className="object-cover" />
                   ) : (
                     <AvatarFallback className="bg-transparent">
-                      {!isDM && primaryStyle?.icon === Building ? (
-                        <span className="text-xl font-black text-white drop-shadow-xs">{chatName?.charAt(0).toUpperCase()}</span>
-                      ) : (
-                        <CategoryIcon className={cn("h-8 w-8 object-contain drop-shadow-md", !isDM && primaryStyle ? "text-white" : "")} style={isDM ? { color: displayColor } : undefined} />
-                      )}
+                      <User className="h-8 w-8" style={{ color: displayColor }} />
                     </AvatarFallback>
                   )}
                 </Avatar>
-                {!isDM && <div className="absolute bottom-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-500 border-[1.5px] border-white shadow-xs" />}
-              </div>
+              </div> : <ChatRoomAvatar chat={chat} />}
 
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start mb-1 gap-2 min-w-0">
@@ -226,11 +217,9 @@ export default function ChatPage() {
                 </p>
 
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-[9px] font-bold px-2.5 py-1 rounded-full truncate max-w-full"
-                    style={{ color: displayColor, backgroundColor: displayColor + '15' }}
-                  >
-                    {isDM ? formatLabel(language === 'de' ? 'Person' : 'Person') : formatLabel(primaryStyle?.label || (language === 'de' ? 'Ort' : 'Place'))}
-                  </div>
+                  <span className="truncate text-[11px] font-medium leading-4 text-slate-500 dark:text-neutral-400">
+                    {isDM ? 'Person' : primaryStyle?.label || (language === 'de' ? 'Ort' : 'Place')}
+                  </span>
 
                   {hasUnread && (
                     <div className="bg-emerald-500 text-white text-[10px] font-black min-w-[20px] h-5 rounded-full flex items-center justify-center px-1 shadow-lg shadow-emerald-500/20 shrink-0">
@@ -255,7 +244,7 @@ export default function ChatPage() {
           title={
             <span className="flex items-center gap-2">
               Chats
-              <MessageCircle className="h-5 w-5 text-violet-400 fill-current opacity-30 shrink-0" />
+              <MessageCircle className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             </span>
           }
           actions={
