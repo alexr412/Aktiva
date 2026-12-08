@@ -190,7 +190,7 @@
   .mobileList .recommended svg { width:13px; height:13px; }
   .mobileList .content { grid-column:2; grid-row:1; gap:2px; padding:0; }
   .mobileList .name { font-size:.9375rem; line-height:1.13; letter-spacing:-.2px; }
-  .mobileList .name button { padding-right:32px; }
+  .mobileList .name button { padding-right:80px; }
   .mobileList .meta { gap:6px; font-size:.625rem; line-height:1.4; }
   .mobileList .distance { font-size:.625rem; }
   .mobileList .meta svg { width:12px; height:12px; }
@@ -203,14 +203,13 @@
   .mobileList .socialPreview > svg { width:13px; height:13px; }
   .mobileList .cardVotes { display:flex; gap:4px; }
   .mobileList .cardVotes .vote { height:44px; }
-  .mobileList .actions { grid-column:2; grid-row:2; flex-wrap:wrap; gap:6px; padding:0 42px 0 0; }
-  .mobileList .primary { min-height:44px; margin-left:auto; padding:5px 10px; border-radius:10px; font-size:.6875rem; }
+  .mobileList .actions { grid-column:2; grid-row:2; flex-wrap:wrap; gap:6px; padding:0; }
+  .mobileList .primary { min-width:76px; min-height:44px; margin-left:auto; padding:5px 10px; border-radius:10px; font-size:.6875rem; }
   .mobileList .primary svg { width:14px; height:14px; }
-  .mobileList .bookmark, .mobileList .more { right:10px; width:32px; height:32px; border:0; border-radius:8px; background:transparent; }
+  .mobileList .bookmark, .mobileList .more { top:9px; right:10px; width:36px; height:36px; border:0; border-radius:8px; background:transparent; }
   .mobileList .bookmark, .mobileList .more { color:var(--spot-muted); }
-  .mobileList .bookmark { top:10px; }
+  .mobileList .bookmark { right:50px; }
   .mobileList .bookmark[aria-pressed=true] { color:var(--spot-green); }
-  .mobileList .more { top:auto; bottom:9px; width:40px; height:44px; }
   .mobileList .bookmark svg, .mobileList .more svg { width:18px; height:18px; }
   .mobileList .skeletonBody { grid-column:2; grid-row:1 / 3; padding:4px 0; }
   .mobileList .skeletonLine { height:12px; margin-bottom:8px; }
