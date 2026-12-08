@@ -37,7 +37,6 @@ import type { Place, Activity, GeoapifyFeature, UserPreferences, ActivityCategor
 import type { CallableActivityPayload } from '@/features/activities/create/activity-payload';
 import { hasPremiumFeature, isPremiumActive } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -2349,11 +2348,13 @@ function HomeContent() {
         </Button>
       </div>
 
-      {isMobile ? (
-        <Sheet open={!!selectedPlace} onOpenChange={(open) => !open && handleDialogClose()}><SheetContent side="bottom" className="p-0 flex max-h-[92dvh] min-h-0 w-full flex-col border-none rounded-t-3xl overflow-hidden outline-none" hideCloseButton><SheetHeader className="sr-only"><SheetTitle>{selectedPlace?.name}</SheetTitle></SheetHeader><div className="flex min-h-0 w-full flex-col">{selectedPlace && <PlaceDetails place={selectedPlace} onClose={handleDialogClose} onCreateActivity={() => setActivityModalPlace(selectedPlace)} />}</div></SheetContent></Sheet>
-      ) : (
-        <Dialog open={!!selectedPlace} onOpenChange={(open) => !open && handleDialogClose()}><DialogContent className="p-0 sm:p-0 w-[calc(100vw-2rem)] max-w-2xl h-auto max-h-[min(82dvh,620px)] flex flex-col min-h-0 gap-0 overflow-hidden border border-slate-200 dark:border-white/10 outline-none rounded-3xl bg-white dark:bg-card" hideCloseButton><DialogTitle className="sr-only">{selectedPlace?.name || (language === 'de' ? 'Ort Details' : 'Place Details')}</DialogTitle><DialogDescription className="sr-only">{language === 'de' ? 'Details zum ausgewählten Ort' : 'Details about the selected place'}</DialogDescription>{selectedPlace && <PlaceDetails place={selectedPlace} onClose={handleDialogClose} onCreateActivity={() => setActivityModalPlace(selectedPlace)} />}</DialogContent></Dialog>
-      )}
+      <Dialog open={!!selectedPlace} onOpenChange={(open) => !open && handleDialogClose()}>
+        <DialogContent className="p-0 sm:p-0 w-[calc(100vw-1.5rem)] sm:w-[calc(100vw-2rem)] max-w-2xl h-auto max-h-[min(88dvh,620px)] flex flex-col min-h-0 gap-0 overflow-hidden border border-slate-200 dark:border-white/10 outline-none rounded-3xl bg-white dark:bg-card" hideCloseButton>
+          <DialogTitle className="sr-only">{selectedPlace?.name || (language === 'de' ? 'Ort Details' : 'Place Details')}</DialogTitle>
+          <DialogDescription className="sr-only">{language === 'de' ? 'Details zum ausgewählten Ort' : 'Details about the selected place'}</DialogDescription>
+          {selectedPlace && <PlaceDetails place={selectedPlace} onClose={handleDialogClose} onCreateActivity={() => setActivityModalPlace(selectedPlace)} />}
+        </DialogContent>
+      </Dialog>
       <CreateActivityDialog 
         place={activityModalPlace === 'custom' ? null : activityModalPlace as Place} 
         open={!!activityModalPlace} 

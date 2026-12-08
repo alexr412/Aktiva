@@ -36,7 +36,7 @@ export type PlaceCardProps = {
   featured?: boolean;
 };
 
-export function PlaceCard({ place, onClick, onAddActivity, userVote, activityCount, activityPreview,
+export function PlaceCard({ place, onClick, onAddActivity, upvotes = 0, downvotes = 0, userVote, activityCount, activityPreview,
   activityPreviewLoading, isFavorite, onVote, onBookmarkToggle, role, weightedUpvotes = 0,
   weightedDownvotes = 0, featured = false }: PlaceCardProps) {
   const language = useLanguage();
@@ -54,11 +54,14 @@ export function PlaceCard({ place, onClick, onAddActivity, userVote, activityCou
   const detail = place.openingHours ? formatOpeningHours(place.openingHours) : place.address?.split(',').slice(0, 2).join(', ');
   const voteButtons = (withLabels = false) => (['up', 'down'] as const).map(type => {
     const label = type === 'up' ? (german ? 'Ja, passt' : 'Yes, suits me') : (german ? 'Eher nicht' : 'Not for me');
+    const accessibleLabel = type === 'up' ? (german ? 'Gefällt mir' : 'Like') : (german ? 'Gefällt mir nicht' : 'Dislike');
+    const count = type === 'up' ? upvotes : downvotes;
     const Icon = type === 'up' ? ThumbsUp : ThumbsDown;
-    return <button key={type} type="button" className={styles.vote} aria-label={type === 'up' ? (german ? 'Gefällt mir' : 'Like') : (german ? 'Gefällt mir nicht' : 'Dislike')} aria-pressed={userVote === type}
+    return <button key={type} type="button" className={styles.vote} aria-label={`${accessibleLabel} (${count})`} title={accessibleLabel} aria-pressed={userVote === type}
       onClick={e => { e.stopPropagation(); vote(type); }}>
-      <Icon className={userVote === type ? 'fill-current' : undefined} />
+      <Icon aria-hidden="true" className={userVote === type ? 'fill-current' : undefined} />
       {withLabels && <span>{label}</span>}
+      {!withLabels && <span className={styles.voteCount} aria-hidden="true">{count}</span>}
       {showWeights && withLabels && <span>{type === 'up' ? `+${weightedUpvotes}` : `−${weightedDownvotes}`}</span>}
     </button>;
   });
