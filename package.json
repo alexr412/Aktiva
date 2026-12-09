@@ -40,7 +40,7 @@
     "test:app-check": "npx tsx src/lib/firebase/app-check.test.ts && npx tsx src/lib/api-client.test.ts && npx tsx src/lib/firebase/admin-app-check.test.ts && npx tsx src/app/api/admin/usage/route.test.ts && npx tsx src/app/api/routes-app-check.test.ts && npx tsx src/app/api/app-check-observation.test.ts",
     "test:security": "npm run test:permissions && npm run test:admin-api",
     "test:security-regression": "node --import tsx scripts/security-regression.cjs",
-    "test:release": "node --import tsx --test src/lib/minimum-age.test.ts src/lib/revenuecat-service.test.ts src/lib/firebase/verify-api-user.test.ts src/lib/firebase/vercel-credential.test.ts src/lib/usage-tracker.test.ts src/lib/usage-tracker-transaction.test.ts src/app/api/geoapify/handler.test.ts src/app/api/parse-intent/handler.test.ts src/app/api/app-check-observation.test.ts functions/src/embedding-client.test.ts functions/src/deleted-user-private-data.test.ts",
+    "test:release": "node --import tsx --test src/lib/minimum-age.test.ts src/lib/revenuecat-service.test.ts src/lib/firebase/verify-api-user.test.ts src/lib/firebase/vercel-credential.test.ts src/lib/usage-tracker.test.ts src/lib/usage-tracker-transaction.test.ts src/app/api/geoapify/provider-config.test.ts src/app/api/geoapify/handler.test.ts src/app/api/parse-intent/handler.test.ts src/app/api/app-check-observation.test.ts functions/src/embedding-client.test.ts functions/src/deleted-user-private-data.test.ts",
     "test:backend": "npm --prefix functions run test",
     "test:integration:guard": "node scripts/run-integration-isolated.mjs --self-test",
     "test:integration": "npm --prefix functions run build && node scripts/run-integration-isolated.mjs",

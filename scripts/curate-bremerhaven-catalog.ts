@@ -24,8 +24,8 @@ const sourceReferences = [
 ];
 let requests = 0;
 async function request(path: string, parameters: Record<string, string>) {
-  const key = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
-  if (!key) throw new Error('NEXT_PUBLIC_GEOAPIFY_API_KEY is required.');
+  const key = process.env.GEOAPIFY_API_KEY?.trim();
+  if (!key) throw new Error('GEOAPIFY_API_KEY is required.');
   if (++requests > 6) throw new Error('Supplement request limit reached.');
   const url = new URL(path, 'https://api.geoapify.com');
   Object.entries({ ...parameters, apiKey: key }).forEach(([name, value]) => url.searchParams.set(name, value));

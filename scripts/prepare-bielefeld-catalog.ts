@@ -27,8 +27,8 @@ async function cachedRequest(label: string, path: string, parameters: Record<str
     try { return JSON.parse(await readFile(cachePath, 'utf8')); }
     catch (error: any) { if (error.code !== 'ENOENT') throw new Error(`Cannot read source cache ${label}.`); }
   }
-  const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
-  if (!apiKey) throw new Error('NEXT_PUBLIC_GEOAPIFY_API_KEY is required in the local environment.');
+  const apiKey = process.env.GEOAPIFY_API_KEY?.trim();
+  if (!apiKey) throw new Error('GEOAPIFY_API_KEY is required in the local environment.');
   if (++requests > 6) throw new Error('Import request limit reached.');
   const url = new URL(path, 'https://api.geoapify.com');
   Object.entries({ ...parameters, apiKey }).forEach(([key, value]) => url.searchParams.set(key, value));

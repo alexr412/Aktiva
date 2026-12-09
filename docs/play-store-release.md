@@ -1,6 +1,6 @@
 # Activa Android – erster Release
 
-Stand: 7. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
+Stand: 9. Dezember 2026. Diese Datei dokumentiert den vorbereiteten Testbuild;
 sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigegeben ist.
 
 ## Aktueller Prüfstand
@@ -39,9 +39,15 @@ sie ist keine Bestätigung, dass die öffentliche Play-Veröffentlichung freigeg
   Der erste AAB-Upload wurde wegen Mindestversion API 23 abgewiesen. Der korrigierte
   Build 2 mit API 24 besteht Build, Lint, Bundletool-Prüfung und Signaturprüfung;
   Paketkennung, SDK-Versionen und Versionscode wurden direkt im fertigen AAB geprüft.
-  Build 2 ist in der Play Console verarbeitet. Die Release-Vorschau zeigt als
-  einzige Warnung die noch fehlenden Tester. Der interne Test und die Prüfung
-  auf einem echten Android-Gerät stehen noch aus.
+  Build 2 ist in der Play Console verarbeitet. Die Testerliste ist laut Bestätigung
+  des Betreibers hinzugefügt und gespeichert. Die Veröffentlichung des internen
+  Releases und die Prüfung auf einem echten Android-Gerät sind noch nicht bestätigt.
+- Geoapify: Der neu hinterlegte Schlüssel besteht den freigegebenen Geocoding-Test
+  (HTTP 200). `secureCreateActivity` wurde gezielt neu bereitgestellt und verwendet
+  die aktive Secret-Version 2. Die Website und Importscripte lesen ausschließlich
+  `GEOAPIFY_API_KEY`; der Rückgriff auf die öffentliche Variable wurde entfernt.
+  Die Rotation ist erst nach Prüfung der neuen Web-Deployments und Sperrung der
+  alten Anbieterschlüssel abgeschlossen; siehe [Rotationsablauf](geoapify-key-rotation.md).
 
 ## Festgelegte Version
 
@@ -149,8 +155,9 @@ deshalb zusätzlich den Kontakt zur Prüfung zugehöriger Daten.
 5. Die Play Console verlangt für dieses persönliche Entwicklerkonto einen
    geschlossenen Test mit mindestens 12 angemeldeten Testern über 14 ununterbrochene
    Tage. Anschließend den Produktionszugang beantragen.
-6. Den früher im Browser ausgelieferten Geoapify-Schlüssel beim Anbieter rotieren
-   und den neuen Wert ausschließlich serverseitig als `GEOAPIFY_API_KEY` speichern.
+6. Die [begonnene Geoapify-Rotation](geoapify-key-rotation.md) abschließen: neue
+   Web-Deployments mit serverseitigem Schlüssel prüfen, die alte öffentliche
+   Vercel-Variable entfernen und nicht mehr benötigte Anbieterschlüssel sperren.
 7. App Check nach Prüfung echter Web-/Android-Anfragen von Beobachtung auf
    Durchsetzung umstellen. Preview und öffentliche Einladungslinks getrennt prüfen.
 

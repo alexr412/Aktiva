@@ -3,7 +3,7 @@
 ## Core Features:
 
 - Location Detection: Automatically detect the user's current geographical location using browser capabilities to enable localized searches.
-- Nearby Places Search: Utilize the Geoapify API (with the provided key 'a2647722239d48c78a6ac13dfc694656') to find and display places of interest close to the user's detected location.
+- Nearby Places Search: Utilize the Geoapify API (through the authenticated server gateway; GEOAPIFY_API_KEY is stored only as a server secret) to find and display places of interest close to the user's detected location.
 - Category Filtering: Allow users to filter nearby places by categories such as restaurants, cafes, parks, shops, etc., enhancing the search experience.
 - Interactive Map View: Display discovered places on an interactive map, enabling users to visually explore their surroundings.
 - Place Details Display: Show essential details for each place, such as name, address, and rating, upon selection from the map or list.
