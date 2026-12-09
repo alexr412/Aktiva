@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion, useAnimation, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/use-auth';
+import { usePlaceFeedPolicy } from '@/contexts/place-feed-policy-context';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { db } from '@/lib/firebase/client';
@@ -41,6 +42,7 @@ const QUARANTINE_THRESHOLD = 3;
 
 export default function ExplorePage() {
     const { user, userProfile } = useAuth();
+    const placePolicy = usePlaceFeedPolicy();
     const language = useLanguage();
     const { toast } = useToast();
     const router = useRouter();
@@ -183,7 +185,7 @@ export default function ExplorePage() {
     };
 
     const visibleCards = useMemo(() => {
-        let filtered = allCards;
+        let filtered = allCards.filter(placePolicy.isVisible);
 
         if (activeCategory.includes('women_only')) {
              filtered = filtered.filter(activity => {
@@ -224,7 +226,7 @@ export default function ExplorePage() {
         }
         
         return filtered.filter(card => !userProfile?.hiddenEntityIds?.includes(card.id!));
-    }, [allCards, activeCategory, radiusKm, userLocation, userProfile]);
+    }, [allCards, activeCategory, radiusKm, userLocation, userProfile, placePolicy.ready, placePolicy.policies]);
     
     const [cards, setCards] = useState<Activity[]>([]);
     useEffect(() => {

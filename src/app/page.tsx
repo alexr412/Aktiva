@@ -19,7 +19,10 @@ import { AdCard } from '@/components/activa/ad-card';
 import { deriveFeedDisplayItems } from '@/lib/feed-ads';
 import { FeedSortSelect } from '@/components/activa/feed-sort-select';
 import { sortFeedPlaces } from '@/lib/feed-sort';
-import { getBremerhavenSpotRecommendations, prioritizeSpotRecommendations } from '@/lib/bremerhaven-spot-recommendations';
+import { composeDefaultFeed, shouldComposeDefaultFeed } from '@/lib/feed-composition';
+import { getPlaceDisplayName, normalizePlaceCategories } from '@/lib/place-semantics';
+import { usePlaceFeedPolicy } from '@/contexts/place-feed-policy-context';
+import { getBremerhavenSpotRecommendations, mergeSpotRecommendations } from '@/lib/bremerhaven-spot-recommendations';
 
 type DiscoverFeedState =
   | 'initial_loading'
@@ -320,6 +323,7 @@ function HomeContent() {
 
   const { toast } = useToast();
   const { user, userProfile, loading: authLoading } = useAuth();
+  const placePolicy = usePlaceFeedPolicy();
   const currentLocation = useDiscoverLocationName(!!user && !manualDestination);
   const cityName = manualDestination?.city || manualDestination?.name || currentLocation.name;
   const isResolvingLocation = isLocationLoading || currentLocation.isResolving;
@@ -754,6 +758,21 @@ function HomeContent() {
 
   const [votesMap, setVotesMap] = useState<Record<string, { upvotes: number; downvotes: number; weightedUpvotes: number; weightedDownvotes: number; voteBoostScore: number }>>({});
 
+  const useDefaultFeedMix = shouldComposeDefaultFeed({ sortBy, tabId: activeTabId, categories: activeCategory,
+    filters: activePremiumFilters, hiddenQueries: hiddenCategoryQueries, search: debouncedSearchQuery, submittedSearch: submittedSearchQuery });
+
+  const recommendations = useMemo(() => {
+    if (!userLocation || isOpenRoomsMode || sortBy !== 'recommended' || activeTabId || activeCategory.length ||
+        activePremiumFilters.length || debouncedSearchQuery || submittedSearchQuery) return [];
+    const localSpots = getBremerhavenSpotRecommendations(
+      { lat: userLocation.rawLat, lng: userLocation.rawLng }, maxDistance,
+    );
+    return applyFilters(localSpots.map(place => ({ properties: place })), [], userProfile?.blacklist?.hard || [])
+      .map(({ properties }: { properties: Place }) => properties);
+  }, [userLocation, isOpenRoomsMode, sortBy, activeTabId, activeCategory.length, activePremiumFilters.length,
+    debouncedSearchQuery, submittedSearchQuery, maxDistance, userProfile?.blacklist?.hard]);
+
+
   const basePlaces = useMemo(() => {
     if (!displayData || isCommunityCategory || isFavoritesCategory) return [];
     if (isHighlightsCategory || isAktivCategory) {
@@ -766,7 +785,7 @@ function HomeContent() {
       });
     }
 
-    return displayData.flatMap(page => {
+    const discovered = displayData.flatMap(page => {
       const features = page?.features || [];
       const itemsToFilter = features.map((f: any) => {
         const props = f.properties || {};
@@ -776,7 +795,7 @@ function HomeContent() {
 
         return {
           tags: Array.isArray(props.categories) ? props.categories : [props.categories],
-          properties: props,
+          properties: { ...props, lat, lon },
           distance: distKm
         };
       });
@@ -795,11 +814,11 @@ function HomeContent() {
           const parsedRating = parseFloat(props.datasource.raw.rating);
           if (!isNaN(parsedRating)) rating = Math.max(0, Math.min(5, parsedRating));
         }
-        const cats = Array.isArray(props.categories) ? props.categories : [props.categories];
+        const cats = normalizePlaceCategories(props.categories);
         const distance = item.distance;
         return {
           id: props.place_id || props.id,
-          name: props.name || props.address_line1 || (language === "de" ? "Unbekannter Ort" : "Unknown Place"),
+          name: getPlaceDisplayName(props, language),
           address: props.address || props.address_line2 || (language === "de" ? "Keine Adresse verfügbar" : "No address available"),
           categories: cats,
           lat: props.lat,
@@ -810,7 +829,8 @@ function HomeContent() {
         } as Place;
       });
     });
-  }, [displayData, isCommunityCategory, isAktivCategory, isHighlightsCategory, isFavoritesCategory, language, userProfile, userLocation, activeCategory, maxDistance]);
+    return mergeSpotRecommendations(discovered, recommendations);
+  }, [displayData, isCommunityCategory, isAktivCategory, isHighlightsCategory, isFavoritesCategory, language, userProfile, userLocation, activeCategory, maxDistance, recommendations]);
 
   const places = useMemo(() => {
     return orchestrateFeedPipeline({
@@ -821,8 +841,9 @@ function HomeContent() {
       sessionEpoch: sessionEpochRef.current,
       activePremiumFilters,
       enableNewRankingPipeline: ENABLE_NEW_RANKING_PIPELINE,
+      useDefaultFeedMix,
     });
-  }, [basePlaces, votesMap, userProfile, userLocation, activePremiumFilters]);
+  }, [basePlaces, votesMap, userProfile, userLocation, activePremiumFilters, useDefaultFeedMix]);
 
   const visibleCommunityActivities = useMemo(() => {
     const rawList = communityActivities;
@@ -833,6 +854,7 @@ function HomeContent() {
     const list = Array.from(uniqueMap.values());
     const now = Date.now();
     let filteredList = list.filter((item: any) => {
+      if (!placePolicy.isVisible(item)) return false;
       if (!item) return false;
       if (item.status === 'cancelled' || item.status === 'completed' || item.status === 'blacklisted') return false;
       
@@ -907,7 +929,7 @@ function HomeContent() {
       const timeB = b.activityDate?.toMillis ? b.activityDate.toMillis() : 0;
       return timeA - timeB;
     });
-  }, [communityActivities, userProfile, userLocation, maxDistance, debouncedSearchQuery]);
+  }, [communityActivities, userProfile, userLocation, maxDistance, debouncedSearchQuery, placePolicy.ready, placePolicy.policies]);
 
   const visibleMySpotsActivities = useMemo(() => {
     let list = userJoinedActivities;
@@ -940,6 +962,7 @@ function HomeContent() {
     const now = currentTime || Date.now();
 
     return list.filter((item) => {
+      if (!placePolicy.isVisible(item)) return false;
       // 1-5. Authoritative availability / joinability / expiry checks
       if (!isActivityRoomOpen(item, now, userProfile)) return false;
 
@@ -955,7 +978,7 @@ function HomeContent() {
 
       return true;
     });
-  }, [communityActivities, userProfile, userLocation, maxDistance, currentTime]);
+  }, [communityActivities, userProfile, userLocation, maxDistance, currentTime, placePolicy.ready, placePolicy.policies]);
 
   const uniqueParticipantsCount = useMemo(() => {
     if (!userLocation) return null;
@@ -1031,20 +1054,11 @@ function HomeContent() {
     return previews;
   }, [sortedOpenRooms]);
 
-  const recommendations = useMemo(() => {
-    if (!userLocation || isOpenRoomsMode || sortBy !== 'recommended' || activeTabId || activeCategory.length ||
-        activePremiumFilters.length || debouncedSearchQuery || submittedSearchQuery) return [];
-    const localSpots = getBremerhavenSpotRecommendations(
-      { lat: userLocation.rawLat, lng: userLocation.rawLng }, maxDistance,
-    );
-    return applyFilters(localSpots.map(place => ({ properties: place })), [], userProfile?.blacklist?.hard || [])
-      .map(({ properties }: { properties: Place }) => properties);
-  }, [userLocation, isOpenRoomsMode, sortBy, activeTabId, activeCategory.length, activePremiumFilters.length,
-    debouncedSearchQuery, submittedSearchQuery, maxDistance, userProfile?.blacklist?.hard]);
 
   const { items: visiblePlaces, hasHiddenMatches: hasHiddenPlaceMatches } = useMemo(() => {
-    if (!categoryVisibilityReady) return { items: [], hasHiddenMatches: false };
+    if (!categoryVisibilityReady || !placePolicy.ready) return { items: [], hasHiddenMatches: false };
     let filtered = places.filter(place => {
+      if (!placePolicy.isVisible(place)) return false;
       if (userProfile?.hiddenEntityIds?.includes(place.id)) return false;
       if (!debouncedSearchQuery || !shouldFilterByName) return true;
       const rawName = place.name;
@@ -1076,15 +1090,10 @@ function HomeContent() {
     });
     const uniqueFiltered = Array.from(uniqueMap.values());
 
-    const ordered = sortFeedPlaces(uniqueFiltered, sortBy);
-    const visibleRecommendations = recommendations.filter(place =>
-      !userProfile?.hiddenEntityIds?.includes(place.id) && !isFeedCategoryHidden(place.categories, hiddenCategoryQueries),
-    );
-    return {
-      items: visibleRecommendations.length ? prioritizeSpotRecommendations(ordered, visibleRecommendations) : ordered,
-      hasHiddenMatches,
-    };
-  }, [places, recommendations, userProfile, debouncedSearchQuery, shouldFilterByName, isHighlightsCategory, isAktivCategory, maxDistance, sortBy, categoryVisibilityReady, hiddenCategoryQueries]);
+    const withPolicies = uniqueFiltered.map(place => placePolicy.applyEditorialPolicy(place));
+    const ordered = sortFeedPlaces(withPolicies, sortBy);
+    return { items: useDefaultFeedMix ? composeDefaultFeed(ordered) : ordered, hasHiddenMatches };
+  }, [places, recommendations, userProfile, debouncedSearchQuery, shouldFilterByName, isHighlightsCategory, isAktivCategory, maxDistance, sortBy, categoryVisibilityReady, hiddenCategoryQueries, placePolicy.ready, placePolicy.policies, useDefaultFeedMix]);
 
   const finalFeedPlaces = useMemo<Place[]>(() => {
     if (!categoryVisibilityReady) return [];
@@ -1740,6 +1749,10 @@ function HomeContent() {
     // Precedence Chain
     if (hasStructuredLocationFailure && !activeFeedHasUsableData && !isFavoritesCategory && !isMySpotsCategory) {
       feedState = 'location_unavailable';
+    } else if (!placePolicy.ready && !placePolicy.error) {
+      feedState = 'initial_loading';
+    } else if (placePolicy.error) {
+      feedState = 'complete_loading_failure';
     } else if (activeFeedIsInitialLoading && !activeFeedHasUsableData) {
       feedState = 'initial_loading';
     } else if (hasTerminalActiveError && !activeFeedHasUsableData) {
@@ -2348,7 +2361,7 @@ function HomeContent() {
         </Button>
       </div>
 
-      <Dialog open={!!selectedPlace} onOpenChange={(open) => !open && handleDialogClose()}>
+      <Dialog open={!!selectedPlace && placePolicy.isVisible(selectedPlace)} onOpenChange={(open) => !open && handleDialogClose()}>
         <DialogContent className="p-0 sm:p-0 w-[calc(100vw-1.5rem)] sm:w-[calc(100vw-2rem)] max-w-2xl h-auto max-h-[min(88dvh,620px)] flex flex-col min-h-0 gap-0 overflow-hidden border border-slate-200 dark:border-white/10 outline-none rounded-3xl bg-white dark:bg-card" hideCloseButton>
           <DialogTitle className="sr-only">{selectedPlace?.name || (language === 'de' ? 'Ort Details' : 'Place Details')}</DialogTitle>
           <DialogDescription className="sr-only">{language === 'de' ? 'Details zum ausgewählten Ort' : 'Details about the selected place'}</DialogDescription>

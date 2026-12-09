@@ -183,6 +183,7 @@ export interface Place {
   distance?: number;
   relevanceScore?: number;
   isPromoted?: boolean;
+  isEditorialHighlight?: boolean;
   isSponsored?: boolean;
   affiliateUrl?: string;
   upvotes?: number;

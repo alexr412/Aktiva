@@ -3,6 +3,8 @@
 import { calculateDistance } from './geo-utils';
 import { availableTabs } from '../components/activa/category-filters-data';
 import { debugLog } from './debug';
+import { classifyPlace } from './place-semantics';
+import { getCommunityMultiplier } from './feed-composition';
 
 // Dynamically derive categoryIdToQueries from availableTabs.
 // This mapping matches tab.id (e.g. Sights) to tag prefix patterns (e.g. tourism.sights)
@@ -105,6 +107,15 @@ export function fnv1a(str: string): number {
  */
 export function computeBasePrior(categories: string[]): number {
   if (!categories || categories.length === 0) return 50;
+  const kind = classifyPlace(categories);
+  if (kind.group === 'food') return 35;
+  if (kind.subCategory === 'museum') return 40;
+  if (kind.group === 'activity') {
+    if (['zoo', 'theme_park', 'planetarium'].includes(kind.subCategory)) return 80;
+    if (kind.subCategory === 'stadium') return 62;
+    if (['sport', 'basketball', 'tennis', 'soccer'].includes(kind.subCategory)) return 50;
+    return 72;
+  }
   for (let i = 0; i < tagRules.length; i++) {
     const rule = tagRules[i];
     if (categories.some(cat => rule.pattern.test(cat))) {
@@ -617,126 +628,8 @@ export function computeAdjustments(
  * Normalizes categories into a primaryCategory and subCategory according to the spec.
  */
 export function normalizeCategory(categories: string[]): { primaryCategory: string; subCategory: string } {
-  if (!categories || categories.length === 0) {
-    return { primaryCategory: 'other', subCategory: 'other' };
-  }
-
-  // Phase 1: High Priority (swimming_pool & spa)
-  for (const cat of categories) {
-    const clean = cat.toLowerCase();
-    if (
-      clean.includes('swimming_pool') ||
-      clean.includes('swimming') ||
-      clean === 'sport.swimming' ||
-      clean.includes('pool') ||
-      clean.includes('bath') ||
-      clean.includes('freibad') ||
-      clean.includes('hallenbad') ||
-      clean.includes('naturbad') ||
-      clean.includes('wasserpark') ||
-      clean.includes('water_park') ||
-      clean.includes('aquatic')
-    ) {
-      return { primaryCategory: 'sports', subCategory: 'swimming_pool' };
-    }
-    if (
-      clean.includes('spa') ||
-      clean.includes('sauna') ||
-      clean.includes('therme') ||
-      clean.includes('thermal') ||
-      clean.includes('wellness')
-    ) {
-      return { primaryCategory: 'wellness', subCategory: 'spa' };
-    }
-  }
-
-  // Phase 2: Clear Activity Categories
-  for (const cat of categories) {
-    const clean = cat.toLowerCase();
-    if (clean.includes('cinema')) {
-      return { primaryCategory: 'entertainment', subCategory: 'cinema' };
-    }
-    if (clean.includes('miniature_golf') || clean.includes('minigolf')) {
-      return { primaryCategory: 'entertainment', subCategory: 'minigolf' };
-    }
-    if (clean.includes('bowling_alley') || clean.includes('bowling')) {
-      return { primaryCategory: 'entertainment', subCategory: 'bowling' };
-    }
-    if (clean.includes('zoo')) {
-      return { primaryCategory: 'nature', subCategory: 'zoo' };
-    }
-    if (clean.includes('museum')) {
-      return { primaryCategory: 'tourism', subCategory: 'museum' };
-    }
-    if (clean === 'catering.cafe' || clean.includes('.cafe') || clean === 'cafe') {
-      return { primaryCategory: 'food', subCategory: 'cafe' };
-    }
-    if (clean === 'catering.restaurant' || clean.includes('.restaurant') || clean === 'restaurant') {
-      return { primaryCategory: 'food', subCategory: 'restaurant' };
-    }
-    if (clean === 'catering.bar' || clean === 'catering.pub' || clean.includes('.bar') || clean.includes('.pub') || clean === 'bar' || clean === 'pub' || clean === 'adult.nightclub' || clean.includes('nightclub')) {
-      return { primaryCategory: 'nightlife', subCategory: 'bar' };
-    }
-    if (clean.includes('park') || clean.includes('garden')) {
-      return { primaryCategory: 'leisure', subCategory: 'park' };
-    }
-  }
-
-  // Phase 3: Landmark Mapping
-  for (const cat of categories) {
-    const clean = cat.toLowerCase();
-    if (
-      clean.includes('attraction') ||
-      clean.includes('sights') ||
-      clean.includes('sightseeing') ||
-      clean.includes('monument') ||
-      clean.includes('memorial') ||
-      clean.includes('artwork') ||
-      clean.includes('fountain') ||
-      clean.includes('statue') ||
-      clean.includes('sculpture') ||
-      clean.includes('historic')
-    ) {
-      return { primaryCategory: 'tourism', subCategory: 'landmark' };
-    }
-  }
-
-  // Fallback parsing for general tags
-  for (const cat of categories) {
-    const parts = cat.toLowerCase().split('.');
-    const root = parts[0];
-    const sub = parts.slice(1).join('_') || 'other';
-
-    if (root === 'catering') {
-      return { primaryCategory: 'food', subCategory: sub };
-    }
-    if (root === 'entertainment') {
-      return { primaryCategory: 'entertainment', subCategory: sub };
-    }
-    if (root === 'sport') {
-      return { primaryCategory: 'sports', subCategory: sub };
-    }
-    if (root === 'natural' || (root === 'leisure' && (sub.includes('park') || sub.includes('garden') || sub.includes('nature')))) {
-      return { primaryCategory: 'nature', subCategory: sub };
-    }
-    if (root === 'leisure') {
-      return { primaryCategory: 'leisure', subCategory: sub };
-    }
-    if (root === 'tourism') {
-      return { primaryCategory: 'tourism', subCategory: sub };
-    }
-    if (root === 'adult') {
-      return { primaryCategory: 'nightlife', subCategory: sub };
-    }
-  }
-
-  // General fallback
-  const first = categories[0].toLowerCase();
-  const parts = first.split('.');
-  return {
-    primaryCategory: parts[0] || 'other',
-    subCategory: parts.slice(1).join('_') || 'other'
-  };
+  const { primaryCategory, subCategory } = classifyPlace(categories);
+  return { primaryCategory, subCategory };
 }
 
 /**
@@ -863,7 +756,7 @@ export function rankPlacesPipeline(
   userProfile: any,
   userLocation: { lat: number; lng: number } | null,
   sessionEpoch: number,
-  options: { debug?: boolean } = {}
+  options: { debug?: boolean; diversify?: boolean } = {}
 ): any[] {
   if (!places || places.length === 0) return [];
 
@@ -929,14 +822,14 @@ export function rankPlacesPipeline(
     const { qualityPenalty, activityBoost } = computeAdjustments(
       categories,
       name,
-      place.voteBoostScore || 0,
+      0, // Community feedback is applied once, through the bounded multiplier below.
       unadjustedBaseRankingScore,
       isFromFirestore
     );
 
     const baseScore = baseScoreVal + activityBoost - qualityPenalty;
     const baseRankingScore = baseScore * boostMultiplier * interestWeight;
-    const finalScore = baseRankingScore + (place.voteBoostScore || 0);
+    const finalScore = Math.max(0.1, baseRankingScore) * getCommunityMultiplier(place.upvotes, place.downvotes);
 
     const contextScores: RankingScores = {
       basePrior: prior,
@@ -968,8 +861,8 @@ export function rankPlacesPipeline(
   const tail = baseScored.slice(K);
 
   // Phase 2: Diversity Re-Ranking (using our new diversifyFeed algorithm)
-  let reranked = diversifyFeed(topK, { debug: options.debug });
-  reranked = applyGeoDiversityPenalty(reranked, 0.2, 0.50);
+  let reranked = options.diversify === false ? topK : diversifyFeed(topK, { debug: options.debug });
+  if (options.diversify !== false) reranked = applyGeoDiversityPenalty(reranked, 0.2, 0.50);
 
   // Phase 3: Post-Processing (Jitter & Stable Ordering)
   const userId = userProfile?.uid || 'anonymous';
@@ -1065,12 +958,12 @@ export function calculateRelevance(
   const { qualityPenalty, activityBoost } = computeAdjustments(
     categories,
     item.name || "",
-    item.voteBoostScore || 0,
+    0,
     unadjustedBaseRankingScore,
     isFromFirestore
   );
 
   const baseScore = baseScoreVal + activityBoost - qualityPenalty;
   const baseRankingScore = baseScore * boostMultiplier * interestWeight;
-  return Number((baseRankingScore + (item.voteBoostScore || 0)).toFixed(1));
+  return Number((Math.max(0.1, baseRankingScore) * getCommunityMultiplier(item.upvotes, item.downvotes)).toFixed(1));
 }

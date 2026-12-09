@@ -2,6 +2,8 @@
 
 import React, { createContext, useState, useEffect, useContext, type ReactNode, useCallback } from 'react';
 import type { Place, FavoritePlace } from '@/lib/types';
+import { usePlaceFeedPolicy } from './place-feed-policy-context';
+import { getPlaceDisplayName, isUsableDiscoveryPlace } from '@/lib/place-semantics';
 
 const FAVORITES_STORAGE_KEY = 'app-favorites';
 
@@ -15,6 +17,7 @@ interface FavoritesContextType {
 const FavoritesContext = createContext<FavoritesContextType | undefined>(undefined);
 
 export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
+  const policy = usePlaceFeedPolicy();
   const [favorites, setFavorites] = useState<FavoritePlace[]>([]);
 
   useEffect(() => {
@@ -59,7 +62,7 @@ export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
   }, [favorites]);
 
   return (
-    <FavoritesContext.Provider value={{ favorites, addFavorite, removeFavorite, checkIsFavorite }}>
+    <FavoritesContext.Provider value={{ favorites: favorites.filter(place => policy.isVisible(place) && isUsableDiscoveryPlace(place)).map(place => ({ ...place, name: getPlaceDisplayName(place) })), addFavorite, removeFavorite, checkIsFavorite }}>
       {children}
     </FavoritesContext.Provider>
   );

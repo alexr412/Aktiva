@@ -40,3 +40,12 @@ test('zero is a valid distance; missing and invalid distances sort last', () => 
   assert.deepEqual(sortFeedPlaces(input, 'distance').map(spot => spot.id), ['here', 'near', 'missing', 'nan', 'negative', 'infinite']);
   assert.deepEqual(sortFeedPlaces([], 'distance'), []);
 });
+
+test('editorial recommendations influence comparable filtered results while distance sorting remains authoritative', () => {
+  const places = [
+    { id: 'near', distance: 0.1, relevanceScore: 80 },
+    { id: 'pick', distance: 3, relevanceScore: 75, isEditorialHighlight: true },
+  ];
+  assert.deepEqual(sortFeedPlaces(places, 'recommended').map(place => place.id), ['pick', 'near']);
+  assert.deepEqual(sortFeedPlaces(places, 'distance').map(place => place.id), ['near', 'pick']);
+});

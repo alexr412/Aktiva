@@ -15,6 +15,8 @@ import { getSpotIllustrationArtwork } from './spot-illustration-artwork';
 import { useLanguage } from '@/hooks/use-language';
 import { formatDistance } from '@/lib/geo-utils';
 import styles from './spot-card.module.css';
+import { usePlaceFeedPolicy } from '@/contexts/place-feed-policy-context';
+import { AdminSpotControls } from '@/components/admin/AdminSpotControls';
 
 export type PlaceCardProps = {
   place: Place;
@@ -41,7 +43,8 @@ export function PlaceCard({ place, onClick, onAddActivity, upvotes = 0, downvote
   weightedDownvotes = 0, featured = false }: PlaceCardProps) {
   const language = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
-  if (!place) return null;
+  const placePolicy = usePlaceFeedPolicy();
+  if (!place || !placePolicy.isVisible(place)) return null;
   const german = language === 'de';
   const artwork = getSpotIllustrationArtwork(place);
   const photo = artwork ? undefined : getSpotPhoto(place);
@@ -76,8 +79,8 @@ export function PlaceCard({ place, onClick, onAddActivity, upvotes = 0, downvote
           {photo && <button type="button" className={styles.photoCredit} aria-label={german ? `Bildnachweis: ${photo.author}` : `Photo credit: ${photo.author}`} title={`${photo.author} · ${photo.license}`} onClick={() => setMenuOpen(true)}><Camera aria-hidden="true" /></button>}
           <span className={styles.categoryIcon} aria-hidden="true"><CategoryIcon /></span>
           <span className={styles.categoryBadge}>{primaryStyle.label}</span>
-          {(featured || isEntityBoosted(place) || (rating !== undefined && rating > 0) || role === 'admin') && <div className={styles.imageMeta}>
-            {(featured || isEntityBoosted(place)) && <span className={styles.recommended}><Sparkles className="h-3 w-3" aria-hidden="true" />{german ? 'Empfohlen' : 'Recommended'}</span>}
+          {(featured || place.isEditorialHighlight || isEntityBoosted(place) || (rating !== undefined && rating > 0) || role === 'admin') && <div className={styles.imageMeta}>
+            {(featured || place.isEditorialHighlight || isEntityBoosted(place)) && <span className={styles.recommended} data-editorial-highlight={place.isEditorialHighlight || undefined}><Sparkles className="h-3 w-3" aria-hidden="true" />{place.isEditorialHighlight ? (german ? 'Activa-Tipp' : 'Activa pick') : (german ? 'Empfohlen' : 'Recommended')}</span>}
             {rating !== undefined && rating > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3 w-3" aria-hidden="true" />{rating.toFixed(1)}</span>}
             {role === 'admin' && place.relevanceScore !== undefined && <span>Score {place.relevanceScore.toFixed(1)}</span>}
           </div>}
@@ -113,6 +116,7 @@ export function PlaceCard({ place, onClick, onAddActivity, upvotes = 0, downvote
           <button type="button" className={styles.menuAction} aria-pressed={isFavorite} onClick={onBookmarkToggle}><Bookmark className={isFavorite ? 'fill-current' : undefined} /><span><strong>{german ? (isFavorite ? 'Ort gemerkt' : 'Ort merken') : (isFavorite ? 'Place saved' : 'Save place')}</strong><small>{german ? (isFavorite ? 'Tippen zum Entfernen' : 'Für später aufheben') : (isFavorite ? 'Tap to remove' : 'Keep for later')}</small></span></button>
           <button type="button" className={styles.menuAction} onClick={() => { setMenuOpen(false); plan(); }}><Plus /><strong>{german ? 'Eigenes Treffen planen' : 'Plan your own meetup'}</strong></button>
           <button type="button" className={styles.menuAction} onClick={() => { setMenuOpen(false); onClick(); }}><Info /><strong>{german ? 'Details ansehen' : 'View details'}</strong></button>
+          <AdminSpotControls place={place} />
           <div className={styles.menuRating}><p>{german ? 'Passt der Ort für dich?' : 'Is this your kind of place?'}</p><div className={styles.menuVotes}>{voteButtons(true)}</div></div>
           {artwork && <p className="mt-4 text-xs text-muted-foreground">{german ? 'KI-generierte Aktivitätsillustration. Zeigt nicht den konkreten Ort.' : 'AI-generated activity illustration. Does not depict this particular venue.'}</p>}
           {photo && <div className={styles.photoAttribution}>

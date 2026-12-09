@@ -18,6 +18,7 @@ export function orchestrateFeedPipeline(options: OrchestrateFeedOptions): Place[
     sessionEpoch = 0,
     activePremiumFilters,
     enableNewRankingPipeline = true,
+    useDefaultFeedMix = false,
   } = options;
 
   if (!basePlaces || basePlaces.length === 0) return [];
@@ -40,7 +41,7 @@ export function orchestrateFeedPipeline(options: OrchestrateFeedOptions): Place[
       (userProfile || { role: 'user' }) as any,
       userLocation || null,
       sessionEpoch,
-      { debug: false }
+      { debug: false, diversify: !useDefaultFeedMix }
     );
 
     // Filter duplicates

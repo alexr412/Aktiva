@@ -176,6 +176,9 @@ lazyExport('onRefundUpdated', './lib/payments');
 
 // Secure Voting (Server-Side) (Lazy Loaded)
 lazyExport('secureVotePlace', './lib/votes');
+lazyExport('onPlaceFeedbackWritten', './lib/place-moderation');
+lazyExport('adminModeratePlace', './lib/place-moderation');
+lazyExport('adminListPlaceModeration', './lib/place-moderation');
 lazyExport('secureVoteActivity', './lib/votes');
 
 // Secure Chats (Server-Side) (Lazy Loaded)

@@ -1,6 +1,7 @@
 export type FeedSortMode = 'recommended' | 'distance';
 
-type SortablePlace = { distance?: number; relevanceScore?: number };
+type SortablePlace = { distance?: number; relevanceScore?: number; isEditorialHighlight?: boolean };
+const recommendedScore = (place: SortablePlace) => (place.relevanceScore || 0) + (place.isEditorialHighlight ? 8 : 0);
 
 /** Sort the complete filtered list before pagination, without changing cached data. */
 export function sortFeedPlaces<T extends SortablePlace>(places: readonly T[], mode: FeedSortMode): T[] {
@@ -12,6 +13,6 @@ export function sortFeedPlaces<T extends SortablePlace>(places: readonly T[], mo
         ? b.distance : Infinity;
       if (distanceA !== distanceB) return distanceA - distanceB;
     }
-    return (b.relevanceScore || 0) - (a.relevanceScore || 0);
+    return recommendedScore(b) - recommendedScore(a);
   });
 }

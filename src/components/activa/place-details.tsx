@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { usePlaceFeedPolicy } from '@/contexts/place-feed-policy-context';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/hooks/use-language';
@@ -55,6 +56,8 @@ type PlaceDetailsProps = {
 };
 
 export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsProps) {
+    const policy = usePlaceFeedPolicy();
+    useEffect(() => { if (policy.ready && !policy.isVisible(place)) onClose(); }, [policy.ready, policy.policies, place, onClose]);
     const language = useLanguage();
     const primaryStyle = getPrimaryIconData(place, language);
     const CategoryIcon = primaryStyle.icon;

@@ -6,6 +6,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { ShieldAlert, Grid, ArrowLeft, Search, LayoutDashboard, Users, AlertTriangle, Wallet, RotateCcw, Cpu, Zap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase/client';
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +32,13 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
   const role = userProfile?.role;
   const isAllowed = canViewAdminDashboard(role);
+  const [pendingSpotReviews, setPendingSpotReviews] = useState(0);
+  useEffect(() => {
+    setPendingSpotReviews(0);
+    if (!db || !canManageUsers(role)) return;
+    return onSnapshot(query(collection(db, 'place_moderation_reviews'), where('status', '==', 'pending')),
+      snapshot => setPendingSpotReviews(snapshot.size), () => setPendingSpotReviews(0));
+  }, [role]);
 
   useEffect(() => {
     if (!loading) {
@@ -69,6 +78,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, show: canViewAdminDashboard(role) },
     { href: "/admin/users", label: "Nutzer", icon: Users, show: canManageUsers(role) },
+    { href: "/admin/spots", label: "Spots prüfen", icon: ShieldAlert, badge: pendingSpotReviews, show: canManageUsers(role) },
     { href: "/admin/usage", label: "Verbrauch", icon: Zap, show: canViewUsageMetrics(role) },
     { href: "/admin/reports", label: "Moderation", icon: AlertTriangle, badge: openReportsCount, show: canModerateContent(role) },
     { href: "/admin/payouts", label: "Auszahlungen", icon: Wallet, badge: pendingPayoutsCount, show: canManagePayments(role) },

@@ -23,4 +23,5 @@ export interface OrchestrateFeedOptions {
   sessionEpoch?: number;
   activePremiumFilters?: string[];
   enableNewRankingPipeline?: boolean;
+  useDefaultFeedMix?: boolean;
 }

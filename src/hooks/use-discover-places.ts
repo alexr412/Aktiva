@@ -6,6 +6,8 @@ import type { Place, Activity } from '@/lib/types';
 import { useLocation } from '@/contexts/location-context';
 import { usePlanningMode } from '@/contexts/planning-mode-context';
 import { useAuth } from '@/hooks/use-auth';
+import { usePlaceFeedPolicy } from '@/contexts/place-feed-policy-context';
+import { getPlaceDisplayName, isUsableDiscoveryPlace, normalizePlaceCategories } from '@/lib/place-semantics';
 import { useFavorites } from '@/contexts/favorites-context';
 import { subscribeCommunityActivities } from '@/lib/firebase/firestore';
 import { fetchPlaceBuckets, getDiscoveryDistanceKm } from '@/lib/place-discovery';
@@ -58,7 +60,7 @@ const multiFetcher = async (keyObj: any) => {
         const fLat = f.geometry?.coordinates?.[1] ?? props.lat;
         const fLon = f.geometry?.coordinates?.[0] ?? props.lon ?? props.lng;
         const id = props.place_id || props.id || `place_${idx}_${fLat}_${fLon}`;
-        const name = props.name || props.formatted || 'Unbenannter Ort';
+        const name = getPlaceDisplayName(props);
         return {
           id,
           name,
@@ -67,7 +69,7 @@ const multiFetcher = async (keyObj: any) => {
           lat: fLat,
           lon: fLon,
           distance: props.distance ? props.distance / 1000 : undefined,
-          rating: props.rating || 4.5,
+          rating: typeof props.rating === 'number' ? props.rating : undefined,
           relevanceScore: props.relevanceScore || 80,
         } as Place;
       });
@@ -115,7 +117,7 @@ const multiFetcher = async (keyObj: any) => {
       const fLat = f.geometry?.coordinates?.[1] ?? props.lat;
       const fLon = f.geometry?.coordinates?.[0] ?? props.lon ?? props.lng;
       const id = props.place_id || props.id || `place_${idx}_${fLat}_${fLon}`;
-      const name = props.name || props.formatted || 'Unbenannter Ort';
+      const name = getPlaceDisplayName(props);
       return {
         id,
         name,
@@ -124,7 +126,7 @@ const multiFetcher = async (keyObj: any) => {
         lat: fLat,
         lon: fLon,
         distance: props.distance ? props.distance / 1000 : undefined,
-        rating: props.rating || 4.5,
+        rating: typeof props.rating === 'number' ? props.rating : undefined,
         relevanceScore: props.relevanceScore || 80,
       } as Place;
     });
@@ -139,6 +141,7 @@ export function useDiscoverPlaces() {
   const { planningState } = usePlanningMode();
   const manualDestination = planningState.isPlanning ? planningState.destination : null;
   const { user, userProfile, loading: authLoading } = useAuth();
+  const policy = usePlaceFeedPolicy();
   const { favorites } = useFavorites();
 
   const userLocation = useMemo(() => {
@@ -316,7 +319,7 @@ export function useDiscoverPlaces() {
       const lat = f.geometry?.coordinates?.[1] ?? props.lat;
       const lon = f.geometry?.coordinates?.[0] ?? props.lon ?? props.lng;
       const id = props.place_id || props.id || `place_${idx}_${lat}_${lon}`;
-      const name = props.name || props.formatted || 'Unbenannter Ort';
+      const name = getPlaceDisplayName(props);
       const distance = getDiscoveryDistanceKm(f, userLocation, page._fromCache);
 
       return {
@@ -327,7 +330,7 @@ export function useDiscoverPlaces() {
         lat,
         lon,
         distance,
-        rating: props.rating || f.rating || 4.5,
+        rating: typeof props.rating === 'number' ? props.rating : undefined,
         relevanceScore: props.relevanceScore || f.relevanceScore || 80,
       } as Place;
     }));
@@ -338,6 +341,7 @@ export function useDiscoverPlaces() {
     const baseList = debouncedSearchQuery.trim() ? [...rawPlaces, ...searchResults] : rawPlaces;
 
     let filtered = baseList.filter((place) => {
+      if (!policy.isVisible(place) || !isUsableDiscoveryPlace(place)) return false;
       if (userProfile?.hiddenEntityIds?.includes(place.id)) return false;
       if (!debouncedSearchQuery) return true;
       const rawName = place.name;
@@ -362,8 +366,8 @@ export function useDiscoverPlaces() {
       }
     });
 
-    return Array.from(uniqueMap.values());
-  }, [rawPlaces, searchResults, userProfile, debouncedSearchQuery, maxDistance]);
+    return Array.from(uniqueMap.values()).map(place => ({ ...policy.applyEditorialPolicy(place), name: getPlaceDisplayName(place), categories: normalizePlaceCategories(place.categories) }));
+  }, [rawPlaces, searchResults, userProfile, debouncedSearchQuery, maxDistance, policy.ready, policy.policies]);
 
   const finalFeedPlaces = useMemo<Place[]>(() => {
     return visiblePlaces;
@@ -373,7 +377,7 @@ export function useDiscoverPlaces() {
     places: finalFeedPlaces,
     rawPlaces,
     visiblePlaces,
-    communityActivities,
+    communityActivities: communityActivities.filter(policy.isVisible),
     userLocation,
     cityName,
     maxDistance,

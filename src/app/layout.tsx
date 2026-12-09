@@ -22,6 +22,7 @@ import { AppSplashScreen } from '@/components/common/AppSplashScreen';
 import { AppTutorialProvider } from '@/lib/tutorial/tutorial-context';
 import { TutorialOverlay } from '@/components/tutorial/TutorialOverlay';
 import { MinimumAgeGate } from '@/components/common/MinimumAgeGate';
+import { PlaceFeedPolicyProvider } from '@/contexts/place-feed-policy-context';
 
 export const metadata: Metadata = {
   title: 'Activa',
@@ -108,6 +109,7 @@ export default function RootLayout({
         <AppInit />
         <ThemeProvider>
           <AuthProvider>
+            <PlaceFeedPolicyProvider>
             <AppSplashScreen />
             <LocationProvider>
               <PlanningModeProvider>
@@ -138,6 +140,7 @@ export default function RootLayout({
                 <LocationGate />
               </PlanningModeProvider>
             </LocationProvider>
+            </PlaceFeedPolicyProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

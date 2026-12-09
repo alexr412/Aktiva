@@ -53,6 +53,8 @@ async function run() {
     await database.doc('users/other').set(active);
     await database.doc('users/banned').set({ ...active, isBanned: true });
     await database.doc('users/legacy').set({ role: 'user' });
+    await database.doc('users/spot-admin').set({ ...active, role: 'admin' });
+    await database.doc('places/review-spot').set({ name: 'Synthetic review spot', address: 'Synthetic address', categories: ['entertainment.cinema'], lat: 53.55, lon: 8.58, upvotes: 1, downvotes: 1000 });
     await database.doc('activities/free').set(base);
     await database.doc('spot_catalogs/index').set({ version: 1 });
     const guest = environment.unauthenticatedContext().firestore();
@@ -67,6 +69,26 @@ async function run() {
     await assertSucceeds(getDoc(doc(other, 'activities/free')));
     await assertSucceeds(getDoc(doc(environment.authenticatedContext('legacy').firestore(), 'spot_catalogs/index')));
     console.log('PASS anonymous reads, missing profiles and bans are blocked; existing accounts work.');
+
+    const spotModeration = require('../functions/src/place-moderation.ts');
+    await spotModeration.syncPlaceReview(database, 'review-spot');
+    assert.equal((await database.doc('place_moderation_reviews/review-spot').get()).data().status, 'pending');
+    await assertFails(getDoc(doc(other, 'place_moderation_reviews/review-spot')));
+    const spotAdmin = environment.authenticatedContext('spot-admin').firestore();
+    await assertSucceeds(getDoc(doc(spotAdmin, 'place_moderation_reviews/review-spot')));
+    await assert.rejects(spotModeration.handleAdminModeratePlace(database, 'other', { placeId: 'review-spot', action: 'ban', reason: 'Synthetic reason' }), error => error.code === 'permission-denied');
+    await spotModeration.handleAdminModeratePlace(database, 'spot-admin', { placeId: 'review-spot', action: 'ban', reason: 'Synthetic private admin reason' });
+    const policyPath = 'place_feed_policies/review-spot';
+    await assertSucceeds(getDoc(doc(other, policyPath)));
+    await assertFails(getDoc(doc(guest, policyPath)));
+    await assertFails(getDoc(doc(banned, policyPath)));
+    await assertFails(updateDoc(doc(other, policyPath), { banned: false }));
+    await assertFails(updateDoc(doc(spotAdmin, policyPath), { banned: false }));
+    await assertFails(updateDoc(doc(other, 'places/review-spot'), { isBlacklisted: false }));
+    await assertFails(updateDoc(doc(spotAdmin, 'place_moderation_reviews/review-spot'), { status: 'kept' }));
+    await spotModeration.handleAdminModeratePlace(database, 'spot-admin', { placeId: 'review-spot', action: 'restore', reason: 'Synthetic corrected decision' });
+    assert.equal((await database.doc(policyPath).get()).data().banned, false);
+    console.log('PASS critical feedback queues a review; only active admin callable can ban or restore globally; rules block forged policy/review writes.');
 
     const joinPayload = { participantIds: ['host', 'other'], participantsPreview: [hostPreview, { uid: 'other', displayName: 'Other' }],
       participantDetails: { host: base.participantDetails.host, other: { displayName: 'Other' } }, lastInteractionAt: serverTimestamp() };

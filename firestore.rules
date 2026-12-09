@@ -995,6 +995,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Public discovery policy contains POI metadata and visibility flags only.
+    // All decisions and audit writes belong to the administrator callable.
+    match /place_feed_policies/{placeId} {
+      allow read: if isSignedIn() && isUserOnboardedAndActive(request.auth.uid);
+      allow write: if false;
+    }
+    match /place_moderation_reviews/{placeId} {
+      allow read: if isAdmin() && isUserOnboardedAndActive(request.auth.uid);
+      allow write: if false;
+    }
+
     match /places/{placeId} {
       // Places require authenticated/onboarded read.
       allow read: if isSignedIn() && isUserOnboardedAndActive(request.auth.uid);
@@ -1006,7 +1017,7 @@ service cloud.firestore {
           'upvotes', 'downvotes', 'weightedUpvotes', 'weightedDownvotes',
           'weightedCommunityScore', 'communityScore', 'globalScore',
           'userVotes', 'userVoteWeights', 'voteBoostScore',
-          'isDeleted', 'isBlacklisted', 'activityCount', 'lastActivityId',
+          'isDeleted', 'isBlacklisted', 'isEditorialHighlight', 'activityCount', 'lastActivityId',
           'isBoosted', 'boostedAt', 'boostExpiresAt'
         ]) &&
         resource.data.get('isDeleted', false) != true &&

@@ -70,6 +70,9 @@ export const ENDPOINT_POLICY_MANIFEST: Record<string, EndpointPolicyManifestEntr
   secureCancelActivity: { name: 'secureCancelActivity', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable to cancel activity' },
   secureRequestPayout: { name: 'secureRequestPayout', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable to request payout' },
   secureLeaveActivity: { name: 'secureLeaveActivity', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable to leave activity' },
+  adminModeratePlace: { name: 'adminModeratePlace', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Active admin-only global place moderation' },
+  adminListPlaceModeration: { name: 'adminListPlaceModeration', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Active admin-only place review queue' },
+  onPlaceFeedbackWritten: { name: 'onPlaceFeedbackWritten', sourceHandlerType: 'firestore', deploymentState: 'deployed', clientReferenceState: 'not_referenced', currentAppCheck: 'exempt', targetStage: 'exempt', description: 'Queue critical place feedback for human review' },
   secureVotePlace: { name: 'secureVotePlace', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable to vote place' },
   secureVoteActivity: { name: 'secureVoteActivity', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable to vote activity' },
   sendChatMessage: { name: 'sendChatMessage', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable to send chat message' },
@@ -361,11 +364,11 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
       counts[entry.currentAppCheck]++;
     }
 
-    assert.strictEqual(manifestEntries.length, 76, 'Total inventory count must be exactly 76');
+    assert.strictEqual(manifestEntries.length, 79, 'Total inventory count must be exactly 79');
     assert.strictEqual(counts.enforced, 2, 'Must have exactly 2 enforced handlers (submitSupportTicket, matchContacts)');
     assert.strictEqual(counts.explicitly_disabled, 2, 'Must have exactly 2 explicitly_disabled handlers (secureCreateActivity, secureBoostEntity)');
-    assert.strictEqual(counts.implicit_not_enforced, 53, 'Must have exactly 53 implicit_not_enforced handlers');
-    assert.strictEqual(counts.exempt, 19, 'Must have exactly 19 exempt non-callable handlers');
+    assert.strictEqual(counts.implicit_not_enforced, 55, 'Must have exactly 55 implicit_not_enforced handlers');
+    assert.strictEqual(counts.exempt, 20, 'Must have exactly 20 exempt non-callable handlers');
 
     // Document & assert that of the 2 enforced handlers, submitSupportTicket is deployed and matchContacts is source_only
     const submitEntry = ENDPOINT_POLICY_MANIFEST['submitSupportTicket'];
@@ -388,9 +391,9 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
       counts[entry.sourceHandlerType]++;
     }
 
-    assert.strictEqual(manifestEntries.length, 76, 'Total inventory count must be exactly 76');
-    assert.strictEqual(counts.callable, 57, 'Must have exactly 57 callable handlers');
-    assert.strictEqual(counts.firestore, 11, 'Must have exactly 11 firestore handlers');
+    assert.strictEqual(manifestEntries.length, 79, 'Total inventory count must be exactly 79');
+    assert.strictEqual(counts.callable, 59, 'Must have exactly 59 callable handlers');
+    assert.strictEqual(counts.firestore, 12, 'Must have exactly 12 firestore handlers');
     assert.strictEqual(counts.auth, 2, 'Must have exactly 2 auth handlers (onUserCreated, onUserDeleted)');
     assert.strictEqual(counts.scheduler, 5, 'Must have exactly 5 scheduler handlers');
     assert.strictEqual(counts.http, 1, 'Must have exactly 1 http handler');

@@ -14,6 +14,8 @@ test('existing highlight and leisure category tiers remain unchanged', () => {
     ['entertainment.museum', 40], ['sport.stadium', 62], ['leisure.park', 50], ['tourism.attraction', 50],
   ] as const) assert.equal(computeBasePrior([category]), score, category);
   assert.equal(computeBasePrior(['catering.restaurant', 'entertainment.cinema']), 72);
+  assert.equal(computeBasePrior(['catering.restaurant', 'entertainment']), 35);
+  assert.equal(computeBasePrior(['entertainment.bowling_alley', 'entertainment.museum']), 72);
   assert.equal(computeBasePrior([]), 50);
 });
 

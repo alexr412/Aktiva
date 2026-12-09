@@ -5,6 +5,7 @@ import type { Place, GeoapifyFeature, UserPreferences } from '@/lib/types';
 import { calculateRelevanceScore } from '@/lib/ranking';
 import { debugLog } from '@/lib/debug';
 import { formatAddressToCityZip } from '@/lib/geo-utils';
+import { normalizePlaceCategories, isUsableDiscoveryPlace } from './place-semantics';
 
 export const ALLOWED_PLACE_DETAIL_FEATURES = new Set([
   'details',
@@ -626,7 +627,8 @@ export const applyFilters = (
     const props = item.properties || {};
     const name = props.name || props.address_line1 || "";
     const address = props.address_line2 || "";
-    const allTags: string[] = Array.isArray(item.tags) ? item.tags : (props.categories ? (Array.isArray(props.categories) ? props.categories : [props.categories]) : []);
+    const allTags = normalizePlaceCategories(item.tags ?? props.categories);
+    if (!isUsableDiscoveryPlace(props, allTags)) return false;
 
     // Keine Tags? Dann handelt es sich meist um nutzlose Geo-Polygone oder Duplikate ohne echten Wert. Weg damit!
     if (allTags.length === 0) return false;
