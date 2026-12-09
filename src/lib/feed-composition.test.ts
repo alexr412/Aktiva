@@ -36,6 +36,17 @@ test('small pools fill without dropping spots or creating duplicates and leave f
   assert.deepEqual(composeDefaultFeed([]), []);
 });
 
+test('ordinary halls, courts and playgrounds do not displace leisure venues or outing destinations', () => {
+  const secondary = ['sport.sports_centre', 'sport.stadium', 'sport.basketball', 'sport.tennis', 'sport.soccer', 'leisure.playground']
+    .map((category, index) => ({ id: `secondary-${index}`, categories: [category], relevanceScore: 9999 }));
+  const mixed = [...secondary, ...fixture];
+  const result = composeDefaultFeed(mixed);
+  assert.ok(result.slice(0, fixture.length).every(place => !place.id.startsWith('secondary')));
+  assert.equal(new Set(result.map(place => place.id)).size, mixed.length);
+  // Explicit category views still receive all of these venues; only the automatic mix deprioritizes them.
+  assert.equal(shouldComposeDefaultFeed({ sortBy: 'recommended', categories: ['sport'] }), false);
+});
+
 test('manual recommendations prefer comparable places but cannot replace the food/outing proportions', () => {
   const input = fixture.map(place => ({ ...place, isEditorialHighlight: place.id === 'a-0-1' || place.id === 'food-0' }));
   const result = composeDefaultFeed(input);

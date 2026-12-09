@@ -7,6 +7,20 @@ sechs Aktivitäten, ein Natur-/Kulturziel und ein Gastronomieangebot. Explizite
 Kategorien, weitere Filter, ausgeblendete Kategorien, Textsuche oder die Sortierung
 nach Entfernung schalten diese Mischung ab. Der gewählte Radius gilt immer.
 Fehlende Gruppen werden mit verfügbaren Orten aufgefüllt; es entstehen keine Duplikate.
+Allgemeine Sporthallen, Stadien, einzelne Sportplätze und Spielplätze füllen diese
+bevorzugten Plätze nicht auf, solange Freizeitangebote, Natur-/Kulturziele oder
+Gastronomie verfügbar sind. In einer ausdrücklich gewählten Kategorie bleiben
+sie unverändert auffindbar.
+Unterschiedlich benannte Freizeit-, Gastronomie- und Kulturangebote werden nicht
+allein wegen derselben Adresse zusammengelegt. Zum Beispiel bleiben Minigolf,
+Trampolinpark und Restaurant eines Freizeitkomplexes eigenständige Ziele.
+
+Veröffentlichte Stadtkataloge werden standardmäßig verwendet; nur der explizite
+Wert `NEXT_PUBLIC_SPOT_CATALOGS_ENABLED=false` schaltet sie ab. Fehlt ein passender
+Katalog oder ist er nicht lesbar, bleibt die Anbieterabfrage verfügbar. Im
+Standardfeed gelangt der vollständige bereits heruntergeladene Ortsbestand in
+die Sortierung. Die Begrenzung auf sichtbare Karten erfolgt danach; entfernte
+Freizeitangebote werden nicht mehr vorab durch die nächsten 50 Orte verdrängt.
 
 Alle relevanten Tags werden unabhängig von ihrer Reihenfolge ausgewertet.
 Konkrete Aktivitäten haben Vorrang vor ergänzenden Restaurant- oder Park-Tags.
@@ -21,6 +35,8 @@ Ein explizites Entfernen des Tipps durch einen Admin überschreibt auch die Vorg
 ## Qualität, Namen und Feedback
 
 Namenlose Flächen, Platzhalternamen und reine Verwaltungseinträge werden verworfen.
+Explizit stillgelegte/abgerissene und privat gesperrte Orte werden auch bei
+veralteten Freizeit-Tags verworfen. Bezahlangebote mit Zugang für Kunden bleiben erhalten.
 Eindeutig belegte Einrichtungen können aus Ortsart und Straße einen verständlichen
 Titel erhalten. Spielplätze und Sportplätze zeigen ihre Ortsart im Titel; vorhandene
 Eigennamen bleiben Bestandteil des Titels. IDs werden dadurch nicht geändert.

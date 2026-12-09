@@ -88,6 +88,12 @@ export function isUsableDiscoveryPlace(source: NameSource, categories: unknown =
   const tags = normalizePlaceCategories(categories);
   if (!tags.length || tags.some(tag => /^(administrative|populated_place)(\.|$)/.test(tag))) return false;
   const raw = source.datasource?.raw || {};
+  // Explicit lifecycle/access evidence is stronger than stale provider categories.
+  if (['disused', 'abandoned', 'demolished', 'destroyed', 'removed', 'closed'].some(key =>
+    raw[key] === true || raw[key] === 'yes' || raw[key] === 'true')) return false;
+  if (raw.access === 'private' || raw.access === 'no') return false;
+  if (Object.entries(raw).some(([key, value]) => /^(disused|abandoned|demolished|destroyed|removed):(amenity|leisure|tourism|sport)$/.test(key) &&
+    typeof value === 'string' && value !== '' && value !== 'no')) return false;
   if (raw.boundary === 'administrative' || ['city', 'suburb', 'district', 'neighbourhood', 'postcode'].includes(text(source.result_type))) return false;
   const name = getPlaceDisplayName({ ...source, categories: tags });
   if (!name) return false;

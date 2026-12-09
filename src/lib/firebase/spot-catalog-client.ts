@@ -23,8 +23,9 @@ const catalogs = new SpotCatalogCache(browserDataCache, {
 
 let retryAfter = 0;
 export async function loadSpotCatalog(uid: string | undefined, query: CatalogQuery) {
-  // Enable after publishing the catalog rules and first city. Existing discovery works unchanged until then.
-  if (process.env.NEXT_PUBLIC_SPOT_CATALOGS_ENABLED !== 'true' || !db || !uid || Date.now() < retryAfter) return null;
+  // Published catalogs are the default source. Missing coverage/read failures still fall back to the provider.
+  // Keep an explicit opt-out for operators; an unset build variable must not silently bypass reviewed cities.
+  if (process.env.NEXT_PUBLIC_SPOT_CATALOGS_ENABLED === 'false' || !db || !uid || Date.now() < retryAfter) return null;
   try { return await catalogs.query(uid, query); }
   catch {
     retryAfter = Date.now() + 60_000;

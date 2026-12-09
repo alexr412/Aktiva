@@ -1,5 +1,6 @@
 import { calculateDistance } from './geo-utils';
 import type { Place } from './types';
+import { classifyPlace } from './place-semantics';
 
 /**
  * Safe name normalizer: Extract string, lowercase, normalize diacritics, and keep alphanumeric characters.
@@ -58,7 +59,7 @@ function getRawNameString(name: any): string {
  * 1. Exact normalizedName match within 150m.
  * 2. Substring name match within 50m.
  * 3. Rounded coordinates to 3 decimal places plus Name-Token Jaccard-Similarity >= 0.4.
- * 4. Normalized address match within 300m (if both are present and at least one is a tourism/attraction/zoo/etc.).
+ * 4. Shared attraction-address match within 300m, excluding independently named leisure/food/culture venues.
  */
 export function isIdentityDuplicate(p1: any, p2: any): boolean {
   if (!p1 || !p2 || !p1.lat || !p1.lon || !p2.lat || !p2.lon) return false;
@@ -122,6 +123,14 @@ export function isIdentityDuplicate(p1: any, p2: any): boolean {
   };
 
   if (isValidAddress(normAddr1) && isValidAddress(normAddr2) && normAddr1 === normAddr2 && distMeters <= 300) {
+    // A leisure complex can contain minigolf, trampolines, escape rooms and a
+    // restaurant at one address. Address equality alone is not their identity.
+    const isIndependentVenue = (place: any) => {
+      const kind = classifyPlace(place.categories);
+      return kind.group === 'food' || (kind.group === 'activity' && kind.subCategory !== 'zoo') ||
+        ['museum', 'theatre'].includes(kind.subCategory);
+    };
+    if (isIndependentVenue(p1) || isIndependentVenue(p2)) return false;
     const isAttractionOrZoo = (p: any): boolean => {
       if (!p.categories) return false;
       return p.categories.some((cat: string) => 

@@ -84,9 +84,23 @@ function testDifferentRestaurantsSameAddress() {
   console.log('✅ testDifferentRestaurantsSameAddress passed');
 }
 
+function testIndependentLeisureVenuesSameAddress() {
+  const base = { address: 'Herwigstraße 24, 27572 Bremerhaven', lat: 53.5238, lon: 8.5824 };
+  const minigolf: Place = { ...base, id: 'minigolf', name: 'HAVENGLOW Schwarzlicht-Minigolf', categories: ['entertainment', 'entertainment.miniature_golf'] };
+  const trampoline: Place = { ...base, id: 'trampoline', name: 'JUMPIN Trampolinpark', categories: ['entertainment', 'entertainment.activity_park.trampoline'] };
+  const restaurant: Place = { ...base, id: 'restaurant', name: 'Kais Restaurant', categories: ['catering.restaurant'] };
+  const otherMinigolf: Place = { ...minigolf, id: 'another-course', name: 'Another Golf Club' };
+  for (const other of [trampoline, restaurant, otherMinigolf]) {
+    assert.strictEqual(isDuplicate(minigolf, other), false, `${other.name} is a separate venue at the same address`);
+    assert.strictEqual(isDuplicate(other, minigolf), false);
+  }
+  assert.strictEqual(isDuplicate(minigolf, { ...minigolf, id: 'provider-alias', name: 'HAVENGLOW Schwarzlicht Minigolf' }), true);
+}
+
 try {
   testSameAddressZooEnclosures();
   testDifferentRestaurantsSameAddress();
+  testIndependentLeisureVenuesSameAddress();
   console.log('🎉 ALL DUPLICATE DETECTOR TESTS PASSED! 🎉');
 } catch (error) {
   console.error('❌ TEST FAILED:', error);

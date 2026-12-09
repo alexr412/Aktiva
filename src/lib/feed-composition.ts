@@ -7,17 +7,23 @@ export function shouldComposeDefaultFeed(scope: { sortBy: string; tabId?: string
 }
 type Candidate = { id: string; categories?: unknown; relevanceScore?: number; isEditorialHighlight?: boolean; distance?: number };
 
+/** Ordinary courts, club/school halls and playgrounds must not fill the leisure-venue quota. */
+function discoveryGroup(categories: unknown): FeedGroup {
+  const kind = classifyPlace(categories);
+  return ['sport', 'stadium', 'basketball', 'tennis', 'soccer', 'playground'].includes(kind.subCategory) ? 'other' : kind.group;
+}
+
 /** Compose the entire result before pagination: six activities, one outing, one food venue per eight. */
 export function composeDefaultFeed<T extends Candidate>(places: readonly T[]): T[] {
-  const remaining = places.map((place, index) => ({ place, index, kind: classifyPlace(place.categories) }));
+  const remaining = places.map((place, index) => ({ place, index, kind: classifyPlace(place.categories), group: discoveryGroup(place.categories) }));
   const used = new Map<string, number>();
   const output: T[] = [];
   let lastKind = '';
   const score = (place: T) => (Number.isFinite(place.relevanceScore) ? place.relevanceScore! : 0) + (place.isEditorialHighlight ? 8 : 0);
   while (remaining.length) {
     const wanted = DEFAULT_FEED_PATTERN[output.length % DEFAULT_FEED_PATTERN.length];
-    const group = [wanted, 'activity', 'outing', 'food', 'other'].find(group => remaining.some(item => item.kind.group === group));
-    let candidates = remaining.filter(item => item.kind.group === group);
+    const group = [wanted, 'activity', 'outing', 'food', 'other'].find(group => remaining.some(item => item.group === group));
+    let candidates = remaining.filter(item => item.group === group);
     const bestScore = Math.max(...candidates.map(item => score(item.place)));
     // Variety should not repeatedly rescue a severely rejected venue just because its activity type is rare.
     candidates = candidates.filter(item => score(item.place) >= bestScore - Math.max(12, Math.abs(bestScore) * 0.35));

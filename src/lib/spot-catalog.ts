@@ -21,6 +21,7 @@ export interface CatalogCity {
 export interface CatalogManifest { catalogs: CatalogCity[] }
 export interface CatalogPage { cityId: string; version: string; places: CatalogSpot[] }
 export interface CatalogQuery {
+  type?: string;
   lat: number;
   lng: number;
   radiusMeters: number;
@@ -29,6 +30,7 @@ export interface CatalogQuery {
   queryLimit?: number;
   catalogCity?: CatalogCity;
   searchText?: string;
+  discovery?: boolean;
 }
 
 /** A catalog may serve a query only when it covers the entire requested circle. */
@@ -50,7 +52,11 @@ export function queryCatalog(places: CatalogSpot[], query: CatalogQuery) {
       (!categories.length || place.categories.some(category => categories.some(wanted => category === wanted || category.startsWith(wanted + '.')))))
     .sort((a, b) => a.distance! - b.distance! || a.place.id.localeCompare(b.place.id));
   const offset = query.offset ?? 0;
-  const limit = query.queryLimit ?? 50;
+  // The city has already been downloaded in full. Rank its whole discovery pool,
+  // rather than losing farther leisure venues behind the nearest 50 cafes/parks.
+  // The feed applies its own visible-card pagination after ranking/composition.
+  const discovery = query.discovery || query.type === 'multi_fetch_discovery';
+  const limit = query.queryLimit ?? (discovery && !categories.length && !search ? matching.length : 50);
   return {
     features: matching.slice(offset, offset + limit).map(({ place, distance }) => ({
       type: 'Feature',
@@ -60,6 +66,6 @@ export function queryCatalog(places: CatalogSpot[], query: CatalogQuery) {
     _catalog: true,
     _catalogHasMore: offset + limit < matching.length,
     _catalogNextOffset: offset + limit,
-    _catalogQuery: { ...query, type: 'city_catalog' },
+    _catalogQuery: { ...query, type: 'city_catalog', ...(discovery ? { discovery: true } : {}) },
   };
 }

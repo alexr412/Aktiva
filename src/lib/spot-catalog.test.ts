@@ -70,6 +70,21 @@ test('catalog covers entire requested circle, filters category prefixes and pres
   assert.deepEqual(queryCatalog(spots, { ...query, searchText: 'unknown' }).features, []);
 });
 
+test('default discovery ranks the complete downloaded city, not just its closest fifty cafes', () => {
+  const nearbyCafes = Array.from({ length: 60 }, (_, i) => ({ ...spots[1], id: `cafe-${i}`, lat: 52.52 + i * 0.00001 }));
+  const fartherBowling = { ...spots[0], id: 'bowling', name: 'Bowling', lat: 52.54, categories: ['entertainment.bowling_alley'] };
+  const city = [...nearbyCafes, fartherBowling];
+  const result = queryCatalog(city, { lat: 52.52, lng: 13.405, radiusMeters: 10000, type: 'multi_fetch_discovery' });
+  assert.equal(result.features.length, city.length);
+  assert.ok(result.features.some(feature => feature.properties.id === 'bowling'));
+  assert.equal(result._catalogHasMore, false);
+  // Explicit limits and category/search queries retain their existing pagination.
+  assert.equal(queryCatalog(city, { ...result._catalogQuery, queryLimit: 10 }).features.length, 10);
+  assert.equal(queryCatalog(city, { ...result._catalogQuery, categories: ['catering'] }).features.length, 50);
+  assert.equal(queryCatalog(city, { ...result._catalogQuery, searchText: 'Cafe' }).features.length, 50);
+  assert.equal(queryCatalog(city, { ...result._catalogQuery, radiusMeters: 100 }).features.some(feature => feature.properties.id === 'bowling'), false);
+});
+
 test('offline retains a downloaded city; incomplete versions are not cached', async () => {
   let now = 0, offline = false;
   const prepared = prepareSpotCatalog(input);

@@ -31,3 +31,12 @@ test('facility titles are derived generically from tags and streets, with no spo
   assert.equal(getPlaceDisplayName({ name: 'Lieblingsplatz', categories: ['catering.cafe'] }), 'Lieblingsplatz');
   assert.equal(getPlaceDisplayName({ categories: ['leisure.park'] }), '');
 });
+
+test('explicit closure and private access override stale activity tags without excluding paying customers', () => {
+  const place = { name: 'Example cinema', categories: ['entertainment.cinema'] };
+  for (const raw of [{ disused: 'yes' }, { abandoned: true }, { 'disused:amenity': 'cinema' }, { 'demolished:leisure': 'swimming_pool' }, { access: 'private' }, { access: 'no' }]) {
+    assert.equal(isUsableDiscoveryPlace({ ...place, datasource: { raw } }), false);
+    assert.deepEqual(applyFilters([{ properties: { ...place, datasource: { raw } } }]), []);
+  }
+  assert.equal(isUsableDiscoveryPlace({ ...place, datasource: { raw: { disused: 'no', access: 'customers' } } }), true);
+});
