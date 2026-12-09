@@ -31,6 +31,8 @@ Projekt: `aktiva`. Hauptadresse: `https://www.activa-app.com/`.
    Provider-Schlüssel. Nicht angemeldete Gateway-Anfragen müssen abgewiesen werden.
 4. `NEXT_PUBLIC_GEOAPIFY_API_KEY` aus den Vercel-Umgebungen entfernen und neu
    bereitstellen. Den privaten Wert niemals unter dem öffentlichen Namen speichern.
+   Die Entfernung aus allen Umgebungen ist vom Betreiber bestätigt. Die danach
+   neu gestarteten Deployments und die angemeldete Suche sind noch zu prüfen.
 5. Wenn alle Verbraucher geprüft sind, die alten Geoapify-Schlüssel beim Anbieter
    entfernen. Ein zweiter alter Schlüssel darf erst entfernt werden, wenn seine
    bisherige Verwendung geklärt ist. Allein eine Codeänderung widerruft keinen Schlüssel.
