@@ -21,7 +21,6 @@ import { de, enUS } from 'date-fns/locale';
 import { useLanguage } from '@/hooks/use-language';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { CategoryFilters } from '@/components/activa/category-filters';
-import { ProximityRadarView } from '@/components/activa/proximity-radar-view';
 import { MobileRadarCard } from '@/components/radar/mobile-radar-card';
 import { cn, formatLabel } from '@/lib/utils';
 import { AppHeader } from '@/components/app-header';
@@ -341,15 +340,7 @@ export default function ExplorePage() {
             {/* Desktop Sidebar */}
             <aside className="hidden w-[260px] shrink-0 flex-col overflow-y-auto lg:flex">
                 <div className="space-y-6 px-5 py-4">
-                    <div className="space-y-6">
-                        <div className="flex items-center justify-between px-2">
-                            <h3 className="text-sm font-semibold">Activa Radar</h3>
-                            <div className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
-                        </div>
-                        <div className="rounded-2xl bg-slate-100/70 p-4 dark:bg-white/[0.035]">
-                            <ProximityRadarView />
-                        </div>
-                    </div>
+                    <MobileRadarCard language={language} compact />
 
                     <div className="space-y-6">
                         <h3 className="text-sm font-semibold">{language === 'de' ? 'Präferenzen' : 'Preferences'}</h3>
@@ -633,7 +624,7 @@ export default function ExplorePage() {
             </main>
 
             {/* Desktop Right Preview Sidebar */}
-            <aside className="hidden w-[280px] shrink-0 flex-col gap-5 overflow-y-auto px-5 py-4 xl:flex 2xl:w-[300px]">
+            <aside className={cn('hidden w-[280px] shrink-0 flex-col gap-5 overflow-y-auto px-5 py-4 xl:flex 2xl:w-[300px]', cards.length === 0 && 'xl:hidden')}>
                 <div className="flex items-center justify-between gap-2 pb-1">
                     <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4 text-slate-400" />

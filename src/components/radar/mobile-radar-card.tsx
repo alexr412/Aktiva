@@ -37,6 +37,7 @@ export function MobileRadarCard({
   const [consentOpen, setConsentOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const isDe = language === 'de';
+  const compactSurface = 'rounded-2xl border-0 bg-slate-100/70 p-4 shadow-none dark:bg-white/[0.035]';
 
   const handleActivate = async () => {
     try {
@@ -48,7 +49,7 @@ export function MobileRadarCard({
 
   if (!hasAccess) {
     return (
-      <Card className="rounded-[2.25rem] bg-gradient-to-br from-slate-50 to-blue-50/20 dark:from-neutral-900 dark:to-neutral-950 border-none p-5 shadow-sm">
+      <Card className={compact ? compactSurface : 'rounded-[2.25rem] bg-gradient-to-br from-slate-50 to-blue-50/20 dark:from-neutral-900 dark:to-neutral-950 border-none p-5 shadow-sm'}>
         <CardContent className="p-0 flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-950/30 flex items-center justify-center shrink-0">
             <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -76,8 +77,8 @@ export function MobileRadarCard({
   if (!enabled) {
     return (
       <>
-        <Card className="rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm">
-          <CardContent className="p-0 flex items-center justify-between gap-4">
+        <Card className={compact ? compactSurface : 'rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm'}>
+          <CardContent className={compact ? 'flex flex-col items-stretch gap-3 p-0' : 'p-0 flex items-center justify-between gap-4'}>
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-neutral-850 flex items-center justify-center shrink-0">
                 <Radar className="h-5 w-5 text-blue-500" />
@@ -96,7 +97,7 @@ export function MobileRadarCard({
 
             <Button
               onClick={() => setConsentOpen(true)}
-              className="rounded-full px-4 h-8 text-[10px] font-black bg-primary hover:bg-primary/95 text-white shrink-0 shadow-sm"
+              className={compact ? 'h-10 shrink-0 rounded-xl bg-[#246b54] px-4 text-xs font-medium text-white shadow-none hover:bg-[#2e7d63]' : 'rounded-full px-4 h-8 text-[10px] font-black bg-primary hover:bg-primary/95 text-white shrink-0 shadow-sm'}
             >
               {isDe ? 'Aktivieren' : 'Enable'}
             </Button>
@@ -116,7 +117,7 @@ export function MobileRadarCard({
 
   if (nearbyFriends.length === 0) {
     return (
-      <Card className={compact ? 'rounded-2xl border-0 bg-slate-100/70 p-4 shadow-none dark:bg-white/[0.035]' : 'rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm'}>
+      <Card className={compact ? compactSurface : 'rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm'}>
         <CardContent className={compact ? 'flex items-start gap-3 p-0 text-left' : 'p-0 flex flex-col items-center text-center space-y-2'}>
           <div className={compact ? 'mt-0.5 shrink-0 text-slate-400' : 'w-9 h-9 rounded-full bg-blue-100/50 dark:bg-blue-950/20 flex items-center justify-center'}>
             <Radar className={compact ? 'h-4 w-4' : 'h-4.5 w-4.5 text-blue-500 animate-pulse'} />
@@ -138,7 +139,7 @@ export function MobileRadarCard({
 
   return (
     <>
-      <Card className="rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm">
+      <Card className={compact ? compactSurface : 'rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm'}>
         <CardContent className="p-0 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">

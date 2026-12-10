@@ -53,7 +53,7 @@ export function ExploreCardContent({ activity, distance, categoryLabel, language
           <div className="flex -space-x-2" aria-hidden="true">
             {members.map(member => <ProfileAvatar key={member.uid} className="h-7 w-7 border-2 border-white shadow-none dark:border-[#142126]" photoURL={member.photoURL} displayName={member.displayName} showLevelBadge={false} />)}
           </div>
-          <p className="text-right text-xs text-slate-600 dark:text-neutral-300"><span>{count}{capacity ? `/${capacity}` : ''} {de ? 'dabei' : 'joined'}</span>{spotsLeft !== null && <span className="ml-2 text-emerald-700 dark:text-emerald-300">· {spotsLeft === 0 ? (de ? 'Vollbesetzt' : 'Full') : `${spotsLeft} ${de ? 'frei' : 'left'}`}</span>}</p>
+          <p className="text-right text-xs text-slate-600 dark:text-neutral-300"><span>{count}{capacity ? `/${capacity}` : ''} {de ? 'dabei' : 'joined'}</span>{spotsLeft !== null && <span className={spotsLeft > 0 ? 'ml-2 text-emerald-700 dark:text-emerald-300' : 'ml-2 text-slate-500 dark:text-neutral-400'}>· {spotsLeft === 0 ? (de ? 'Vollbesetzt' : 'Full') : `${spotsLeft} ${de ? 'frei' : 'left'}`}</span>}</p>
         </div>
       </div>
     </div>
