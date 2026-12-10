@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Compass, X, Check, Info, MapPin, Star, PlusCircle, Plus, RefreshCw, ChevronDown, Loader2, ExternalLink, Calendar, Users } from 'lucide-react';
+import { Compass, X, Check, Info, MapPin, PlusCircle, Plus, RefreshCw, ChevronDown, Loader2, ExternalLink } from 'lucide-react';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { useLanguage } from '@/hooks/use-language';
@@ -30,13 +30,12 @@ import { PlaceDetails } from '@/components/activa/place-details';
 import { ActivityInfoSheet } from '@/components/activa/activity-info-sheet';
 import { CreateActivityDialog } from '@/components/activa/create-activity-dialog';
 import type { CallableActivityPayload } from '@/features/activities/create/activity-payload';
-import { ProfileAvatar } from '@/components/ui/profile-avatar';
 import { getPrimaryIconData, ACTIVITY_EXPIRY_THRESHOLD_MS } from '@/lib/tag-config';
 import { usePlanningMode } from '@/contexts/planning-mode-context';
 import { useLocation } from '@/contexts/location-context';
 import { LocationSearchDialog } from '@/components/common/LocationSearchDialog';
 
-import { DesktopNav } from '@/components/desktop-nav';
+import { ExploreCardContent } from '@/components/explore/ExploreCardContent';
 
 const QUARANTINE_THRESHOLD = 3;
 
@@ -336,29 +335,24 @@ export default function ExplorePage() {
     const [dragX, setDragX] = useState(0);
 
     return (
-        <div className="flex h-full w-full pb-bottom-nav-safe lg:pb-0 flex-col lg:flex-row bg-background overflow-hidden font-jakarta">
+        <div className="flex h-full w-full flex-col overflow-hidden bg-background pb-bottom-nav-safe lg:pb-0">
+            <AppHeader appearance="flat" headerTutorialId="header-explore" title={language === 'de' ? 'Erkunden' : 'Explore'} />
+            <div className="mx-auto flex min-h-0 w-full max-w-[1536px] flex-1 flex-col lg:flex-row">
             {/* Desktop Sidebar */}
-            <aside className="hidden lg:flex w-[320px] shrink-0 border-r border-border bg-card flex-col overflow-y-auto">
-                <div className="p-8 space-y-12">
-                     <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
-                            <Compass className="h-6 w-6 text-white" />
-                        </div>
-                        <h1 className="truncate">{language === 'de' ? 'Erkunden' : 'Explore'}</h1>
-                    </div>
-
+            <aside className="hidden w-[260px] shrink-0 flex-col overflow-y-auto lg:flex">
+                <div className="space-y-6 px-5 py-4">
                     <div className="space-y-6">
                         <div className="flex items-center justify-between px-2">
-                            <h3 className="truncate">Activa Radar</h3>
+                            <h3 className="text-sm font-semibold">Activa Radar</h3>
                             <div className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
                         </div>
-                        <div className="bg-muted/50 rounded-[2.25rem] p-5 border border-border">
+                        <div className="rounded-2xl bg-slate-100/70 p-4 dark:bg-white/[0.035]">
                             <ProximityRadarView />
                         </div>
                     </div>
 
                     <div className="space-y-6">
-                        <h3 className="truncate">{language === 'de' ? 'Präferenzen' : 'Preferences'}</h3>
+                        <h3 className="text-sm font-semibold">{language === 'de' ? 'Präferenzen' : 'Preferences'}</h3>
                         <div className="flex flex-col gap-6">
                             <CategoryFilters 
                                 appearance="quiet"
@@ -375,15 +369,8 @@ export default function ExplorePage() {
                 </div>
             </aside>
             
-            <main className="flex-1 flex flex-col min-h-0 relative w-full overflow-hidden">
-                {/* Header */}
-                <AppHeader
-                    appearance="flat"
-                    headerTutorialId="header-explore"
-                    title={language === 'de' ? 'Aktivitäten' : 'Activities'}
-                />
-
-                <div className="flex-1 flex flex-col min-h-0 relative px-4 lg:px-0">
+            <main className="relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
+                <div className="relative flex min-h-full flex-1 flex-col px-4 pb-4 lg:px-5">
                     {/* Mobile Filters Area */}
                     <div className="lg:hidden py-3 space-y-3">
                          <CategoryFilters 
@@ -398,9 +385,9 @@ export default function ExplorePage() {
                          <div className="flex items-center justify-between px-1">
                             <DropdownMenu>
                                 <DropdownMenuTrigger className="outline-none">
-                                    <div className="flex items-center gap-2 bg-muted rounded-full py-1.5 px-3 active:scale-95 transition-transform">
-                                        <MapPin className="h-2.5 w-2.5 text-primary dark:text-emerald-400" />
-                                        <span className="text-[10px] font-extrabold text-foreground">{radiusKm === null ? (language === 'de' ? 'Überall' : 'Everywhere') : `< ${radiusKm} km`}</span>
+                                    <div className="flex min-h-11 items-center gap-2 rounded-xl bg-slate-100/70 px-3 transition-colors dark:bg-white/5">
+                                        <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                                        <span className="text-xs font-medium text-foreground">{radiusKm === null ? (language === 'de' ? 'Überall' : 'Everywhere') : `< ${radiusKm} km`}</span>
                                         <ChevronDown className="h-3 w-3 text-slate-400" />
                                     </div>
                                 </DropdownMenuTrigger>
@@ -416,10 +403,7 @@ export default function ExplorePage() {
                                     </div>
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <div className="flex items-center gap-2">
-                                <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{language === 'de' ? 'Radar aktiv' : 'Radar active'}</span>
-                            </div>
+                            {cards.length > 0 && <p className="text-xs text-slate-500 dark:text-neutral-400">{language === 'de' ? 'Links weiter · Rechts mitmachen' : 'Left to skip · Right to join'}</p>}
                          </div>
                     </div>
 
@@ -476,7 +460,7 @@ export default function ExplorePage() {
                                 </motion.div>
                             )
                         ) : (
-                            <div className="relative w-full max-w-[320px] xs:max-w-[350px] sm:max-w-[420px] aspect-[3.3/5] max-h-[min(390px,44vh)] sm:max-h-[540px] my-auto">
+                            <div className="relative my-2 h-[clamp(350px,calc(100dvh-370px),560px)] w-full max-w-[420px] shrink-0 sm:h-[clamp(400px,calc(100dvh-240px),560px)]">
                               <AnimatePresence mode="popLayout">
                                   {cards.slice(-3).map((card, index) => {
                                       const displayedIndex = cards.length - cards.slice(-3).length + index;
@@ -492,7 +476,6 @@ export default function ExplorePage() {
                                           isUserEvent: card.isUserEvent,
                                           creationSource: card.creationSource
                                       }, language);
-                                      const PrimaryIcon = primaryStyle.icon;
 
                                       return (
                                           <motion.div
@@ -503,7 +486,7 @@ export default function ExplorePage() {
                                                   }
                                               }}
                                               className={cn(
-                                                "absolute inset-0 bg-card rounded-[2rem] sm:rounded-[2.5rem] elevation-high border-none overflow-hidden flex flex-col transition-shadow duration-300",
+                                                "absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#142126]",
                                                 isTopCard && "cursor-pointer select-none"
                                               )}
                                               style={{ 
@@ -559,120 +542,8 @@ export default function ExplorePage() {
                                                       </motion.div>
                                                   </>
                                               )}
-                                              <div className={cn("flex-1 flex flex-col bg-card", !isTopCard && "pointer-events-none")}>
-                                              <div className={cn("h-[62%] w-full relative overflow-hidden bg-slate-200", !isTopCard && "pointer-events-none")}>
-                                                      {card.imageUrl ? (
-                                                          <img 
-                                                              src={card.imageUrl} 
-                                                              alt={card.placeName} 
-                                                              loading="lazy"
-                                                              decoding="async"
-                                                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                                                          />
-                                                      ) : (
-                                                          <div className={cn("absolute inset-0 flex items-center justify-center overflow-hidden", primaryStyle.gradientClass || "bg-gradient-to-br from-[#bfc6e8] to-[#9fa9d1]")}>
-                                                              <div className="absolute inset-0 opacity-[0.15] flex items-center justify-center transform scale-150">
-                                                                  <PrimaryIcon className="w-64 h-64 text-white" />
-                                                              </div>
-                                                              <div className="absolute inset-0 bg-black/10 mix-blend-overlay" />
-                                                              <div className="relative z-10 p-5 bg-white/20 backdrop-blur-md rounded-3xl border border-white/30 shadow-xl flex flex-col items-center gap-2 transform -translate-y-4 transition-transform group-hover:scale-105 group-hover:-translate-y-6">
-                                                                  <PrimaryIcon className="h-12 w-12 text-white drop-shadow-md" />
-                                                                  <span className="text-white font-black text-[10px] tracking-[0.2em] uppercase drop-shadow">{primaryStyle.label}</span>
-                                                              </div>
-                                                          </div>
-                                                      )}
-
-                                                      <div className="absolute top-5 left-5 flex gap-2 z-10">
-                                                          <div className="bg-amber-400 text-white text-[10px] font-black px-3 h-7 flex items-center rounded-full shadow-lg">
-                                                              <Star className="h-3 w-3 fill-current mr-1" />
-                                                              {language === 'de' ? 'Neu' : 'New'}
-                                                          </div>
-                                                          <div className="bg-white/90 backdrop-blur-md text-neutral-600 text-[10px] font-bold px-3 h-7 flex items-center rounded-full shadow-sm capitalize">
-                                                              {formatLabel(card.categories?.[0] || (language === 'de' ? 'Aktivität' : 'Activity'))}
-                                                          </div>
-                                                      </div>
-
-                                                      {distance !== null && (
-                                                          <div className="absolute top-5 right-10 z-10">
-                                                              <div className="bg-black/50 backdrop-blur-md text-white text-[10px] font-black px-3 h-7 flex items-center rounded-full">
-                                                                  {distance < 1 ? '< 1 km' : `${distance.toFixed(1)} km`}
-                                                              </div>
-                                                          </div>
-                                                      )}
-
-                                                      <div className="absolute inset-x-0 bottom-0 p-6 pb-8 pt-24 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10 pointer-events-none">
-                                                          <h2 className="text-white font-black drop-shadow-md">{card.title || card.placeName || (language === 'de' ? 'Treffen' : 'Meetup')}</h2>
-                                                          <div className="flex items-center gap-2 text-white/90 font-bold mt-1">
-                                                              <MapPin className="h-3.5 w-3.5 text-rose-500 fill-rose-500" />
-                                                              <p className="text-[12px] truncate tracking-wide">{card.placeAddress || (language === 'de' ? 'In deiner Umgebung' : 'In your area')}</p>
-                                                          </div>
-                                                      </div>
-                                                  </div>
-
-                                                  <div className="flex-1 p-6 flex flex-col justify-around bg-card">
-                                                      <div className="grid grid-cols-3 gap-2 px-1">
-                                                           <div className="bg-muted rounded-2xl p-2.5 flex flex-col items-center justify-center text-center border border-border">
-                                                               <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{language === 'de' ? 'Wann' : 'When'}</span>
-                                                               <span className="text-[11px] font-black text-foreground">
-                                                                   {format(card.activityDate.toDate(), language === 'de' ? "eee, d. MMM" : "eee, MMM d", { locale: language === 'de' ? de : enUS })}
-                                                               </span>
-                                                           </div>
-                                                           <div className="bg-muted rounded-2xl p-2.5 flex flex-col items-center justify-center text-center border border-border">
-                                                               <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{language === 'de' ? 'Uhrzeit' : 'Time'}</span>
-                                                               <span className="text-[11px] font-black text-foreground">{language === 'de' ? 'Flexibel' : 'Flexible'}</span>
-                                                           </div>
-                                                           <div className="bg-muted rounded-2xl p-2.5 flex flex-col items-center justify-center text-center border border-border">
-                                                               <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">{language === 'de' ? 'Plätze' : 'Spots'}</span>
-                                                               <span className="text-primary dark:text-emerald-400">
-                                                                   {(card.maxParticipants || 10) - card.participantIds.length} {language === 'de' ? 'frei' : 'free'}
-                                                               </span>
-                                                           </div>
-                                                      </div>
-                                                      <div className="flex justify-center space-x-3 p-0.5 items-center">
-                                                              {/* Host Avatar */}
-                                                              {(() => {
-                                                                  const hostDetails = card.participantDetails?.[card.hostId];
-                                                                  return (
-                                                                      <ProfileAvatar 
-                                                                          className="h-10 w-10 border-2 border-white dark:border-neutral-900 shadow-md"
-                                                                          photoURL={card.hostPhotoURL}
-                                                                          displayName={card.hostName}
-                                                                          isPremium={hostDetails?.isPremium}
-                                                                          isCreator={hostDetails?.isCreator}
-                                                                          isSupporter={hostDetails?.isSupporter}
-                                                                      />
-                                                                  )
-                                                              })()}
-                                                              
-                                                              {/* Participant Avatars (max 3 slots) */}
-                                                              {[0, 1, 2].map((i) => {
-                                                                  const participant = (card.participantsPreview || [])
-                                                                      .filter(p => p.uid !== card.hostId)[i];
-                                                                  
-                                                                  if (participant) {
-                                                                      const pDetails = card.participantDetails?.[participant.uid];
-                                                                      return (
-                                                                          <ProfileAvatar 
-                                                                              key={participant.uid} 
-                                                                              className="h-10 w-10 border-2 border-white dark:border-neutral-900 shadow-md"
-                                                                              photoURL={participant.photoURL}
-                                                                              displayName={participant.displayName}
-                                                                              isPremium={pDetails?.isPremium}
-                                                                              isCreator={pDetails?.isCreator}
-                                                                              isSupporter={pDetails?.isSupporter}
-                                                                          />
-                                                                      );
-                                                                  }
-
-                                                                  {/* Placeholder for empty slots */}
-                                                                  return (
-                                                                      <div key={`empty-${i}`} className="h-10 w-10 rounded-full border-2 border-white dark:border-neutral-900 bg-neutral-50 dark:bg-neutral-800 flex items-center justify-center shadow-sm">
-                                                                          <Plus className="h-4 w-4 text-neutral-300" />
-                                                                      </div>
-                                                                  )
-                                                              })}
-                                                          </div>
-                                                      </div>
+                                              <div className={cn('h-full min-h-0', !isTopCard && 'pointer-events-none')}>
+                                                  <ExploreCardContent activity={card} distance={distance} categoryLabel={primaryStyle.label} language={language} />
                                               </div>
                                           </motion.div>
                                       )
@@ -683,7 +554,7 @@ export default function ExplorePage() {
                                   <motion.div
                                       initial={{ opacity: 0, scale: 0.95 }}
                                       animate={{ opacity: 1, scale: 1 }}
-                                      className="absolute inset-0 flex flex-col items-center justify-center px-6 py-5 text-center"
+                                      className="absolute inset-4 flex flex-col items-center justify-center rounded-3xl bg-slate-100/60 px-6 py-5 text-center dark:bg-white/[0.025]"
                                   >
                                       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-neutral-400">
                                           <PlusCircle className="h-6 w-6" strokeWidth={1.5} />
@@ -720,37 +591,37 @@ export default function ExplorePage() {
                                 <motion.div 
                                     initial={{ y: 20, opacity: 0 }}
                                     animate={{ y: 0, opacity: 1 }}
-                                    className="bg-card/95 backdrop-blur-xl px-5 py-2 rounded-[2.5rem] flex items-center gap-5 shadow-[0_15px_35px_rgba(0,0,0,0.25)] border border-border pointer-events-auto"
+                                    className="flex items-center gap-6 px-3 py-2 pointer-events-auto"
                                 >
                                     <motion.button 
-                                        whileHover={{ scale: 1.15 }}
+                                        whileHover={{ scale: 1.05 }}
                                         whileTap={{ scale: 0.9 }}
                                         onClick={() => handleSwipe('left')}
                                         aria-label={language === 'de' ? 'Aktivität ablehnen' : 'Reject activity'}
-                                        className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-rose-50 dark:bg-rose-900/20 text-rose-500 flex items-center justify-center shadow-inner transition-colors hover:bg-rose-100"
+                                        className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-rose-500 shadow-none transition-colors hover:bg-rose-50 dark:border-white/10 dark:bg-white/5 dark:hover:bg-rose-950/30 sm:h-14 sm:w-14"
                                     >
                                         <X className="h-5 w-5 sm:h-6 sm:w-6 stroke-[3]"/>
                                     </motion.button>
 
                                     <motion.button 
-                                        whileHover={{ scale: 1.15 }}
+                                        whileHover={{ scale: 1.05 }}
                                         whileTap={{ scale: 0.9 }}
                                         onClick={() => {
                                             const topCard = cards[cards.length - 1];
                                             if (topCard) setSelectedActivity(topCard);
                                         }}
                                         aria-label={language === 'de' ? 'Details anzeigen' : 'Show details'}
-                                        className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-muted text-slate-400 flex items-center justify-center transition-colors hover:bg-slate-200"
+                                        className="flex h-11 w-11 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 dark:text-neutral-400 dark:hover:bg-white/5 sm:h-12 sm:w-12"
                                     >
                                         <Info className="h-4 w-4 sm:h-5 sm:w-5 stroke-[3]"/>
                                     </motion.button>
 
                                     <motion.button 
-                                        whileHover={{ scale: 1.15 }}
+                                        whileHover={{ scale: 1.05 }}
                                         whileTap={{ scale: 0.9 }}
                                         onClick={() => handleSwipe('right')}
                                         aria-label={language === 'de' ? 'Aktivität beitreten' : 'Join activity'}
-                                        className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-primary text-primary-foreground dark:bg-emerald-500 dark:text-emerald-950 flex items-center justify-center shadow-sm transition-colors hover:bg-primary/90 dark:hover:bg-emerald-400 active:shadow-none"
+                                        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#246b54] text-white shadow-none transition-colors hover:bg-[#2e7d63] sm:h-14 sm:w-14"
                                     >
                                         <Check className="h-6 w-6 sm:h-7 sm:w-7 stroke-[3]"/>
                                     </motion.button>
@@ -762,15 +633,15 @@ export default function ExplorePage() {
             </main>
 
             {/* Desktop Right Preview Sidebar */}
-            <aside className="hidden xl:flex w-[340px] 2xl:w-[380px] shrink-0 border-l border-border bg-card flex-col overflow-y-auto p-6 gap-6">
-                <div className="flex items-center justify-between pb-3 border-b border-border">
+            <aside className="hidden w-[280px] shrink-0 flex-col gap-5 overflow-y-auto px-5 py-4 xl:flex 2xl:w-[300px]">
+                <div className="flex items-center justify-between gap-2 pb-1">
                     <div className="flex items-center gap-2">
-                        <MapPin className="h-5 w-5 text-rose-500" />
-                        <h3 className="font-black text-foreground text-sm">
+                        <MapPin className="h-4 w-4 text-slate-400" />
+                        <h3 className="text-sm font-semibold text-foreground">
                             {language === 'de' ? 'Vorschau & Ort' : 'Preview & Location'}
                         </h3>
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 bg-muted px-2 py-0.5 rounded-full">
+                    <span className="text-xs text-slate-500">
                         {language === 'de' ? 'Top Karte' : 'Top Card'}
                     </span>
                 </div>
@@ -779,7 +650,7 @@ export default function ExplorePage() {
                     const topCard = cards[cards.length - 1];
                     if (!topCard) {
                         return (
-                            <div className="flex flex-col items-center justify-center p-8 text-center bg-muted/50 rounded-3xl border border-border gap-3 my-auto">
+                            <div className="flex flex-col items-start gap-3 rounded-2xl bg-slate-100/70 p-5 dark:bg-white/[0.035]">
                                 <Compass className="h-10 w-10 text-slate-300 dark:text-neutral-600" />
                                 <p className="text-xs font-bold text-muted-foreground">
                                     {language === 'de' ? 'Keine weiteren Karten zum Anzeigen.' : 'No more cards to preview.'}
@@ -795,9 +666,10 @@ export default function ExplorePage() {
                     return (
                         <div className="flex flex-col gap-5">
                             {/* Map Preview Embed */}
-                            <div className="relative h-44 w-full rounded-3xl overflow-hidden border border-border bg-muted group shadow-sm">
+                            <div className="group relative h-40 w-full overflow-hidden rounded-2xl bg-muted">
                                 {topCard.lat && topCard.lon ? (
                                     <iframe
+                                        title={language === 'de' ? 'Ort des Treffens' : 'Meetup location'}
                                         width="100%"
                                         height="100%"
                                         loading="lazy"
@@ -824,10 +696,10 @@ export default function ExplorePage() {
                             </div>
 
                             {/* Card Quick Info */}
-                            <div className="bg-muted/50 rounded-3xl p-5 border border-border flex flex-col gap-4">
+                            <div className="flex flex-col gap-4">
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                        <span className="bg-amber-400 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase">
+                                        <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-white/5 dark:text-neutral-400">
                                             {formatLabel(topCard.categories?.[0] || (language === 'de' ? 'Aktivität' : 'Activity'))}
                                         </span>
                                         {topDistance !== null && (
@@ -836,7 +708,7 @@ export default function ExplorePage() {
                                             </span>
                                         )}
                                     </div>
-                                    <h4 className="font-black text-base text-foreground leading-snug">
+                                    <h4 className="text-base font-semibold leading-snug text-foreground">
                                         {topCard.title || topCard.placeName}
                                     </h4>
                                     {topCard.placeAddress && (
@@ -847,14 +719,14 @@ export default function ExplorePage() {
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2 text-xs font-bold">
-                                    <div className="bg-card p-2.5 rounded-2xl border border-border flex flex-col">
-                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{language === 'de' ? 'Datum' : 'Date'}</span>
+                                    <div className="flex flex-col gap-1">
+                                        <span className="text-xs text-slate-500 dark:text-neutral-400">{language === 'de' ? 'Datum' : 'Date'}</span>
                                         <span className="text-foreground mt-0.5 truncate">
                                             {format(topCard.activityDate.toDate(), language === 'de' ? "eee, d. MMM" : "eee, MMM d", { locale: language === 'de' ? de : enUS })}
                                         </span>
                                     </div>
-                                    <div className="bg-card p-2.5 rounded-2xl border border-border flex flex-col">
-                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{language === 'de' ? 'Freie Plätze' : 'Free spots'}</span>
+                                    <div className="flex flex-col gap-1">
+                                        <span className="text-xs text-slate-500 dark:text-neutral-400">{language === 'de' ? 'Freie Plätze' : 'Free spots'}</span>
                                         <span className="text-primary dark:text-emerald-400 mt-0.5 font-black">
                                             {(topCard.maxParticipants || 10) - topCard.participantIds.length} {language === 'de' ? 'frei' : 'free'}
                                         </span>
@@ -863,7 +735,7 @@ export default function ExplorePage() {
 
                                 <Button
                                     onClick={() => setSelectedActivity(topCard)}
-                                    className="w-full rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400 font-extrabold text-xs py-3.5 h-auto transition-all shadow-md active:scale-95"
+                                    className="h-11 w-full rounded-xl bg-[#246b54] text-sm font-medium text-white shadow-none hover:bg-[#2e7d63]"
                                 >
                                     <Info className="h-4 w-4 mr-2" />
                                     {language === 'de' ? 'Details öffnen' : 'Open Details'}
@@ -873,6 +745,8 @@ export default function ExplorePage() {
                     );
                 })()}
             </aside>
+
+            </div>
 
             {/* Activity Details Overlay */}
             <ActivityInfoSheet
