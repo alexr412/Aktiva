@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { formatDistance, formatActivityLocationDisplay } from '@/lib/geo-utils';
 import { cn, formatFirstName, formatActivityDateRange, formatActivityTimeDisplay, toDateObject } from '@/lib/utils';
 import { formatActivityInvitation } from '@/lib/activity-invitation';
-import { leaveActivity, removeParticipant, completeActivity, voteToCompleteActivity, getPublicProfileDirect } from '@/lib/firebase/firestore';
+import { leaveActivity, removeParticipant, completeActivity, voteToCompleteActivity, getPublicProfileClient } from '@/lib/firebase/firestore';
 import type { Chat, Activity, Place } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -53,11 +53,16 @@ export function RoomInfoDialog({ open, onOpenChange, chat, activity, place, curr
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    const missing = members.filter(([uid, profile]) => uid !== currentUserId && profile.averageRating === undefined && profile.ratingCount === undefined && !(uid in memberRatings));
+    const missing = members.filter(([uid, profile]) => uid !== currentUserId && (profile.averageRating === undefined || profile.ratingCount === undefined) && !(uid in memberRatings));
     if (!missing.length) return;
     void Promise.all(missing.map(async ([uid]) => {
-      const profile = await getPublicProfileDirect(uid);
-      return [uid, { averageRating: profile?.averageRating, ratingCount: profile?.ratingCount }] as const;
+      try {
+        // The authenticated public-profile API includes ratings and respects profile blocks.
+        const profile = await getPublicProfileClient(uid);
+        return [uid, { averageRating: profile?.averageRating, ratingCount: profile?.ratingCount }] as const;
+      } catch {
+        return [uid, {}] as const;
+      }
     })).then(values => {
       if (!cancelled) setMemberRatings(previous => ({ ...previous, ...Object.fromEntries(values) }));
     }).catch(() => { /* Missing public ratings are shown as unavailable, never as five stars. */ });

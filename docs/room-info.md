@@ -10,7 +10,8 @@ Die Mitgliedschaft richtet sich nach `chat.participantIds`. Profildaten aus Chat
 und Aktivität ergänzen diese IDs, bestimmen aber nicht die Anzahl. Fehlende
 Host-Details können aus der Aktivität und das eigene Profil aus dem Auth-Kontext
 ergänzt werden. Ausgetretene Mitglieder werden nicht aus alten Detailobjekten
-wiederhergestellt. Fehlende Bewertungen werden aus öffentlichen Profilen gelesen;
+wiederhergestellt. Fehlende Bewertungen werden über die bestehende, authentifizierte
+`getPublicProfile`-Schnittstelle gelesen, die Profilsperren berücksichtigt;
 ohne belegte Bewertung wird kein Fünf-Sterne-Wert erfunden.
 
 Die bestehenden Serverfunktionen für Verlassen, Entfernen, Bestätigen und
