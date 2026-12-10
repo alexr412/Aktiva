@@ -37,7 +37,7 @@ export function ProfileOverview({ profile, displayName, age, activeCount, rating
   const previousThreshold = LEVEL_THRESHOLDS[level - 1];
   const progress = Math.max(0, Math.min(100, ((points - previousThreshold) / (nextThreshold - previousThreshold)) * 100));
   const stats = [
-    { label: de ? 'Aktivitäten' : 'Activities', value: activeCount },
+    { label: de ? 'Aktive Treffen' : 'Active meetups', value: activeCount },
     { label: de ? 'Freunde' : 'Friends', value: profile?.friends?.length || 0 },
     { label: de ? 'Bewertungen' : 'Reviews', value: ratingCount },
   ];
