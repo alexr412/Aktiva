@@ -84,6 +84,7 @@ type CategoryFiltersProps = {
   onShowAllCategories?: () => void;
   visibilityReady?: boolean;
   toolbar?: FeedFiltersToolbar;
+  appearance?: 'default' | 'quiet';
 };
 
 export function CategoryFilters({ 
@@ -100,6 +101,7 @@ export function CategoryFilters({
   onShowAllCategories,
   visibilityReady = true,
   toolbar,
+  appearance = 'default',
 }: CategoryFiltersProps) {
   const { user, userProfile } = useAuth();
   const language = useLanguage();
@@ -286,16 +288,18 @@ export function CategoryFilters({
                     ? "shadow-sm" 
                     : "bg-slate-100/40 border-slate-200/40 text-slate-600 dark:bg-neutral-800/40 dark:border-neutral-800/60 dark:text-neutral-400 hover:border-slate-300 dark:hover:border-neutral-700",
                 canToggleVisibility && 'rounded-r-none border-r-0 pr-3',
-                canToggleVisibility && isHidden && 'opacity-50'
+                canToggleVisibility && isHidden && 'opacity-50',
+                appearance === 'quiet' && 'rounded-xl px-3 text-sm font-medium normal-case tracking-normal shadow-none',
+                appearance === 'quiet' && isActive && 'border-emerald-500/30 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
               )}
-              style={isActive ? { 
+              style={isActive && appearance !== 'quiet' ? {
                   backgroundColor: `${tab.color}1c`,
                   borderColor: tab.color,
                   color: tab.color
               } : {}}
             >
-              <tab.icon className="h-3.5 w-3.5 mr-2 shrink-0" style={{ color: tab.color }} />
-              <span className="whitespace-nowrap truncate">{formatLabel(language === 'de' ? tab.label : (tab.labelEn || tab.label))}</span>
+              <tab.icon className="h-3.5 w-3.5 mr-2 shrink-0" style={appearance === 'quiet' ? undefined : { color: tab.color }} />
+              <span className="whitespace-nowrap truncate">{appearance === 'quiet' ? (tab.id === 'Active' ? (language === 'de' ? 'Aktiv' : 'Active') : label) : formatLabel(label)}</span>
             </Button>
             {canToggleVisibility && (
               <Button

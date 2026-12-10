@@ -361,6 +361,7 @@ export default function ExplorePage() {
                         <h3 className="truncate">{language === 'de' ? 'Präferenzen' : 'Preferences'}</h3>
                         <div className="flex flex-col gap-6">
                             <CategoryFilters 
+                                appearance="quiet"
                                 activeCategory={activeCategory} 
                                 activeTabId={activeTabId}
                                 onCategoryChange={(cats, tabId) => {
@@ -377,19 +378,16 @@ export default function ExplorePage() {
             <main className="flex-1 flex flex-col min-h-0 relative w-full overflow-hidden">
                 {/* Header */}
                 <AppHeader
+                    appearance="flat"
                     headerTutorialId="header-explore"
-                    title={
-                        <span className="flex items-center gap-2">
-                            {language === 'de' ? 'Aktivitäten' : 'Activities'}
-                            <Compass className="h-5 w-5 text-primary dark:text-emerald-400 shrink-0" />
-                        </span>
-                    }
+                    title={language === 'de' ? 'Aktivitäten' : 'Activities'}
                 />
 
                 <div className="flex-1 flex flex-col min-h-0 relative px-4 lg:px-0">
                     {/* Mobile Filters Area */}
                     <div className="lg:hidden py-3 space-y-3">
                          <CategoryFilters 
+                            appearance="quiet"
                             activeCategory={activeCategory} 
                             activeTabId={activeTabId}
                             onCategoryChange={(cats, tabId) => {
@@ -428,7 +426,7 @@ export default function ExplorePage() {
                     <div className="flex-1 flex flex-col items-center justify-between relative min-h-0 py-1 sm:py-3 w-full">
                         {userLocation && (
                           <div className="lg:hidden w-full max-w-[400px] mb-2 shrink-0 px-1">
-                            <MobileRadarCard />
+                            <MobileRadarCard language={language} compact />
                           </div>
                         )}
                         {!userLocation ? (
@@ -682,24 +680,24 @@ export default function ExplorePage() {
                               </AnimatePresence>
 
                               {!isLoading && cards.length === 0 && (
-                                  <motion.div 
+                                  <motion.div
                                       initial={{ opacity: 0, scale: 0.95 }}
                                       animate={{ opacity: 1, scale: 1 }}
-                                      className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center"
+                                      className="absolute inset-0 flex flex-col items-center justify-center px-6 py-5 text-center"
                                   >
-                                      <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-6 shadow-sm">
-                                          <PlusCircle className="h-10 w-10 text-primary dark:text-emerald-400" strokeWidth={1.5} />
+                                      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-neutral-400">
+                                          <PlusCircle className="h-6 w-6" strokeWidth={1.5} />
                                       </div>
-                                      <h3 className="">{language === 'de' ? 'Alles entdeckt!' : 'Everything discovered!'}</h3>
-                                      <p className="text-sm text-muted-foreground mb-8 max-w-[240px]">
+                                      <h3 className="text-base font-semibold">{language === 'de' ? 'Zeit für deine Idee' : 'Time for your idea'}</h3>
+                                      <p className="mb-5 mt-2 max-w-[280px] text-sm leading-relaxed text-muted-foreground">
                                           {language === 'de' ? 'Aktuell gibt es keine weiteren Aktivitäten in deiner Nähe. Starte doch einfach selbst etwas!' : 'Currently there are no more activities near you. Why not start something yourself!'}
                                       </p>
                                       <Button 
                                           onClick={() => setActivityModalPlace('custom')}
-                                          className="h-12 gap-2 rounded-2xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95 transition-colors dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400 w-full max-w-[200px]"
+                                          className="h-11 w-full max-w-[240px] gap-2 rounded-xl bg-[#246b54] px-5 text-sm font-medium text-white shadow-none transition-colors hover:bg-[#2e7d63]"
                                       >
-                                          <Plus className="h-5 w-5 mr-2" />
-                                          {language === 'de' ? 'Erstellen' : 'Create'}
+                                          <Plus className="h-4 w-4" />
+                                          {language === 'de' ? 'Treffen planen' : 'Plan a meetup'}
                                       </Button>
                                       <button 
                                           onClick={() => {

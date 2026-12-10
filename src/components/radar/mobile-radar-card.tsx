@@ -15,11 +15,13 @@ import { RadarListSheet } from './radar-list-sheet';
 interface MobileRadarCardProps {
   onSelectFriendOnMap?: (friend: NearbyFriend) => void;
   language?: 'de' | 'en';
+  compact?: boolean;
 }
 
 export function MobileRadarCard({
   onSelectFriendOnMap,
   language = 'de',
+  compact = false,
 }: MobileRadarCardProps) {
   const { userProfile } = useAuth();
   const { isPremium, isOrganizer } = useActivePremium(userProfile);
@@ -114,16 +116,16 @@ export function MobileRadarCard({
 
   if (nearbyFriends.length === 0) {
     return (
-      <Card className="rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm">
-        <CardContent className="p-0 flex flex-col items-center text-center space-y-2">
-          <div className="w-9 h-9 rounded-full bg-blue-100/50 dark:bg-blue-950/20 flex items-center justify-center">
-            <Radar className="h-4.5 w-4.5 text-blue-500 animate-pulse" />
+      <Card className={compact ? 'rounded-2xl border-0 bg-slate-100/70 p-4 shadow-none dark:bg-white/[0.035]' : 'rounded-[2.25rem] bg-slate-50 dark:bg-neutral-900/50 border border-slate-100 dark:border-neutral-800/80 p-5 shadow-sm'}>
+        <CardContent className={compact ? 'flex items-start gap-3 p-0 text-left' : 'p-0 flex flex-col items-center text-center space-y-2'}>
+          <div className={compact ? 'mt-0.5 shrink-0 text-slate-400' : 'w-9 h-9 rounded-full bg-blue-100/50 dark:bg-blue-950/20 flex items-center justify-center'}>
+            <Radar className={compact ? 'h-4 w-4' : 'h-4.5 w-4.5 text-blue-500 animate-pulse'} />
           </div>
           <div>
-            <span className="text-xs font-black text-slate-800 dark:text-neutral-200">
+            <span className={compact ? 'text-sm font-medium text-slate-700 dark:text-neutral-200' : 'text-xs font-black text-slate-800 dark:text-neutral-200'}>
               {isDe ? 'Keine Freunde in der Nähe' : 'No Friends Nearby'}
             </span>
-            <span className="text-[10px] text-slate-400 mt-0.5 block">
+            <span className={compact ? 'mt-1 block text-xs leading-relaxed text-slate-500 dark:text-neutral-400' : 'text-[10px] text-slate-400 mt-0.5 block'}>
               {isDe
                 ? 'Aktuell befindet sich kein Freund in deinem eingestellten Radius.'
                 : 'No friends are within your selected radius right now.'}
