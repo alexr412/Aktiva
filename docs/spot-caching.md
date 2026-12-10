@@ -46,6 +46,17 @@ Das Skript speichert unveränderliche Seiten in `spot_catalog_pages` und veröff
 
 Die App prüft den Index höchstens einmal in 24 Stunden pro Konto/Gerät und lädt nur eine passende Stadt. Ein unveränderter, lokal vorhandener Bestand wird nicht erneut übertragen. Suche nach Kategorien, Entfernungssortierung und Paginierung dieses Bestands laufen lokal. Das ist eine kuratierte Auswahl, kein vollständiges Verzeichnis aller Orte. Die gesamte Suchfläche muss innerhalb des Katalogradius liegen; außerhalb bleibt Geoapify zuständig.
 
+Eine Suche nach einem konkreten Ortsnamen endet nicht am ausgewählten Katalog:
+Gibt es dort keinen Treffer, liefert der Katalog-Lader `null`, damit die normale
+Online-Geokodierung fortgesetzt wird. Ein Treffer wie Hot Court Padel bleibt
+lokal; ein fehlender Name wie StuCa kann online gefunden werden. Dabei werden
+keine neuen Orte automatisch in den kuratierten Stadtbestand geschrieben.
+Namensabgleich und abschließende Trefferfilter verwenden dieselbe Normalisierung
+für Groß-/Kleinschreibung, Akzente und Leerzeichen; die Standardsortierung setzt
+genaue Namen vor bloße Adressübereinstimmungen. Konkrete Ortsnamen werden vor
+einer KI-Interpretation aufgelöst. Ausdrückliche Kategorie- und Umkreiswünsche
+behalten die bestehende Absichtserkennung.
+
 Zum Bearbeiten oder Entfernen von Spots dieselbe Stadt-JSON ändern und erneut veröffentlichen. Eine neue Version ersetzt den lokalen Bestand vollständig; entfernte Orte bleiben nicht aus alten Katalogseiten erhalten. Öffnungszeiten können dadurch bis zur nächsten täglichen Versionsprüfung veraltet sein. Bei fehlender IndexedDB funktioniert ein begrenzter Speicher-Cache; nach einem Neuladen können erneut Reads nötig werden.
 
 Alte veröffentlichte Seiten zunächst aufbewahren: Geräte können einen bis zu 24 Stunden alten Index besitzen. Es gibt absichtlich keine automatische Cloud-Löschung. Rollback: Feature-Flag auf `false` setzen und neu veröffentlichen; Geoapify übernimmt wieder die Entdeckung.

@@ -92,7 +92,8 @@ import { UserBadge } from '@/components/common/UserBadge';
 import { calculateDistance } from '@/lib/geo-utils';
 import { useLanguage } from '@/hooks/use-language';
 import { SearchIntentFilters } from '@/components/search/SearchIntentFilters';
-import { parseLocalSearchIntent, type SearchIntent } from '@/lib/search-intent';
+import { type SearchIntent } from '@/lib/search-intent';
+import { getPlaceSearchScore, sortPlaceSearchMatches, resolvePlaceSearchIntent } from '@/lib/place-search';
 import { toGeocodingFeatures } from '@/lib/geocoding-results';
 import { getCachedPlaceQuery, savePlaceQuery, placeQueryKey } from '@/lib/cache/place-query-cache';
 import { getFeedCacheKey, getFeedCache, setFeedCache } from '@/lib/feed-cache';
@@ -668,7 +669,7 @@ function HomeContent() {
 
     if (shouldFilterByName && debouncedSearchQuery) {
       if (pageIndex > 0) return null;
-      return { type: 'geocoding', pageIndex, searchText: debouncedSearchQuery, lat: userLocation.lat, lng: userLocation.lng, radiusMeters };
+      return { type: 'geocoding', searchVersion: 2, pageIndex, searchText: debouncedSearchQuery, lat: userLocation.lat, lng: userLocation.lng, radiusMeters };
     }
 
     const rawCategories: string[] = activeCategory.length > 0
@@ -1067,7 +1068,7 @@ function HomeContent() {
         : (rawName && typeof rawName === 'object'
            ? ((rawName as any).de || (rawName as any).en || Object.values(rawName).find(v => typeof v === 'string') || '')
            : String(rawName || ''));
-      return name.toLowerCase().includes(debouncedSearchQuery.toLowerCase());
+      return getPlaceSearchScore({ ...place, name }, debouncedSearchQuery) > 0;
     });
 
     if (isHighlightsCategory || isAktivCategory) {
@@ -1092,6 +1093,9 @@ function HomeContent() {
 
     const withPolicies = uniqueFiltered.map(place => placePolicy.applyEditorialPolicy(place));
     const ordered = sortFeedPlaces(withPolicies, sortBy);
+    if (shouldFilterByName && debouncedSearchQuery && sortBy === 'recommended') {
+      return { items: sortPlaceSearchMatches(ordered, debouncedSearchQuery), hasHiddenMatches };
+    }
     return { items: useDefaultFeedMix ? composeDefaultFeed(ordered) : ordered, hasHiddenMatches };
   }, [places, recommendations, userProfile, debouncedSearchQuery, shouldFilterByName, isHighlightsCategory, isAktivCategory, maxDistance, sortBy, categoryVisibilityReady, hiddenCategoryQueries, placePolicy.ready, placePolicy.policies, useDefaultFeedMix]);
 
@@ -1383,22 +1387,6 @@ function HomeContent() {
     }
   }, [requestLocation, user]);
 
-  useEffect(() => {
-    // Fallback termination: If we are specifically searching for a name, we don't fallback to defaults.
-    if (shouldFilterByName) return;
-
-    // ONLY do this fallback if the user actually typed a search query!
-    // Otherwise, clicking a category with no results will incorrectly clear the category and show everything.
-    if (!debouncedSearchQuery) return;
-
-    const hasZeroResults = !isLoadingInitialData && !isValidating && activeCategory.length > 0 && places.length === 0;
-    const hasError = !!error && activeCategory.length > 0;
-    if (hasZeroResults || hasError) {
-      setShouldFilterByName(true);
-      setActiveCategory([]);
-    }
-  }, [isLoadingInitialData, isValidating, activeCategory, places.length, debouncedSearchQuery, error, shouldFilterByName]);
-
   const handleCategoryChange = (categoryId: string[], tabId: string) => {
     debugLog('feed', 'handleCategoryChange tapped:', { categoryId, tabId });
     setIsOpenRoomsMode(false);
@@ -1426,6 +1414,7 @@ function HomeContent() {
   useEffect(() => {
     if (!submittedSearchQuery) return;
     const controller = new AbortController();
+    setIsSearching(true);
     const applyIntent = (intent: SearchIntent) => {
       if (controller.signal.aborted) return;
       setShouldFilterByName(intent.filterByName);
@@ -1435,26 +1424,36 @@ function HomeContent() {
       setDebouncedSearchQuery(intent.filterByName ? intent.nameQuery || submittedSearchQuery : submittedSearchQuery);
     };
     const performSearch = async () => {
-      const local = parseLocalSearchIntent(submittedSearchQuery);
-      if (local) { applyIntent(local); setIsSearching(false); return; }
       try {
-        const { fetchWithAppCheck } = await import('@/lib/api-client');
-        const { auth } = await import('@/lib/firebase/client');
-        const idToken = await auth?.currentUser?.getIdToken();
-        if (controller.signal.aborted) return;
-        const response = await fetchWithAppCheck('/api/parse-intent', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: submittedSearchQuery }), idToken, signal: controller.signal,
+        const intent = await resolvePlaceSearchIntent(submittedSearchQuery, {
+          signal: controller.signal,
+          catalogHasMatch: async query => {
+            if (!userLocation) return false;
+            const result = await loadSpotCatalog(user?.uid, { lat: userLocation.lat, lng: userLocation.lng,
+              radiusMeters: preferredMaxDistance === null ? 100000 : preferredMaxDistance * 1000, searchText: query });
+            return !!result?.features.length;
+          },
+          interpret: async query => {
+            const { fetchWithAppCheck } = await import('@/lib/api-client');
+            const { auth } = await import('@/lib/firebase/client');
+            const idToken = await auth?.currentUser?.getIdToken();
+            if (controller.signal.aborted) throw new DOMException('Search cancelled', 'AbortError');
+            const response = await fetchWithAppCheck('/api/parse-intent', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ query }), idToken, signal: controller.signal,
+            });
+            if (!response.ok) throw new Error('Search unavailable');
+            return response.json();
+          },
         });
-        if (!response.ok) throw new Error('Search unavailable');
-        applyIntent(await response.json());
+        applyIntent(intent);
       } catch {
         applyIntent({ categories: [], filterByName: true, nameQuery: submittedSearchQuery, radiusKm: null, source: 'fallback' });
       } finally { if (!controller.signal.aborted) setIsSearching(false); }
     };
     void performSearch();
     return () => controller.abort();
-  }, [submittedSearchQuery, searchRevision]);
+  }, [submittedSearchQuery, searchRevision, user?.uid, userLocation?.lat, userLocation?.lng, preferredMaxDistance]);
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const query = searchQuery.trim();

@@ -27,7 +27,7 @@ export function SearchIntentFilters({ draft, submitted, intent, language, onRemo
       {intent.radiusKm} km <X className="h-3.5 w-3.5" />
     </button>}
     {intent.source === 'ai' || intent.source === 'cache' ? <span className="inline-flex items-center gap-1 text-neutral-500"><Sparkles className="h-3.5 w-3.5" />{de ? 'Suchwunsch erkannt' : 'Search understood'}</span> : null}
-    {intent.source === 'fallback' && <span role="status" className="text-neutral-500">{de ? 'Namenssuche · KI gerade nicht verfügbar oder Anfrage nicht unterstützt' : 'Name search · AI unavailable or request unsupported'}</span>}
+    {intent.filterByName && <span role="status" className="text-neutral-500">{de ? 'Suche nach Ortsnamen' : 'Searching place names'}</span>}
     <button type="button" onClick={onClear} className="min-h-11 px-2 text-neutral-500 underline underline-offset-4">{de ? 'Suche zurücksetzen' : 'Reset search'}</button>
   </div>;
 }

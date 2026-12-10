@@ -33,6 +33,9 @@ export class SpotCatalogCache {
       for (const page of pages) for (const place of page.places) unique.set(place.id, place);
       return [...unique.values()];
     });
-    return queryCatalog(places, { ...query, catalogCity: city });
+    const result = queryCatalog(places, { ...query, catalogCity: city });
+    // A selected city list is not a complete directory. A missing named venue
+    // must continue to online geocoding instead of becoming a definitive zero.
+    return query.searchText?.trim() && result.features.length === 0 ? null : result;
   }
 }

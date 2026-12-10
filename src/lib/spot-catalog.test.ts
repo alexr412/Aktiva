@@ -4,6 +4,11 @@ import { LocalDataCache, type LocalCacheEntry } from './cache/local-data-cache';
 import { SpotCatalogCache, CATALOG_CHECK_INTERVAL_MS } from './cache/spot-catalog-cache';
 import { prepareSpotCatalog, publishSpotCatalog } from '../../scripts/spot-catalog-publish';
 import { queryCatalog, selectCatalog, type CatalogCity, type CatalogManifest, type CatalogPage } from './spot-catalog';
+import bremerhaven from '../../data/spot-catalogs/bremerhaven-pilot.json';
+import cafeSource from '../../data/spot-catalogs/bremerhaven-source-cafe.json';
+import { getPlaceSearchScore, resolvePlaceSearchIntent } from './place-search';
+import { applyFilters } from './geoapify';
+import { toGeocodingFeatures } from './geocoding-results';
 
 const spots = [
   { id: 'park', name: 'Park', address: 'A', lat: 52.52, lon: 13.405, categories: ['leisure.park'] },
@@ -103,6 +108,33 @@ test('offline retains a downloaded city; incomplete versions are not cached', as
   await assert.rejects(broken.query('one', query), /Incomplete/);
   assert.ok(await broken.query('one', query));
   assert.equal(calls, 2);
+});
+
+test('Hot Court Padel is found directly and an absent StuCa allows online name lookup without changing the catalog', async () => {
+  const prepared = prepareSpotCatalog({ ...bremerhaven, places: bremerhaven.places.filter(place => place.name !== 'StuCa') });
+  let pageReads = 0;
+  const cache = new SpotCatalogCache(new LocalDataCache(), {
+    manifest: async () => ({ catalogs: [prepared.city] }),
+    page: async () => { pageReads++; return prepared.pages[0]; },
+  });
+  const scope = { lat: 53.55, lng: 8.58, radiusMeters: 10000 };
+  const hotCourt = await cache.query('search-user', { ...scope, searchText: 'hot court padel' });
+  assert.equal(hotCourt?.features[0]?.properties.name, 'Hot Court Padel');
+  assert.equal(applyFilters(hotCourt!.features, [], [], true).length, 1);
+  let modelCalls = 0;
+  const intent = await resolvePlaceSearchIntent('hot court padel', {
+    catalogHasMatch: async query => !!(await cache.query('search-user', { ...scope, searchText: query }))?.features.length,
+    interpret: async () => { modelCalls++; throw new Error('Unnecessary model call'); },
+  });
+  assert.equal(intent.filterByName, true);
+  assert.equal(modelCalls, 0);
+  assert.equal(await cache.query('search-user', { ...scope, searchText: 'stuca' }), null, 'A selected city list must not block missing named venues');
+  const stuca = cafeSource.features.find(feature => feature.properties.name === 'StuCa')!;
+  const providerResults = toGeocodingFeatures({ results: [{ ...stuca.properties, category: 'catering.cafe' }] });
+  assert.equal(applyFilters(providerResults, [], [], true)[0]?.properties.name, 'StuCa');
+  assert.ok(getPlaceSearchScore(providerResults[0].properties, 'stuca') > 0);
+  assert.ok((await cache.query('search-user', scope))?.features.length);
+  assert.equal(pageReads, 1, 'Search misses must not invalidate or reload the complete city');
 });
 
 test('oversized catalogs split into bounded pages and unchanged publication performs zero writes', async () => {
