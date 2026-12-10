@@ -28,7 +28,7 @@ import { ChatListSidebar } from '@/components/chat/chat-list-sidebar';
 import { ChatRoomAvatar } from '@/components/chat/chat-room-avatar';
 import { DesktopNavRail } from '@/components/desktop-nav-rail';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { ArrowLeft, Send, MoreVertical, Loader2, Info, Reply, Edit3, Pin, Copy, CornerUpLeft, X, PinOff, Check, Share2, Clock, AlertCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Send, Loader2, Info, Reply, Edit3, Pin, Copy, CornerUpLeft, X, PinOff, Check, Share2, Clock, AlertCircle, RefreshCw } from 'lucide-react';
 import { CompletionBanner } from '@/components/activa/CompletionBanner';
 import { MultiPeerReviewDialog } from '@/components/activa/multi-peer-review-dialog';
 import { UserBadge } from '@/components/common/UserBadge';
@@ -1272,10 +1272,6 @@ export default function ChatRoomPage() {
                 }
                 return null;
               })()}
-              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-800" onClick={() => setShowRoomInfo(true)}>
-                <MoreVertical className="h-5 w-5" />
-                <span className="sr-only">{language === 'de' ? 'Treffen-Info öffnen' : 'Open meetup info'}</span>
-              </Button>
             </div>
           )}
         </header>

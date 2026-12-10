@@ -1,6 +1,7 @@
 # Gemeinsame Treffen-Info
 
-Chat-Kopf und Drei-Punkte-Schaltfläche öffnen denselben mittigen `RoomInfoDialog`.
+Der Chat-Kopf mit Name und Info-Symbol öffnet den mittigen `RoomInfoDialog`.
+Die zusätzliche Drei-Punkte-Schaltfläche im Chat-Kopf entfällt.
 Die vorher getrennten Komponenten `ChatInfoSheet` und `RoomInfoSheet` entfallen.
 Ort, Termin, Beitrittsregeln, Mitglieder und Aktionen werden einmal dargestellt.
 Auf kleinen Bildschirmen scrollt der Inhalt innerhalb des Fensters; die Aktionen
