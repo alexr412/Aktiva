@@ -22,9 +22,8 @@ import { ProfileAvatar } from '@/components/ui/profile-avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ChatInfoSheet } from '@/components/activa/chat-info-sheet';
 import { PlaceDetails } from '@/components/activa/place-details';
-import { RoomInfoSheet } from '@/components/chat/room-info-sheet';
+import { RoomInfoDialog } from '@/components/chat/room-info-dialog';
 import { ChatListSidebar } from '@/components/chat/chat-list-sidebar';
 import { ChatRoomAvatar } from '@/components/chat/chat-room-avatar';
 import { DesktopNavRail } from '@/components/desktop-nav-rail';
@@ -350,7 +349,6 @@ export default function ChatRoomPage() {
   const [editingMessage, setEditingMessage] = useState<Message | null>(null);
   const [activeMenuMessageId, setActiveMenuMessageId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isInfoSheetOpen, setInfoSheetOpen] = useState(false);
   const [showMultiReviewDialog, setShowMultiReviewDialog] = useState(false);
   const [showCleanupDialog, setShowCleanupDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -427,7 +425,6 @@ export default function ChatRoomPage() {
     
     setMessages([]);
     setChat(null);
-    setInfoSheetOpen(false);
     setShowRoomInfo(false);
     setPlaceDetailsOpen(false);
   };
@@ -1275,9 +1272,9 @@ export default function ChatRoomPage() {
                 }
                 return null;
               })()}
-              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-800" onClick={() => setInfoSheetOpen(true)}>
+              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-800" onClick={() => setShowRoomInfo(true)}>
                 <MoreVertical className="h-5 w-5" />
-                <span className="sr-only">Chat Info</span>
+                <span className="sr-only">{language === 'de' ? 'Treffen-Info öffnen' : 'Open meetup info'}</span>
               </Button>
             </div>
           )}
@@ -1510,17 +1507,6 @@ export default function ChatRoomPage() {
       </footer>
     </div>
 
-      {!isDirectMessage && chat && (
-        <ChatInfoSheet
-            chat={chat}
-            activity={activity}
-            open={isInfoSheetOpen}
-            onOpenChange={setInfoSheetOpen}
-            onBeforeLeave={() => prepareLeave(chatId)}
-            onLeaveError={handleLeaveError}
-        />
-      )}
-      
       {!isDirectMessage && activity && user && (
         <MultiPeerReviewDialog 
             open={showMultiReviewDialog}
@@ -1558,15 +1544,14 @@ export default function ChatRoomPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Room specific Info Sheet */}
+      {/* Header and menu share one meetup information dialog. */}
       {!isDirectMessage && chat && (
-        <RoomInfoSheet
+        <RoomInfoDialog
           open={showRoomInfo}
           onOpenChange={setShowRoomInfo}
           chat={chat}
           activity={activity}
           place={place}
-          participants={chat.participantDetails}
           currentUserId={user?.uid}
           onViewPlace={() => {
             setShowRoomInfo(false);
