@@ -6,6 +6,7 @@ import { calculateRelevanceScore } from '@/lib/ranking';
 import { debugLog } from '@/lib/debug';
 import { formatAddressToCityZip } from '@/lib/geo-utils';
 import { normalizePlaceCategories, isUsableDiscoveryPlace } from './place-semantics';
+import { requireApiIdToken } from './firebase/api-id-token';
 
 export const ALLOWED_PLACE_DETAIL_FEATURES = new Set([
   'details',
@@ -939,11 +940,9 @@ function scheduleTelemetryFlush() {
     if (!hits && !misses) return;
 
     try {
-      let token: string | null = null;
-      if (typeof window !== 'undefined') {
-        const { auth } = await import('@/lib/firebase/client');
-        token = await auth?.currentUser?.getIdToken() || null;
-      }
+      if (typeof window === 'undefined') return;
+      const { auth } = await import('@/lib/firebase/client');
+      const token = await requireApiIdToken(auth);
 
       const { fetchWithAppCheck } = await import('@/lib/api-client');
       await fetchWithAppCheck('/api/geoapify/telemetry', {
@@ -951,7 +950,7 @@ function scheduleTelemetryFlush() {
         headers: {
           'Content-Type': 'application/json',
         },
-        idToken: token || undefined,
+        idToken: token,
         body: JSON.stringify({ cacheHits: hits, cacheMisses: misses }),
       });
     } catch (e) {
@@ -963,18 +962,14 @@ function scheduleTelemetryFlush() {
 import { generateUUIDv4 } from '@/lib/uuid';
 
 export async function callGeoapifyGateway(service: string, params: Record<string, any>): Promise<any> {
+  if (typeof window === 'undefined') {
+    throw new Error('[Geoapify Gateway] Client requests require a browser context');
+  }
+
+  const { auth } = await import('@/lib/firebase/client');
+  const token = await requireApiIdToken(auth);
   recordCacheMissBatch();
   const usageEventId = generateUUIDv4();
-
-  let token: string | null = null;
-  if (typeof window !== 'undefined') {
-    try {
-      const { auth } = await import('@/lib/firebase/client');
-      token = await auth?.currentUser?.getIdToken() || null;
-    } catch (e) {
-      // client auth token read failure
-    }
-  }
 
   const { fetchWithAppCheck } = await import('@/lib/api-client');
   const res = await fetchWithAppCheck('/api/geoapify', {
@@ -984,7 +979,7 @@ export async function callGeoapifyGateway(service: string, params: Record<string
     headers: {
       'Content-Type': 'application/json',
     },
-    idToken: token || undefined,
+    idToken: token,
     body: JSON.stringify({
       service,
       params,
