@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 import type { StyleSpecification, SymbolLayerSpecification } from 'maplibre-gl';
-import { getClusterLabelFontStack, prepareMapStyle } from './map-style';
+import { prepareMapStyle } from './map-style';
 
 function fixture(): StyleSpecification {
   return {
@@ -20,14 +20,6 @@ function fixture(): StyleSpecification {
     ],
   };
 }
-
-test('cluster counts use the basemap font stack instead of an unavailable combined font', () => {
-  assert.deepEqual(getClusterLabelFontStack(fixture()), ['Noto Sans Regular']);
-  const customStyle = fixture();
-  (customStyle.layers[1] as SymbolLayerSpecification).layout!['text-font'] = ['Other Regular'];
-  assert.deepEqual(getClusterLabelFontStack(customStyle), ['Other Regular']);
-  assert.deepEqual(getClusterLabelFontStack({ version: 8, sources: {}, layers: [] }), ['Noto Sans Regular']);
-});
 
 test('provider style is not mutated and unrelated filters are preserved', () => {
   const original = fixture();

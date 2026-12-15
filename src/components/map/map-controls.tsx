@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, Minus, Navigation } from 'lucide-react';
+import { Plus, Minus, LocateFixed, MapPin } from 'lucide-react';
 import { MapLayerToggle, type SpotCategoryFilter } from './map-layer-toggle';
 import type { MapLayerVisibility } from './map-types';
 import { cn } from '@/lib/utils';
@@ -15,8 +15,10 @@ interface MapControlsProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onRecenter: () => void;
+  onRecenterDestination?: () => void;
   language?: 'de' | 'en';
-  hasLocationPermission?: boolean;
+  hasDeviceLocation: boolean;
+  hasSearchLocation: boolean;
   hasRadarAccess: boolean;
   className?: string;
 }
@@ -29,11 +31,22 @@ export function MapControls({
   onZoomIn,
   onZoomOut,
   onRecenter,
+  onRecenterDestination,
   language = 'de',
-  hasLocationPermission = true,
+  hasDeviceLocation,
+  hasSearchLocation,
   hasRadarAccess,
   className,
 }: MapControlsProps) {
+  const useLocationIcon = hasDeviceLocation || !hasSearchLocation;
+  const recenterLabel = hasDeviceLocation
+    ? (language === 'de' ? 'Meinen Standort anzeigen' : 'Show my location')
+    : hasSearchLocation
+      ? (language === 'de' ? 'Auf Suchgebiet zentrieren' : 'Center on search area')
+      : (language === 'de' ? 'Standort auswählen' : 'Choose location');
+  const destinationLabel = language === 'de' ? 'Auf Zielort zentrieren' : 'Center on destination';
+  const recenterClassName = 'h-10 w-10 rounded-full bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md shadow-lg border border-slate-200/80 dark:border-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-white dark:hover:bg-neutral-800 transition-transform active:scale-95';
+
   return (
     <div className={cn('absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-4', className)}>
       {/* Top Controls: Layer Visibility Toggles & Spot Category Filters */}
@@ -56,15 +69,20 @@ export function MapControls({
           variant="secondary"
           size="icon"
           onClick={onRecenter}
-          aria-label={
-            language === 'de'
-              ? 'Auf aktuellen Standort / Zielort zentrieren'
-              : 'Recenter map on user location'
-          }
-          className="h-10 w-10 rounded-full bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md shadow-lg border border-slate-200/80 dark:border-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-white dark:hover:bg-neutral-800 transition-transform active:scale-95"
+          aria-label={recenterLabel}
+          title={recenterLabel}
+          className={recenterClassName}
         >
-          <Navigation className={cn("h-4 w-4", hasLocationPermission ? "text-emerald-500 fill-emerald-500/20" : "text-slate-400")} />
+          {useLocationIcon
+            ? <LocateFixed className={cn('h-4 w-4', hasDeviceLocation && 'text-blue-600 dark:text-blue-400')} aria-hidden="true" />
+            : <MapPin className="h-4 w-4" aria-hidden="true" />}
         </Button>
+        {onRecenterDestination && (
+          <Button type="button" variant="secondary" size="icon" onClick={onRecenterDestination}
+            aria-label={destinationLabel} title={destinationLabel} className={recenterClassName}>
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        )}
 
         {/* Zoom controls cluster */}
         <div className="flex flex-col rounded-2xl bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md shadow-lg border border-slate-200/80 dark:border-neutral-800 overflow-hidden">

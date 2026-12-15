@@ -11,6 +11,8 @@ import { useLanguage } from '@/hooks/use-language';
 import { useFriendRadar } from '@/hooks/use-friend-radar';
 import { useFavorites } from '@/contexts/favorites-context';
 import { useLocation } from '@/contexts/location-context';
+import { usePlanningMode } from '@/contexts/planning-mode-context';
+import { extractCoordinates } from '@/lib/geo-utils';
 import { createActivity, joinActivity, votePlace } from '@/lib/firebase/firestore';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { PlaceDetails } from '@/components/activa/place-details';
@@ -41,7 +43,10 @@ export default function MapPage() {
   const language = useLanguage();
   const { user } = useAuth();
   const { checkIsFavorite, addFavorite, removeFavorite } = useFavorites();
-  const { requestLocation, gateState, isLocating } = useLocation();
+  const { requestLocation, gateState, position } = useLocation();
+  const { planningState, exitPlanningMode } = usePlanningMode();
+  const planningDestination = planningState.isPlanning ? planningState.destination : null;
+  const deviceLocation = gateState === 'granted' ? extractCoordinates(position) : null;
   const { enabled: radarEnabled, nearbyFriends } = useFriendRadar();
 
   const {
@@ -148,6 +153,9 @@ export default function MapPage() {
           communityActivities={communityActivities}
           nearbyFriends={radarEnabled ? nearbyFriends : []}
           userLocation={userLocation}
+          deviceLocation={deviceLocation}
+          planningDestination={planningDestination}
+          onChooseLocation={() => setIsLocationSearchOpen(true)}
           maxDistance={maxDistance}
           language={language}
           isMobile={isMobile}
@@ -175,7 +183,14 @@ export default function MapPage() {
       </main>
 
       {/* Location Search Modal */}
-      <LocationSearchDialog open={isLocationSearchOpen} onOpenChange={setIsLocationSearchOpen} />
+      <LocationSearchDialog
+        open={isLocationSearchOpen}
+        onOpenChange={setIsLocationSearchOpen}
+        onUseDeviceLocation={() => {
+          if (planningState.isPlanning) exitPlanningMode();
+          requestLocation({ interactive: true });
+        }}
+      />
 
       {/* Mobile Place Details Sheet */}
       {isMobile ? (
