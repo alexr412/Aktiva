@@ -7,7 +7,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import type { Place, Activity } from '@/lib/types';
-import type { MapLayerVisibility, SelectedMapEntity } from './map-types';
+import type { MapLayerVisibility, MapMarkerItem, SelectedMapEntity } from './map-types';
 import type { NearbyFriend } from '@/hooks/use-friend-radar';
 import { useAuth } from '@/hooks/use-auth';
 import { useActivePremium } from '@/hooks/use-active-premium';
@@ -17,7 +17,6 @@ import { useFavorites } from '@/contexts/favorites-context';
 import {
   parsePlaceMarkers,
   parseActivityMarkers,
-  createMapGeoJSON,
   createRadiusCircleGeoJSON,
   createFriendsGeoJSON,
   applyGridOffset,
@@ -41,9 +40,10 @@ import { MapControls } from './map-controls';
 import type { SpotCategoryFilter } from './map-layer-toggle';
 import { MapResultPanel } from './map-result-panel';
 import { MapResultSheet } from './map-result-sheet';
-import { AlertTriangle, MapPin, Loader2 } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DEFAULT_MAP_STYLE_URL, createClusterStackImage, prepareMapStyle } from './map-style';
+import { DEFAULT_MAP_STYLE_URL, prepareMapStyle } from './map-style';
+import { MapPointMarkers } from './map-point-markers';
 
 export type MapStatus = 'loading' | 'ready' | 'error';
 
@@ -94,7 +94,6 @@ export function ActivaMap({
   const router = useRouter();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<maplibregl.Map | null>(null);
-  const selectedMarkerRef = useRef<maplibregl.Marker | null>(null);
   const friendHTMLMarkersRef = useRef<maplibregl.Marker[]>([]);
   const activePopupRef = useRef<maplibregl.Popup | null>(null);
   const nearbyFriendsRef = useRef<NearbyFriend[]>([]);
@@ -156,12 +155,6 @@ export function ActivaMap({
   const toggleFavoriteRef = useRef(toggleFavorite);
   useEffect(() => { toggleFavoriteRef.current = toggleFavorite; }, [toggleFavorite]);
 
-  const placesRef = useRef(places);
-  useEffect(() => { placesRef.current = places; }, [places]);
-
-  const communityActivitiesRef = useRef(communityActivities);
-  useEffect(() => { communityActivitiesRef.current = communityActivities; }, [communityActivities]);
-
   const languageRef = useRef(language);
   useEffect(() => { languageRef.current = language; }, [language]);
 
@@ -179,8 +172,6 @@ export function ActivaMap({
 
   const placeFavoriteLocksRef = useRef<Set<string>>(new Set());
 
-  const prevPlacesGeoJsonStrRef = useRef<string>('');
-  const prevActivitiesGeoJsonStrRef = useRef<string>('');
   const prevRadiusGeoJsonStrRef = useRef<string>('');
   const prevFriendsGeoJsonStrRef = useRef<string>('');
 
@@ -305,27 +296,6 @@ export function ActivaMap({
         // Add Attribution Control
         activeMap.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
-        const clusterImageId = 'activa-map-cluster-stack';
-        const clusterImage = createClusterStackImage();
-        if (clusterImage) activeMap.addImage(clusterImageId, clusterImage, { pixelRatio: 2 });
-
-        // Add Native Sources
-        activeMap.addSource('places-source', {
-          type: 'geojson',
-          data: createMapGeoJSON([]),
-          cluster: true,
-          clusterMaxZoom: 14,
-          clusterRadius: 50,
-        });
-
-        activeMap.addSource('activities-source', {
-          type: 'geojson',
-          data: createMapGeoJSON([]),
-          cluster: true,
-          clusterMaxZoom: 14,
-          clusterRadius: 50,
-        });
-
         activeMap.addSource('radius-source', {
           type: 'geojson',
           data: createRadiusCircleGeoJSON(effectiveCenter[1], effectiveCenter[0], maxDistance || 10),
@@ -404,181 +374,6 @@ export function ActivaMap({
         activeMap.on('mouseenter', 'friends-point', () => (activeMap.getCanvas().style.cursor = 'pointer'));
         activeMap.on('mouseleave', 'friends-point', () => (activeMap.getCanvas().style.cursor = ''));
 
-        // ------------------ PLACES LAYERS ------------------
-        // Places Clusters
-        activeMap.addLayer({
-          id: 'places-clusters',
-          type: 'circle',
-          source: 'places-source',
-          filter: ['has', 'point_count'],
-          paint: {
-            'circle-color': '#10b981', // Emerald-500
-            'circle-radius': ['step', ['get', 'point_count'], 15, 5, 17, 15, 20],
-            'circle-stroke-width': 2,
-            'circle-stroke-color': '#ffffff',
-            'circle-opacity': 0.9,
-          },
-        });
-
-        activeMap.addLayer({
-          id: 'places-cluster-icon',
-          type: 'symbol',
-          source: 'places-source',
-          filter: ['has', 'point_count'],
-          layout: {
-            'icon-image': clusterImage ? clusterImageId : '',
-            'icon-allow-overlap': true,
-            'icon-ignore-placement': true,
-          },
-        });
-
-        // Single Unclustered Place Marker Layer
-        activeMap.addLayer({
-          id: 'places-unclustered',
-          type: 'circle',
-          source: 'places-source',
-          filter: ['!', ['has', 'point_count']],
-          paint: {
-            'circle-color': '#10b981', // Emerald primary
-            'circle-radius': 8,
-            'circle-stroke-width': 2,
-            'circle-stroke-color': '#ffffff',
-          },
-        });
-
-        // ------------------ ACTIVITIES LAYERS ------------------
-        // Activities Clusters
-        activeMap.addLayer({
-          id: 'activities-clusters',
-          type: 'circle',
-          source: 'activities-source',
-          filter: ['has', 'point_count'],
-          paint: {
-            'circle-color': '#8b5cf6', // Violet-500
-            'circle-radius': ['step', ['get', 'point_count'], 15, 5, 17, 15, 20],
-            'circle-stroke-width': 2,
-            'circle-stroke-color': '#ffffff',
-            'circle-opacity': 0.9,
-          },
-        });
-
-        activeMap.addLayer({
-          id: 'activities-cluster-icon',
-          type: 'symbol',
-          source: 'activities-source',
-          filter: ['has', 'point_count'],
-          layout: {
-            'icon-image': clusterImage ? clusterImageId : '',
-            'icon-allow-overlap': true,
-            'icon-ignore-placement': true,
-          },
-        });
-
-        // Single Unclustered Activity Marker Layer
-        activeMap.addLayer({
-          id: 'activities-unclustered',
-          type: 'circle',
-          source: 'activities-source',
-          filter: ['!', ['has', 'point_count']],
-          paint: {
-            'circle-color': '#8b5cf6', // Violet primary
-            'circle-radius': 9,
-            'circle-stroke-width': 2,
-            'circle-stroke-color': '#ffffff',
-          },
-        });
-
-        // ------------------ CLUSTER & LAYER CLICK HANDLERS ------------------
-        // Cluster click handler for places (zooms into cluster, no popup)
-        activeMap.on('click', 'places-clusters', (e) => {
-          const features = activeMap.queryRenderedFeatures(e.point, { layers: ['places-clusters'] });
-          const clusterId = features[0]?.properties?.cluster_id;
-          const source = activeMap.getSource('places-source') as maplibregl.GeoJSONSource;
-          if (source && clusterId !== undefined) {
-            source.getClusterExpansionZoom(clusterId).then((zoom) => {
-              activeMap.easeTo({
-                center: (features[0].geometry as any).coordinates,
-                zoom: zoom,
-              });
-            }).catch(() => {});
-          }
-        });
-
-        // Cluster click handler for activities (zooms into cluster, no popup)
-        activeMap.on('click', 'activities-clusters', (e) => {
-          const features = activeMap.queryRenderedFeatures(e.point, { layers: ['activities-clusters'] });
-          const clusterId = features[0]?.properties?.cluster_id;
-          const source = activeMap.getSource('activities-source') as maplibregl.GeoJSONSource;
-          if (source && clusterId !== undefined) {
-            source.getClusterExpansionZoom(clusterId).then((zoom) => {
-              activeMap.easeTo({
-                center: (features[0].geometry as any).coordinates,
-                zoom: zoom,
-              });
-            }).catch(() => {});
-          }
-        });
-
-        // Single Place marker click handler -> opens Place Selection & camera easeTo
-        activeMap.on('click', 'places-unclustered', (e) => {
-          const feature = e.features?.[0];
-          if (feature?.properties?.id) {
-            const place = placesRef.current.find((p) => p.id === feature.properties.id);
-            if (place) {
-              if (onSelectEntityRef.current) {
-                onSelectEntityRef.current({ id: place.id, type: 'place', data: place });
-              }
-
-              const lon = place.lon ?? (place as any).lng ?? (place as any).longitude;
-              const lat = place.lat ?? (place as any).latitude;
-              if (isValidCoordinate(lat, lon)) {
-                activeMap.easeTo({
-                  center: [lon, lat],
-                  padding: isMobileRef.current
-                    ? { top: 60, bottom: 340, left: 20, right: 20 }
-                    : { top: 40, bottom: 40, left: 40, right: 420 },
-                  duration: 300,
-                });
-              }
-            }
-          }
-        });
-
-        // Single Activity marker click handler -> opens Activity Selection & camera easeTo
-        activeMap.on('click', 'activities-unclustered', (e) => {
-          const feature = e.features?.[0];
-          if (feature?.properties?.id) {
-            const act = communityActivitiesRef.current.find((a) => a.id === feature.properties.id);
-            if (act && act.id) {
-              if (onSelectEntityRef.current) {
-                onSelectEntityRef.current({ id: act.id, type: 'activity', data: act });
-              }
-
-              const lon = act.lon ?? (act as any).lng ?? (act as any).longitude;
-              const lat = act.lat ?? (act as any).latitude;
-              if (isValidCoordinate(lat, lon)) {
-                activeMap.easeTo({
-                  center: [lon, lat],
-                  padding: isMobileRef.current
-                    ? { top: 60, bottom: 340, left: 20, right: 20 }
-                    : { top: 40, bottom: 40, left: 40, right: 420 },
-                  duration: 300,
-                });
-              }
-            }
-          }
-        });
-
-        // Cursor pointer on hover
-        activeMap.on('mouseenter', 'places-clusters', () => (activeMap.getCanvas().style.cursor = 'pointer'));
-        activeMap.on('mouseleave', 'places-clusters', () => (activeMap.getCanvas().style.cursor = ''));
-        activeMap.on('mouseenter', 'activities-clusters', () => (activeMap.getCanvas().style.cursor = 'pointer'));
-        activeMap.on('mouseleave', 'activities-clusters', () => (activeMap.getCanvas().style.cursor = ''));
-        activeMap.on('mouseenter', 'places-unclustered', () => (activeMap.getCanvas().style.cursor = 'pointer'));
-        activeMap.on('mouseleave', 'places-unclustered', () => (activeMap.getCanvas().style.cursor = ''));
-        activeMap.on('mouseenter', 'activities-unclustered', () => (activeMap.getCanvas().style.cursor = 'pointer'));
-        activeMap.on('mouseleave', 'activities-unclustered', () => (activeMap.getCanvas().style.cursor = ''));
-
         if (activeMap.getLayer('friends-area')) activeMap.moveLayer('friends-area');
         if (activeMap.getLayer('friends-area-stroke')) activeMap.moveLayer('friends-area-stroke');
         if (activeMap.getLayer('friends-point')) activeMap.moveLayer('friends-point');
@@ -628,9 +423,6 @@ export function ActivaMap({
         cancelAnimationFrame(resizeFrame);
       }
 
-      if (selectedMarkerRef.current) {
-        selectedMarkerRef.current.remove();
-      }
       friendHTMLMarkersRef.current.forEach((m) => m.remove());
       friendHTMLMarkersRef.current = [];
       if (activePopupRef.current) {
@@ -674,7 +466,7 @@ export function ActivaMap({
     return () => { marker.remove(); };
   }, [isMapLoaded, deviceLat, deviceLng, language]);
 
-  // 2. Update GeoJSON Sources & HTML Markers on filtered data or layer toggle changes
+  // Apply category filters before creating the interactive map markers.
   const filteredPlaces = useMemo(() => {
     if (!layers.places) return [];
     if (!Array.isArray(places)) return [];
@@ -706,6 +498,15 @@ export function ActivaMap({
     });
   }, [places, layers.places, selectedSpotCategory]);
 
+  const pointMarkers = useMemo(() => [
+    ...parsePlaceMarkers(filteredPlaces),
+    ...parseActivityMarkers(layers.activities ? communityActivities : []),
+  ], [filteredPlaces, layers.activities, communityActivities]);
+
+  const handlePointSelect = (item: MapMarkerItem) => {
+    onSelectEntity({ id: item.id, type: item.type, data: item.rawItem });
+  };
+
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !isMapLoaded) return;
@@ -718,30 +519,6 @@ export function ActivaMap({
       } catch {}
     });
     friendHTMLMarkersRef.current = [];
-
-    // Update Places Source
-    const placeSource = map.getSource('places-source') as maplibregl.GeoJSONSource;
-    if (placeSource) {
-      const placeMarkers = parsePlaceMarkers(filteredPlaces);
-      const geoJsonData = createMapGeoJSON(placeMarkers);
-      const geoJsonStr = JSON.stringify(geoJsonData);
-      if (geoJsonStr !== prevPlacesGeoJsonStrRef.current) {
-        prevPlacesGeoJsonStrRef.current = geoJsonStr;
-        placeSource.setData(geoJsonData);
-      }
-    }
-
-    // Update Activities Source
-    const actSource = map.getSource('activities-source') as maplibregl.GeoJSONSource;
-    if (actSource) {
-      const actMarkers = layers.activities ? parseActivityMarkers(communityActivities) : [];
-      const geoJsonData = createMapGeoJSON(actMarkers);
-      const geoJsonStr = JSON.stringify(geoJsonData);
-      if (geoJsonStr !== prevActivitiesGeoJsonStrRef.current) {
-        prevActivitiesGeoJsonStrRef.current = geoJsonStr;
-        actSource.setData(geoJsonData);
-      }
-    }
 
     // Update Radius Source
     const radSource = map.getSource('radius-source') as maplibregl.GeoJSONSource;
@@ -843,46 +620,55 @@ export function ActivaMap({
         });
       }
     }
-    if (!map || !isMapLoaded) return;
+  }, [layers.friends, nearbyFriends, isMapLoaded, searchLat, searchLng, maxDistance]);
 
-    if (selectedMarkerRef.current) {
-      try {
-        selectedMarkerRef.current.getElement()?.remove();
-        selectedMarkerRef.current.remove();
-      } catch {}
-      selectedMarkerRef.current = null;
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isMapLoaded || !selectedEntity || selectedEntity.type === 'friend') return;
+
+    const point = selectedEntity.type === 'place'
+      ? parsePlaceMarkers([selectedEntity.data as Place])[0]
+      : parseActivityMarkers([selectedEntity.data as Activity])[0];
+    if (!point) return;
+
+    map.easeTo({
+      center: [point.lon, point.lat],
+      zoom: Math.max(map.getZoom(), 14),
+      padding: isMobile
+        ? { top: 60, bottom: 340, left: 20, right: 20 }
+        : { top: 40, bottom: 40, left: 40, right: 420 },
+      duration: 300,
+    });
+  }, [isMapLoaded, selectedEntity, isMobile]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isMapLoaded || selectedEntity?.type !== 'friend') return;
+
+    const friend = selectedEntity.data as NearbyFriend;
+    const lat = friend.approximateLatitude;
+    const lon = friend.approximateLongitude;
+    if (!isValidCoordinate(lat, lon)) return;
+
+    const element = document.createElement('div');
+    element.className = 'w-9 h-9 bg-blue-600 border-2 border-white rounded-full shadow-2xl flex items-center justify-center animate-pulse';
+    if (friend.avatarUrl) {
+      const avatar = document.createElement('img');
+      avatar.src = friend.avatarUrl;
+      avatar.alt = '';
+      avatar.className = 'w-full h-full rounded-full object-cover';
+      element.append(avatar);
+    } else {
+      const initial = document.createElement('span');
+      initial.className = 'text-white text-xs font-black';
+      initial.textContent = (friend.displayName || friend.username || '?').slice(0, 1).toUpperCase();
+      element.append(initial);
     }
 
-    if (selectedEntity) {
-      const isFriend = selectedEntity.type === 'friend';
-      const lat = isFriend ? (selectedEntity.data as any).approximateLatitude : (selectedEntity.data as any).lat;
-      const lon = isFriend ? (selectedEntity.data as any).approximateLongitude : ((selectedEntity.data as any).lon ?? (selectedEntity.data as any).lng);
-
-      if (isValidCoordinate(lat, lon)) {
-        const el = document.createElement('div');
-        if (isFriend) {
-          el.className = 'w-9 h-9 bg-blue-600 border-2 border-white rounded-full shadow-2xl flex items-center justify-center animate-pulse';
-          const avatarUrl = (selectedEntity.data as any).avatarUrl;
-          if (avatarUrl) {
-            el.innerHTML = `<img src="${avatarUrl}" class="w-full h-full rounded-full object-cover" />`;
-          } else {
-            const initial = ((selectedEntity.data as any).displayName || (selectedEntity.data as any).username || '?').substring(0, 1).toUpperCase();
-            el.innerHTML = `<span class="text-white text-xs font-black">${initial}</span>`;
-          }
-        } else {
-          el.className =
-            'w-7 h-7 bg-emerald-500 border-2 border-white rounded-full shadow-xl animate-pulse motion-reduce:animate-none flex items-center justify-center';
-          el.innerHTML = '<span class="w-2.5 h-2.5 bg-white rounded-full ring-2 ring-emerald-300"></span>';
-        }
-
-        selectedMarkerRef.current = new maplibregl.Marker({ element: el })
-          .setLngLat([lon, lat])
-          .addTo(map);
-
-        map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), 14) });
-      }
-    }
-  }, [layers, selectedSpotCategory, places, communityActivities, nearbyFriends, selectedEntity, isMapLoaded]);
+    const marker = new maplibregl.Marker({ element }).setLngLat([lon, lat]).addTo(map);
+    map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), 14) });
+    return () => { marker.remove(); };
+  }, [isMapLoaded, selectedEntity]);
 
   const handleZoomIn = () => mapInstanceRef.current?.zoomIn();
   const handleZoomOut = () => mapInstanceRef.current?.zoomOut();
@@ -932,6 +718,15 @@ export function ActivaMap({
 
       {/* Map Container */}
       <div ref={mapContainerRef} className="h-full w-full z-0" />
+      {isMapLoaded && mapInstanceRef.current && (
+        <MapPointMarkers
+          map={mapInstanceRef.current}
+          items={pointMarkers}
+          language={language}
+          selectedEntity={selectedEntity}
+          onChoose={handlePointSelect}
+        />
+      )}
 
       {/* Floating Map Controls & Layer Toggles */}
       <MapControls
