@@ -47,6 +47,8 @@ import { MapPointMarkers } from './map-point-markers';
 
 export type MapStatus = 'loading' | 'ready' | 'error';
 
+const SPOT_OVERVIEW_ZOOM = 14.5;
+
 export interface ActivaMapProps {
   places: Place[];
   communityActivities: Activity[];
@@ -263,7 +265,7 @@ export function ActivaMap({
         style: styleUrl,
         transformStyle: styleOptions.transformStyle,
         center: effectiveCenter,
-        zoom: 13,
+        zoom: SPOT_OVERVIEW_ZOOM,
         attributionControl: false,
       });
 
@@ -673,7 +675,7 @@ export function ActivaMap({
   const handleZoomIn = () => mapInstanceRef.current?.zoomIn();
   const handleZoomOut = () => mapInstanceRef.current?.zoomOut();
   const handleRecenterSearch = () => {
-    mapInstanceRef.current?.flyTo({ center: effectiveCenter, zoom: 14, padding: { top: 0, right: 0, bottom: 0, left: 0 } });
+    mapInstanceRef.current?.flyTo({ center: effectiveCenter, zoom: SPOT_OVERVIEW_ZOOM, padding: { top: 0, right: 0, bottom: 0, left: 0 } });
   };
   const handleRecenter = () => {
     if (deviceLocation) {

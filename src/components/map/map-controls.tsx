@@ -50,7 +50,7 @@ export function MapControls({
   return (
     <div className={cn('absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-4', className)}>
       {/* Top Controls: Layer Visibility Toggles & Spot Category Filters */}
-      <div className="flex justify-center pointer-events-auto">
+      <div className="flex justify-center">
         <MapLayerToggle
           layers={layers}
           onToggleLayer={onToggleLayer}

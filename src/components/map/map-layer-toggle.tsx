@@ -41,7 +41,7 @@ export function MapLayerToggle({
       {/* Main Layer Visibility Toggles */}
       <div
         className={cn(
-          'flex items-center gap-1.5 p-1 bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md border border-slate-200/80 dark:border-neutral-800 rounded-full shadow-lg transition-all',
+          'pointer-events-auto flex items-center gap-1.5 p-1 bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md border border-slate-200/80 dark:border-neutral-800 rounded-full shadow-lg transition-all',
           className
         )}
       >
@@ -109,7 +109,7 @@ export function MapLayerToggle({
 
       {/* Spot Category Sub-Filter Pills (shown when Orte layer is active) */}
       {layers.places && onSelectSpotCategory && (
-        <div className="flex items-center gap-1 p-1 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md border border-slate-200/60 dark:border-neutral-800/60 rounded-full shadow-md overflow-x-auto max-w-[90vw] scrollbar-none animate-in fade-in slide-in-from-top-1 duration-200">
+        <div className="pointer-events-auto flex items-center gap-1 p-1 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md border border-slate-200/60 dark:border-neutral-800/60 rounded-full shadow-md overflow-x-auto max-w-[90vw] scrollbar-none animate-in fade-in slide-in-from-top-1 duration-200">
           {spotCategories.map((cat) => {
             const isActive = selectedSpotCategory === cat.id;
             return (
