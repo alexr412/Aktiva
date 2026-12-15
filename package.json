@@ -16,7 +16,7 @@
     "test:moderation": "npx tsx src/lib/moderation/moderation.test.ts",
     "test:reserved": "npx tsx src/lib/reserved-usernames.test.ts",
     "test:premium": "npx tsx src/lib/premium.test.ts && npx tsx src/hooks/use-active-premium.test.ts",
-    "test:map": "npx tsx src/components/map/map.test.ts",
+    "test:map": "npx tsx src/components/map/map.test.ts && node --import tsx --test src/components/map/map-style.test.ts",
     "test:radar-client": "node --import tsx --test src/hooks/use-friend-radar.test.ts",
     "test:radar-backend": "npx tsx functions/src/radar.test.ts",
     "test:location": "npx tsx src/contexts/location-context.test.ts",
