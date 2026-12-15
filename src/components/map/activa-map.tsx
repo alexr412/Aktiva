@@ -43,7 +43,7 @@ import { MapResultPanel } from './map-result-panel';
 import { MapResultSheet } from './map-result-sheet';
 import { AlertTriangle, MapPin, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DEFAULT_MAP_STYLE_URL, getClusterLabelFontStack, prepareMapStyle } from './map-style';
+import { DEFAULT_MAP_STYLE_URL, createClusterStackImage, prepareMapStyle } from './map-style';
 
 export type MapStatus = 'loading' | 'ready' | 'error';
 
@@ -52,6 +52,8 @@ export interface ActivaMapProps {
   communityActivities: Activity[];
   nearbyFriends?: NearbyFriend[];
   userLocation: { lat: number; lng: number } | null;
+  deviceLocation: { lat: number; lng: number } | null;
+  onChooseLocation: () => void;
   maxDistance: number | null;
   planningDestination?: { lat: number; lng: number; name?: string; city?: string } | null;
   language?: 'de' | 'en';
@@ -74,6 +76,8 @@ export function ActivaMap({
   communityActivities,
   nearbyFriends = [],
   userLocation,
+  deviceLocation,
+  onChooseLocation,
   maxDistance,
   planningDestination,
   language = 'de',
@@ -158,9 +162,6 @@ export function ActivaMap({
   const communityActivitiesRef = useRef(communityActivities);
   useEffect(() => { communityActivitiesRef.current = communityActivities; }, [communityActivities]);
 
-  const userLocationRef = useRef(userLocation);
-  useEffect(() => { userLocationRef.current = userLocation; }, [userLocation]);
-
   const languageRef = useRef(language);
   useEffect(() => { languageRef.current = language; }, [language]);
 
@@ -216,17 +217,14 @@ export function ActivaMap({
     setLayers((prev) => ({ ...prev, [layerKey]: !prev[layerKey] }));
   };
 
-  // Determine effective map center coordinate
-  const effectiveCenter: [number, number] = (() => {
-    if (planningDestination && isValidCoordinate(planningDestination.lat, planningDestination.lng)) {
-      return [planningDestination.lng, planningDestination.lat];
-    }
-    if (userLocation && isValidCoordinate(userLocation.lat, userLocation.lng)) {
-      return [userLocation.lng, userLocation.lat];
-    }
-    // Neutral geographic center of Germany as fallback when user location is resolving
-    return [10.4515, 51.1657];
-  })();
+  const destination = planningDestination && isValidCoordinate(planningDestination.lat, planningDestination.lng)
+    ? planningDestination : null;
+  const searchLocation = destination ?? (userLocation && isValidCoordinate(userLocation.lat, userLocation.lng) ? userLocation : null);
+  const searchLat = searchLocation?.lat;
+  const searchLng = searchLocation?.lng;
+  const deviceLat = deviceLocation?.lat;
+  const deviceLng = deviceLocation?.lng;
+  const effectiveCenter: [number, number] = [searchLng ?? 10.4515, searchLat ?? 51.1657];
 
   // 1. Initialize MapLibre GL Map Client-Only
   useEffect(() => {
@@ -298,7 +296,6 @@ export function ActivaMap({
       map.on('load', () => {
         const activeMap = map;
         if (!activeMap) return;
-        const clusterLabelFonts = getClusterLabelFontStack(activeMap.getStyle());
         applySoftPastelBasemapStyle(activeMap);
         neutralizeBrokenRoadShieldLayers(activeMap);
         isReady = true;
@@ -307,6 +304,10 @@ export function ActivaMap({
 
         // Add Attribution Control
         activeMap.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+
+        const clusterImageId = 'activa-map-cluster-stack';
+        const clusterImage = createClusterStackImage();
+        if (clusterImage) activeMap.addImage(clusterImageId, clusterImage, { pixelRatio: 2 });
 
         // Add Native Sources
         activeMap.addSource('places-source', {
@@ -412,7 +413,7 @@ export function ActivaMap({
           filter: ['has', 'point_count'],
           paint: {
             'circle-color': '#10b981', // Emerald-500
-            'circle-radius': ['step', ['get', 'point_count'], 16, 5, 20, 15, 26],
+            'circle-radius': ['step', ['get', 'point_count'], 15, 5, 17, 15, 20],
             'circle-stroke-width': 2,
             'circle-stroke-color': '#ffffff',
             'circle-opacity': 0.9,
@@ -420,17 +421,14 @@ export function ActivaMap({
         });
 
         activeMap.addLayer({
-          id: 'places-cluster-count',
+          id: 'places-cluster-icon',
           type: 'symbol',
           source: 'places-source',
           filter: ['has', 'point_count'],
           layout: {
-            'text-field': '{point_count_abbreviated}',
-            'text-font': clusterLabelFonts,
-            'text-size': 12,
-          },
-          paint: {
-            'text-color': '#ffffff',
+            'icon-image': clusterImage ? clusterImageId : '',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
           },
         });
 
@@ -457,7 +455,7 @@ export function ActivaMap({
           filter: ['has', 'point_count'],
           paint: {
             'circle-color': '#8b5cf6', // Violet-500
-            'circle-radius': ['step', ['get', 'point_count'], 16, 5, 20, 15, 26],
+            'circle-radius': ['step', ['get', 'point_count'], 15, 5, 17, 15, 20],
             'circle-stroke-width': 2,
             'circle-stroke-color': '#ffffff',
             'circle-opacity': 0.9,
@@ -465,17 +463,14 @@ export function ActivaMap({
         });
 
         activeMap.addLayer({
-          id: 'activities-cluster-count',
+          id: 'activities-cluster-icon',
           type: 'symbol',
           source: 'activities-source',
           filter: ['has', 'point_count'],
           layout: {
-            'text-field': '{point_count_abbreviated}',
-            'text-font': clusterLabelFonts,
-            'text-size': 12,
-          },
-          paint: {
-            'text-color': '#ffffff',
+            'icon-image': clusterImage ? clusterImageId : '',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
           },
         });
 
@@ -652,6 +647,32 @@ export function ActivaMap({
       }
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isMapLoaded || searchLat == null || searchLng == null) return;
+    map.jumpTo({ center: [searchLng, searchLat] });
+  }, [isMapLoaded, searchLat, searchLng]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !isMapLoaded || deviceLat == null || deviceLng == null) return;
+
+    const element = document.createElement('div');
+    element.className = 'pointer-events-none z-10 rounded-full bg-blue-500/20 p-1.5';
+    element.setAttribute('role', 'img');
+    element.setAttribute('aria-label', language === 'de' ? 'Dein Standort' : 'Your location');
+
+    const dot = document.createElement('div');
+    dot.className = 'size-4 rounded-full border-[2.5px] border-white bg-blue-600 shadow-md';
+    const label = document.createElement('span');
+    label.className = 'absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-blue-950 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white shadow';
+    label.textContent = language === 'de' ? 'Du' : 'You';
+    element.append(dot, label);
+
+    const marker = new maplibregl.Marker({ element }).setLngLat([deviceLng, deviceLat]).addTo(map);
+    return () => { marker.remove(); };
+  }, [isMapLoaded, deviceLat, deviceLng, language]);
 
   // 2. Update GeoJSON Sources & HTML Markers on filtered data or layer toggle changes
   const filteredPlaces = useMemo(() => {
@@ -865,8 +886,17 @@ export function ActivaMap({
 
   const handleZoomIn = () => mapInstanceRef.current?.zoomIn();
   const handleZoomOut = () => mapInstanceRef.current?.zoomOut();
+  const handleRecenterSearch = () => {
+    mapInstanceRef.current?.flyTo({ center: effectiveCenter, zoom: 14, padding: { top: 0, right: 0, bottom: 0, left: 0 } });
+  };
   const handleRecenter = () => {
-    mapInstanceRef.current?.flyTo({ center: effectiveCenter, zoom: 14 });
+    if (deviceLocation) {
+      mapInstanceRef.current?.flyTo({ center: [deviceLocation.lng, deviceLocation.lat], zoom: 15, padding: { top: 0, right: 0, bottom: 0, left: 0 } });
+    } else if (searchLocation) {
+      handleRecenterSearch();
+    } else {
+      onChooseLocation();
+    }
   };
 
   if (mapStatus === 'error' && !isMapLoaded) {
@@ -912,8 +942,10 @@ export function ActivaMap({
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
         onRecenter={handleRecenter}
+        onRecenterDestination={destination && deviceLocation ? handleRecenterSearch : undefined}
         language={language}
-        hasLocationPermission={!!userLocation}
+        hasDeviceLocation={!!deviceLocation}
+        hasSearchLocation={!!searchLocation}
         hasRadarAccess={hasRadarAccess}
       />
 

@@ -2,17 +2,29 @@ import type { StyleSpecification } from 'maplibre-gl';
 
 export const DEFAULT_MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
-/** Use a font stack already requested by the basemap's own labels. */
-export function getClusterLabelFontStack(style: StyleSpecification): string[] {
-  for (const layer of style.layers) {
-    if (layer.type !== 'symbol') continue;
-    const fonts = layer.layout?.['text-font'];
-    if (Array.isArray(fonts) && fonts.every(font => typeof font === 'string')
-      && /regular|book|roman/i.test(fonts[0])) {
-      return [...fonts] as string[];
-    }
-  }
-  return ['Noto Sans Regular'];
+/** Local, high-density map sprite shared by place and activity clusters. */
+export function createClusterStackImage(): ImageData | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 40;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+
+  context.scale(2, 2);
+  context.lineWidth = 1.65;
+  context.lineJoin = 'round';
+  context.lineCap = 'round';
+  context.strokeStyle = '#ffffff';
+  context.beginPath();
+  context.moveTo(10, 4);
+  context.lineTo(17, 7.7);
+  context.lineTo(10, 11.4);
+  context.lineTo(3, 7.7);
+  context.closePath();
+  context.moveTo(3, 12);
+  context.lineTo(10, 15.7);
+  context.lineTo(17, 12);
+  context.stroke();
+  return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
 function guardRoadRefLength(expression: unknown): unknown {
