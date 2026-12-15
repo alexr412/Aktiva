@@ -7,7 +7,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/hooks/use-language';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from '@/contexts/location-context';
-import { calculateDistanceKm, extractCoordinates, formatDistance } from '@/lib/geo-utils';
+import { usePlanningMode } from '@/contexts/planning-mode-context';
+import { formatDistance } from '@/lib/geo-utils';
+import { getPlaceDetailDistanceKm } from '@/features/places/details/place-distance';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 
@@ -65,36 +67,14 @@ export function PlaceDetails({ place, onClose, onCreateActivity }: PlaceDetailsP
     
     const { user, userProfile } = useAuth();
     const { position } = useLocation();
+    const { planningState } = usePlanningMode();
     const router = useRouter();
     const { toast } = useToast();
 
-    // Dynamische Distanzberechnung aus dem aktuellen Standort (LocationProvider)
-    const targetCoords = useMemo(() => extractCoordinates(place), [place]);
-
-    const effectiveDistanceInKm = useMemo(() => {
-        // 1. Live-Standort aus dem LocationProvider + Zielkoordinaten haben Priorität
-        if (position && targetCoords) {
-            return calculateDistanceKm(
-                position.latitude,
-                position.longitude,
-                targetCoords.lat,
-                targetCoords.lng
-            );
-        }
-        // 2. Fallback: Keine Live-Position vorhanden, aber im place-Objekt existiert bereits ein gültiger distance-Wert (wird in Kilometern erwartet)
-        if (
-            place.distance !== undefined &&
-            place.distance !== null &&
-            typeof place.distance === 'number' &&
-            !isNaN(place.distance) &&
-            isFinite(place.distance) &&
-            place.distance >= 0
-        ) {
-            return place.distance;
-        }
-        // 3. Kein gültiger Standort/Distanzwert -> null (führt im Formatter zum Fallback '---')
-        return null;
-    }, [position, targetCoords, place.distance]);
+    const effectiveDistanceInKm = useMemo(
+        () => getPlaceDetailDistanceKm(place, position, planningState),
+        [place, position, planningState],
+    );
 
     const formattedDistance = formatDistance(effectiveDistanceInKm);
 
