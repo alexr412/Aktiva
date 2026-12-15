@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion } from 'framer-motion';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -32,7 +33,6 @@ import {
   Lock, 
   Eye, 
   EyeOff, 
-  MapPin,
   AlertCircle,
   KeyRound
 } from 'lucide-react';
@@ -469,24 +469,7 @@ function LoginPageContent() {
 
 
   return (
-    <main className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-950 flex flex-col items-center justify-start sm:justify-center px-4 py-8 sm:py-12 antialiased overflow-y-auto">
-      
-      <div className="w-full max-w-[400px] flex flex-col items-center relative z-10 my-auto">
-        
-        {/* Logo Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 sm:mb-12 text-center"
-        >
-          <div className="flex items-center justify-center gap-2 mb-4 sm:mb-6">
-              <MapPin className="w-9 h-9 sm:w-10 sm:h-10 text-primary" />
-              <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">activa<span className="text-primary">.</span></h1>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tighter text-slate-900 dark:text-neutral-100 font-heading leading-tight mb-2">EXPLORE MORE</h1>
-          <p className="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Connect. Explore. Live.</p>
-        </motion.div>
-
+    <AuthShell language={language} title={language === 'de' ? 'Schön, dass du da bist.' : 'Welcome back.'} description={language === 'de' ? 'Melde dich an und finde dein nächstes Erlebnis.' : 'Sign in and find your next experience.'}>
         {/* Form */}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-6 sm:space-y-8">
@@ -495,22 +478,22 @@ function LoginPageContent() {
               name="email"
               render={({ field }) => (
                 <FormItem className="space-y-1">
-                  <FormLabel className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">
+                  <FormLabel className="text-sm font-medium text-muted-foreground px-1">
                     {language === 'de' ? 'E-Mail' : 'Email'}
                   </FormLabel>
                   <div className="relative group">
-                      <Mail className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
+                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
                       <FormControl>
                         <Input
                         placeholder={language === 'de' ? 'E-Mail-Adresse' : 'Email address'} 
                         type="email"
                         autoComplete="username"
                         {...field} 
-                        className="h-14 sm:h-16 pl-16 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm tracking-wider shadow-none" 
+                        className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-4"
                         />
                       </FormControl>
                   </div>
-                  <FormMessage className="text-[10px] font-bold text-rose-500 px-1 break-words max-w-full" />
+                  <FormMessage className="text-xs font-bold text-rose-500 px-1 break-words max-w-full" />
                 </FormItem>
               )}
             />
@@ -521,44 +504,44 @@ function LoginPageContent() {
               render={({ field }) => (
                 <FormItem className="space-y-1">
                   <div className="flex items-baseline justify-between px-1">
-                    <FormLabel className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{language === 'de' ? 'Passwort' : 'Password'}</FormLabel>
+                    <FormLabel className="text-sm font-medium text-muted-foreground">{language === 'de' ? 'Passwort' : 'Password'}</FormLabel>
                     <button 
                       type="button" 
                       onClick={() => {
                         
                         setIsResetDialogOpen(true);
                       }}
-                      className="text-xs font-black text-primary hover:underline underline-offset-2 transition-all uppercase tracking-widest"
+                      className="text-xs font-semibold text-primary hover:underline underline-offset-2 transition-all tracking-normal"
                     >
                       {language === 'de' ? 'Passwort vergessen?' : 'Forgot Password?'}
                     </button>
                   </div>
                   <div className="relative group">
-                      <Lock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
                       <FormControl>
                         <Input
                         type={showPassword ? "text" : "password"} 
                         placeholder="••••••••" 
                         autoComplete="current-password"
                         {...field} 
-                        className="h-14 sm:h-16 pl-16 pr-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm shadow-none" 
+                        className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-12"
                         />
                       </FormControl>
                       <button 
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors shrink-0 z-10"
+                        className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         aria-label={showPassword ? (language === 'de' ? 'Passwort ausblenden' : 'Hide password') : (language === 'de' ? 'Passwort anzeigen' : 'Show password')}
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                   </div>
-                  <FormMessage className="text-[10px] font-bold text-rose-500 px-1 break-words max-w-full" />
+                  <FormMessage className="text-xs font-bold text-rose-500 px-1 break-words max-w-full" />
                 </FormItem>
               )}
             />
 
-            {/* Inline Error Alert & Prominent Signup CTA */}
+            {/* Inline sign-in feedback */}
             {loginError && (
               <div className="space-y-3 sm:space-y-4 w-full">
                 <motion.div
@@ -577,7 +560,7 @@ function LoginPageContent() {
                     <Mail className="w-5 h-5 shrink-0 mt-0.5" />
                   )}
                   <div className="flex-1 space-y-1 text-left">
-                    <p className="font-black uppercase tracking-wider text-xs">
+                    <p className="font-semibold tracking-normal text-xs">
                       {loginError.title}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
@@ -586,38 +569,13 @@ function LoginPageContent() {
                   </div>
                 </motion.div>
 
-                {loginError.variant === 'error' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 sm:p-5 rounded-3xl bg-zinc-100/80 dark:bg-neutral-900/50 border border-slate-200/60 dark:border-neutral-800/60 text-left space-y-3 shadow-sm"
-                  >
-                    <div className="space-y-1">
-                      <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
-                        {language === 'de' ? 'Noch kein Konto?' : 'No account yet?'}
-                      </h3>
-                      <p className="text-xs text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
-                        {language === 'de' 
-                          ? 'Erstelle dein Konto in wenigen Sekunden und finde Aktivitäten in deiner Nähe.' 
-                          : 'Create your account in seconds and find activities near you.'}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      onClick={handleNavigateToSignup}
-                      className="w-full h-11 sm:h-12 text-xs font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest bg-primary text-white hover:bg-primary/90 shadow-none border-none"
-                    >
-                      {language === 'de' ? 'Konto erstellen' : 'Create account'}
-                    </Button>
-                  </motion.div>
-                )}
               </div>
             )}
 
             <div className="pt-2 sm:pt-4">
               <Button 
                 type="submit" 
-                className="w-full h-14 text-base font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest !shadow-none !border-none" 
+                className="w-full h-12 text-base font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal !shadow-none border-0"
                 disabled={isLoading}
               >
                 {isLoading ? (
@@ -632,9 +590,9 @@ function LoginPageContent() {
 
         {/* Separator */}
         <div className="w-full flex items-center gap-4 my-6 sm:my-8 px-4">
-          <div className="flex-1 h-[1px] bg-slate-100 dark:bg-neutral-900" />
-          <span className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">{language === 'de' ? 'Oder' : 'Or'}</span>
-          <div className="flex-1 h-[1px] bg-slate-100 dark:bg-neutral-900" />
+          <div className="flex-1 h-[1px] bg-border" />
+          <span className="text-xs font-semibold text-muted-foreground tracking-normal">{language === 'de' ? 'Oder' : 'Or'}</span>
+          <div className="flex-1 h-[1px] bg-border" />
         </div>
 
         {/* Socials */}
@@ -643,7 +601,7 @@ function LoginPageContent() {
             variant="outline" 
             onClick={handleAppleSignIn}
             disabled={isLoading}
-            className="h-12 sm:h-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 text-slate-900 dark:text-white font-black text-[11px] uppercase tracking-widest hover:bg-zinc-200 dark:hover:bg-neutral-800 transition-all shadow-none flex items-center justify-center"
+            className="h-12 sm:h-12 rounded-xl border border-border bg-muted/50 text-foreground font-semibold text-sm tracking-normal hover:bg-accent transition-all shadow-none flex items-center justify-center"
           >
             <svg className="w-4 h-4 mr-2 shrink-0" viewBox="0 0 384 512">
               <path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
@@ -654,7 +612,7 @@ function LoginPageContent() {
             variant="outline" 
             onClick={handleGoogleSignIn}
             disabled={isLoading}
-            className="h-12 sm:h-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 text-slate-900 dark:text-white font-black text-[11px] uppercase tracking-widest hover:bg-zinc-200 dark:hover:bg-neutral-800 transition-all shadow-none flex items-center justify-center"
+            className="h-12 sm:h-12 rounded-xl border border-border bg-muted/50 text-foreground font-semibold text-sm tracking-normal hover:bg-accent transition-all shadow-none flex items-center justify-center"
           >
             <svg className="w-4 h-4 mr-2 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -668,31 +626,27 @@ function LoginPageContent() {
 
 
         {/* Footer */}
-        {(!loginError || loginError.variant !== 'error') && (
-          <div className="mt-8 sm:mt-12 text-center pb-4">
-            <p className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest">
+          <div className="mt-8 sm:mt-8 text-center pb-4">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 tracking-normal">
               {language === 'de' ? 'Noch kein Konto?' : 'No account yet?'} 
               <button 
                 type="button"
                 onClick={handleNavigateToSignup}
-                className="text-primary ml-2 hover:underline underline-offset-4 font-black"
+                className="text-primary ml-2 hover:underline underline-offset-4 font-semibold"
               >
                 {language === 'de' ? 'Konto erstellen' : 'Create account'}
               </button>
             </p>
           </div>
-        )}
-
-      </div>
 
       {/* Dialog for Reset */}
       <Dialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-[2.5rem] border border-slate-200/80 dark:border-neutral-800 shadow-2xl p-6 sm:p-8 bg-white dark:bg-neutral-900 text-slate-900 dark:text-white">
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-3xl border border-slate-200/80 dark:border-neutral-800 shadow-2xl p-6 sm:p-8 bg-white dark:bg-neutral-900 text-slate-900 dark:text-white">
           <DialogHeader className="text-center sm:text-left space-y-2 pr-10">
             <div className="mx-auto sm:mx-0 w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-1">
               <KeyRound className="w-6 h-6" />
             </div>
-            <DialogTitle className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            <DialogTitle className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
               {language === 'de' ? 'Passwort zurücksetzen' : 'Password Recovery'}
             </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm font-medium text-slate-500 dark:text-neutral-400 leading-relaxed">
@@ -703,18 +657,19 @@ function LoginPageContent() {
           </DialogHeader>
           <div className="py-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-400 dark:text-neutral-500 uppercase tracking-widest px-1">
+              <label htmlFor="reset-email" className="text-sm font-medium text-muted-foreground px-1">
                 {language === 'de' ? 'Deine E-Mail-Adresse' : 'Your Email'}
               </label>
               <div className="relative group">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-neutral-500 group-focus-within:text-emerald-500 transition-colors" />
                 <Input 
+                  id="reset-email"
                   type="email" 
                   placeholder="name@example.com" 
                   autoComplete="email"
                   value={resetEmail} 
                   onChange={(e) => setResetEmail(e.target.value)} 
-                  className="h-12 pl-11 pr-4 rounded-2xl bg-slate-100 dark:bg-neutral-800 border-none font-medium text-sm text-slate-900 dark:text-white focus-visible:ring-2 focus-visible:ring-emerald-500/20"
+                  className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-4"
                 />
               </div>
             </div>
@@ -723,13 +678,13 @@ function LoginPageContent() {
             <Button 
               variant="ghost" 
               onClick={() => setIsResetDialogOpen(false)} 
-              className="rounded-2xl h-12 font-bold text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-800 text-xs uppercase tracking-wider"
+              className="rounded-2xl h-12 font-bold text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-neutral-800 text-sm tracking-normal"
             >
               {language === 'de' ? 'Abbrechen' : 'Cancel'}
             </Button>
             <Button 
               onClick={handlePasswordReset} 
-              className="rounded-2xl h-12 font-black text-xs uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all flex-1" 
+              className="rounded-2xl h-12 font-semibold text-sm tracking-normal bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all flex-1"
               disabled={isResetting || !resetEmail}
             >
               {isResetting ? (
@@ -744,22 +699,7 @@ function LoginPageContent() {
 
 
 
-      {isLoading && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-xl">
-          <div className="mx-6 flex max-w-sm flex-col items-center rounded-3xl border border-white/20 bg-white/10 px-8 py-7 text-center shadow-2xl">
-            <div className="mb-5 h-12 w-12 animate-spin rounded-full border-4 border-white/30 border-t-white" />
-            <h2 className="text-lg font-semibold text-white">
-              {language === 'de' ? 'Verifizierung läuft' : 'Verification in progress'}
-            </h2>
-            <p className="mt-2 text-sm text-white/75">
-              {language === 'de' 
-                ? 'Wir prüfen deine Anmeldung und bereiten die E-Mail-Verifizierung vor.' 
-                : 'We are verifying your credentials and preparing the email verification.'}
-            </p>
-          </div>
-        </div>
-      )}
 
-    </main>
+    </AuthShell>
   );
 }

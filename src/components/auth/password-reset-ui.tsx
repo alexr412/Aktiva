@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { AuthShell } from './auth-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/hooks/use-language';
@@ -12,7 +13,6 @@ import {
   evaluatePassword 
 } from '@/lib/firebase/auth';
 import { 
-  MapPin, 
   Lock, 
   Eye, 
   EyeOff, 
@@ -143,22 +143,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
   };
 
   return (
-    <main className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-950 flex flex-col items-center justify-start sm:justify-center px-4 py-8 sm:py-12 antialiased overflow-y-auto">
-      <div className="w-full max-w-[400px] flex flex-col items-center relative z-10 my-auto">
-        
-        {/* Logo Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 sm:mb-10 text-center"
-        >
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <MapPin className="w-9 h-9 sm:w-10 sm:h-10 text-primary" />
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">activa<span className="text-primary">.</span></h1>
-          </div>
-          <p className="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Connect. Explore. Live.</p>
-        </motion.div>
-
+    <AuthShell language={language} title={language === 'de' ? 'Zurück zu deinem Konto.' : 'Back to your account.'}>
         {/* 1. Loading State */}
         {state === 'loading' && (
           <motion.div 
@@ -184,7 +169,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
               <Link2Off className="w-8 h-8" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
                 {language === 'de' ? 'Link nicht mehr gültig' : 'Link no longer valid'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
@@ -196,7 +181,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
             <Button
               type="button"
               onClick={handleRequestNewLink}
-              className="w-full h-14 text-sm font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest bg-primary text-white hover:bg-primary/90 shadow-none border-none"
+              className="w-full h-12 text-sm font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal bg-primary text-white hover:bg-primary/90 shadow-none border border-transparent"
             >
               {language === 'de' ? 'Neuen Link anfordern' : 'Request new link'}
             </Button>
@@ -214,7 +199,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
               <AlertCircle className="w-8 h-8" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
                 {language === 'de' ? 'Link nicht gültig' : 'Link not valid'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
@@ -226,7 +211,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
             <Button
               type="button"
               onClick={() => router.push('/login')}
-              className="w-full h-14 text-sm font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest bg-primary text-white hover:bg-primary/90 shadow-none border-none"
+              className="w-full h-12 text-sm font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal bg-primary text-white hover:bg-primary/90 shadow-none border border-transparent"
             >
               {language === 'de' ? 'Zum Login' : 'Go to Login'}
             </Button>
@@ -241,7 +226,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
             className="w-full space-y-6"
           >
             <div className="text-center space-y-1">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">
                 {language === 'de' ? 'Passwort zurücksetzen' : 'Reset Password'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
@@ -254,12 +239,13 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
             <form onSubmit={handleSubmit} className="w-full space-y-5">
               {/* Neues Passwort Input */}
               <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">
+                <label htmlFor="new-password" className="text-sm font-medium text-muted-foreground px-1">
                   {language === 'de' ? 'Neues Passwort' : 'New Password'}
                 </label>
                 <div className="relative group">
-                  <Lock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
                   <Input 
+                    id="new-password"
                     type={showPassword ? "text" : "password"} 
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -267,12 +253,12 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
                     autoComplete="new-password"
                     disabled={isSubmitting}
                     required
-                    className="h-14 sm:h-16 pl-16 pr-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm shadow-none" 
+                    className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-12"
                   />
                   <button 
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors shrink-0 z-10"
+                    className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label={showPassword ? (language === 'de' ? 'Passwort ausblenden' : 'Hide password') : (language === 'de' ? 'Passwort anzeigen' : 'Show password')}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -282,12 +268,13 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
 
               {/* Passwort wiederholen Input */}
               <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">
+                <label htmlFor="confirm-password" className="text-sm font-medium text-muted-foreground px-1">
                   {language === 'de' ? 'Passwort wiederholen' : 'Repeat Password'}
                 </label>
                 <div className="relative group">
-                  <Lock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
                   <Input 
+                    id="confirm-password"
                     type={showConfirmPassword ? "text" : "password"} 
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -295,12 +282,12 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
                     autoComplete="new-password"
                     disabled={isSubmitting}
                     required
-                    className="h-14 sm:h-16 pl-16 pr-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm shadow-none" 
+                    className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-12"
                   />
                   <button 
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors shrink-0 z-10"
+                    className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label={showConfirmPassword ? (language === 'de' ? 'Passwort ausblenden' : 'Hide password') : (language === 'de' ? 'Passwort anzeigen' : 'Show password')}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -326,7 +313,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
               <div className="pt-2">
                 <Button 
                   type="submit" 
-                  className="w-full h-14 text-base font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest !shadow-none !border-none" 
+                  className="w-full h-12 text-base font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal !shadow-none border-0"
                   disabled={isSubmitting || !newPassword || !confirmPassword}
                 >
                   {isSubmitting ? (
@@ -354,7 +341,7 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
                 {language === 'de' ? 'Passwort geändert' : 'Password changed'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
@@ -366,14 +353,13 @@ export function PasswordResetUI({ oobCode, mode = 'resetPassword' }: PasswordRes
             <Button
               type="button"
               onClick={handleGoToLogin}
-              className="w-full h-14 text-sm font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest bg-primary text-white hover:bg-primary/90 shadow-none border-none"
+              className="w-full h-12 text-sm font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal bg-primary text-white hover:bg-primary/90 shadow-none border border-transparent"
             >
               {language === 'de' ? 'Zum Login' : 'Go to Login'}
             </Button>
           </motion.div>
         )}
 
-      </div>
-    </main>
+    </AuthShell>
   );
 }

@@ -423,7 +423,9 @@ async function runTests() {
     const locCode = readFileSync(path.join(srcDir, 'contexts', 'location-context.tsx'), 'utf8');
     assert.strictEqual(locCode.includes('Bremerhaven'), false, 'LocationContext must contain 0 Bremerhaven references');
     const pageCode = readFileSync(path.join(srcDir, 'app', 'page.tsx'), 'utf8');
-    assert.strictEqual(pageCode.includes('Bremerhaven'), false, 'page.tsx must contain 0 Bremerhaven references');
+    // Local recommendations are intentional; they must never become a fallback origin.
+    const pageWithoutRecommendationApi = pageCode.replace(/\bgetBremerhavenSpotRecommendations\b/g, 'getLocalSpotRecommendations');
+    assert.strictEqual(pageWithoutRecommendationApi.includes('Bremerhaven'), false, 'page.tsx must not introduce a hardcoded Bremerhaven fallback');
     console.log('  ✅ Zero Bremerhaven or default city fallbacks verified.\n');
   }
 

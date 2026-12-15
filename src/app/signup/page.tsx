@@ -5,10 +5,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -40,7 +42,6 @@ import {
   Lock, 
   Loader2,
   CheckCircle2,
-  MapPin,
   Calendar,
   Shield,
   X,
@@ -476,64 +477,35 @@ function SignupPageContent() {
   }
 
   return (
-    <main className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-950 flex flex-col items-center justify-start sm:justify-center px-4 py-8 sm:py-12 antialiased overflow-y-auto">
-      
-      <div className="w-full max-w-[400px] flex flex-col items-center relative z-10 my-auto">
-        
-        {/* Logo Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-12 text-center"
-        >
-          <div className="flex items-center justify-center gap-2 mb-10">
-              <MapPin className="w-10 h-10 text-primary" />
-              <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">activa<span className="text-primary">.</span></h1>
-          </div>
-          
-          <div className="mb-4">
-             <p className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">
-                {language === 'de' ? 'SCHRITT' : 'STEP'} <span className="text-primary">{step}</span> {language === 'de' ? 'VON' : 'OF'} <span className="text-primary">3</span>
-             </p>
-             <h1 className="text-3xl font-black tracking-tighter text-slate-900 dark:text-neutral-100 font-heading leading-tight">
-                {step === 1 && (language === 'de' ? "Willkommen!" : "Welcome!")}
-                {step === 2 && (language === 'de' ? "Sicherheit" : "Security")}
-                {step === 3 && (language === 'de' ? "Über dich" : "About You")}
-             </h1>
-          </div>
-          <p className="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Connect. Explore. Live.</p>
-        </motion.div>
-
+    <AuthShell language={language} step={step} title={language === 'de' ? (step === 1 ? 'Dein nächstes Erlebnis beginnt hier.' : step === 2 ? 'Ein sicheres Passwort für dich.' : 'Lass uns dich kennenlernen.') : (step === 1 ? 'Your next experience starts here.' : step === 2 ? 'Choose a secure password.' : 'Tell us about yourself.')} description={language === 'de' ? (step === 1 ? 'Erstelle dein Konto und entdecke, was du gemeinsam erleben kannst.' : step === 2 ? 'Damit dein Konto gut geschützt ist.' : 'Nur noch ein Schritt bis zu deinem Activa-Konto.') : (step === 1 ? 'Create your account and discover things to do together.' : step === 2 ? 'Keep your account protected.' : 'One more step to your Activa account.')} >
         {/* Form */}
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-8">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-6">
             <AnimatePresence mode="wait">
               {step === 1 && (
-                <motion.div key="step1" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-8">
+                <motion.div key="step1" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6">
                   <FormField
                     control={form.control}
                     name="email"
                     render={({ field }) => (
                       <FormItem className="space-y-1">
-                        <FormLabel className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">{language === 'de' ? 'E-Mail Adresse' : 'Email Address'}</FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Mail className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
-                            <Input 
-                              placeholder="your@email.com" 
+                        <FormLabel className="text-sm font-medium text-muted-foreground px-1">{language === 'de' ? 'E-Mail Adresse' : 'Email Address'}</FormLabel>
+                        <div className="relative group">
+                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary transition-colors z-10" />
+                            <FormControl><Input
+                              type="email" placeholder="name@example.com"
                               autoComplete="email"
                               {...field} 
-                              className="h-16 pl-16 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm tracking-wider shadow-none" 
-                            />
+                              className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-4"
+                            /></FormControl>
                           </div>
-                        </FormControl>
-                        <FormMessage className="text-[10px] font-bold text-rose-500 px-1 break-words max-w-full" />
+                        <FormMessage className="text-xs font-bold text-rose-500 px-1 break-words max-w-full" />
                       </FormItem>
                     )}
                   />
 
                   {/* 4 Legal Checkboxes in Step 1 */}
-                  <div className="space-y-4 px-2 my-4">
+                  <div className="space-y-4 my-4">
                     <FormField
                       control={form.control}
                       name="termsAccepted"
@@ -545,10 +517,10 @@ function SignupPageContent() {
                               id="signup-terms"
                               checked={field.value} 
                               onChange={field.onChange} 
-                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0" 
+                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0"
                             />
                           </FormControl>
-                          <FormLabel htmlFor="signup-terms" className="text-[11px] font-bold text-slate-700 dark:text-slate-300 select-none cursor-pointer flex-1 min-w-0">
+                          <FormLabel htmlFor="signup-terms" className="text-sm font-medium leading-relaxed text-foreground select-none cursor-pointer flex-1 min-w-0">
                              {language === 'de' ? 'Ich akzeptiere die' : 'I agree to the'}{' '}
                              <button 
                                type="button"
@@ -573,10 +545,10 @@ function SignupPageContent() {
                               id="signup-useterms"
                               checked={field.value} 
                               onChange={field.onChange} 
-                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0" 
+                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0"
                             />
                           </FormControl>
-                          <FormLabel htmlFor="signup-useterms" className="text-[11px] font-bold text-slate-700 dark:text-slate-300 select-none cursor-pointer flex-1 min-w-0">
+                          <FormLabel htmlFor="signup-useterms" className="text-sm font-medium leading-relaxed text-foreground select-none cursor-pointer flex-1 min-w-0">
                              {language === 'de' ? 'Ich akzeptiere die' : 'I agree to the'}{' '}
                              <button 
                                type="button"
@@ -601,10 +573,10 @@ function SignupPageContent() {
                               id="signup-privacy"
                               checked={field.value} 
                               onChange={field.onChange} 
-                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0" 
+                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0"
                             />
                           </FormControl>
-                          <FormLabel htmlFor="signup-privacy" className="text-[11px] font-bold text-slate-700 dark:text-slate-300 select-none cursor-pointer flex-1 min-w-0">
+                          <FormLabel htmlFor="signup-privacy" className="text-sm font-medium leading-relaxed text-foreground select-none cursor-pointer flex-1 min-w-0">
                              {language === 'de' ? 'Ich akzeptiere die' : 'I agree to the'}{' '}
                              <button 
                                type="button"
@@ -629,10 +601,10 @@ function SignupPageContent() {
                               id="signup-cookies"
                               checked={field.value} 
                               onChange={field.onChange} 
-                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0" 
+                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0"
                             />
                           </FormControl>
-                          <FormLabel htmlFor="signup-cookies" className="text-[11px] font-bold text-slate-700 dark:text-slate-300 select-none cursor-pointer flex-1 min-w-0">
+                          <FormLabel htmlFor="signup-cookies" className="text-sm font-medium leading-relaxed text-foreground select-none cursor-pointer flex-1 min-w-0">
                              {language === 'de' ? 'Ich akzeptiere die' : 'I agree to the'}{' '}
                              <button 
                                type="button"
@@ -657,10 +629,10 @@ function SignupPageContent() {
                               id="signup-marketing-consent"
                               checked={!!field.value} 
                               onChange={field.onChange} 
-                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0" 
+                              className="w-5 h-5 rounded border-none bg-zinc-200 checked:bg-primary cursor-pointer shrink-0"
                             />
                           </FormControl>
-                          <FormLabel htmlFor="signup-marketing-consent" className="text-[11px] font-bold text-slate-700 dark:text-slate-300 select-none cursor-pointer leading-tight flex-1 min-w-0">
+                          <FormLabel htmlFor="signup-marketing-consent" className="text-sm font-medium leading-relaxed text-foreground select-none cursor-pointer leading-tight flex-1 min-w-0">
                             {language === 'de' 
                               ? 'Ich möchte Tipps, Empfehlungen, Neuigkeiten und Angebote von Activa per E-Mail erhalten.'
                               : 'I would like to receive tips, recommendations, news, and offers from Activa via email.'}
@@ -674,18 +646,18 @@ function SignupPageContent() {
                     <Button 
                       type="button" 
                       onClick={handleStep1Next}
-                      className="w-full h-14 text-base font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest !shadow-none !border-none" 
+                      className="w-full h-12 text-base font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal !shadow-none border-0"
                       disabled={!emailValue.includes('@') || !termsAcceptedValue || !useTermsAcceptedValue || !privacyAcceptedValue || !cookiesAcceptedValue}
                     >
-                      {language === 'de' ? 'WEITER' : 'CONTINUE'}
+                      {language === 'de' ? 'Weiter' : 'Continue'}
                     </Button>
                   </div>
 
                   {/* Separator */}
                   <div className="w-full flex items-center gap-4 my-6">
-                    <div className="flex-1 h-[1px] bg-slate-100 dark:bg-neutral-900" />
-                    <span className="text-[10px] font-black text-slate-400 dark:text-slate-600 uppercase tracking-widest">{language === 'de' ? 'Oder' : 'Or'}</span>
-                    <div className="flex-1 h-[1px] bg-slate-100 dark:bg-neutral-900" />
+                    <div className="flex-1 h-[1px] bg-border" />
+                    <span className="text-xs font-semibold text-muted-foreground tracking-normal">{language === 'de' ? 'Oder' : 'Or'}</span>
+                    <div className="flex-1 h-[1px] bg-border" />
                   </div>
 
                   {/* Socials */}
@@ -695,7 +667,7 @@ function SignupPageContent() {
                       variant="outline" 
                       onClick={handleAppleSignIn}
                       disabled={isLoading || !termsAcceptedValue || !useTermsAcceptedValue || !privacyAcceptedValue || !cookiesAcceptedValue}
-                      className="h-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 text-slate-900 dark:text-white font-black text-[11px] uppercase tracking-widest hover:bg-zinc-200 dark:hover:bg-neutral-800 transition-all shadow-none flex items-center justify-center disabled:opacity-50"
+                      className="h-12 rounded-xl border border-border bg-muted/50 text-foreground font-semibold text-sm tracking-normal hover:bg-accent transition-all shadow-none flex items-center justify-center disabled:opacity-50"
                     >
                       <svg className="w-4 h-4 mr-2 shrink-0" viewBox="0 0 384 512">
                         <path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
@@ -707,7 +679,7 @@ function SignupPageContent() {
                       variant="outline" 
                       onClick={handleGoogleSignIn}
                       disabled={isLoading || !termsAcceptedValue || !useTermsAcceptedValue || !privacyAcceptedValue || !cookiesAcceptedValue}
-                      className="h-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 text-slate-900 dark:text-white font-black text-[11px] uppercase tracking-widest hover:bg-zinc-200 dark:hover:bg-neutral-800 transition-all shadow-none flex items-center justify-center disabled:opacity-50"
+                      className="h-12 rounded-xl border border-border bg-muted/50 text-foreground font-semibold text-sm tracking-normal hover:bg-accent transition-all shadow-none flex items-center justify-center disabled:opacity-50"
                     >
                       <svg className="w-4 h-4 mr-2 shrink-0" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -728,16 +700,18 @@ function SignupPageContent() {
                     name="password"
                     render={({ field }) => (
                       <FormItem className="space-y-1">
-                        <FormLabel className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">{language === 'de' ? 'Passwort wählen' : 'Choose Password'}</FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Lock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
-                            <Input type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="••••••••" {...field} className="h-16 pl-16 pr-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm shadow-none" />
-                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors shrink-0 z-10" aria-label={showPassword ? (language === 'de' ? 'Passwort ausblenden' : 'Hide password') : (language === 'de' ? 'Passwort anzeigen' : 'Show password')}>
+                        <FormLabel className="text-sm font-medium text-muted-foreground px-1">{language === 'de' ? 'Passwort wählen' : 'Choose Password'}</FormLabel>
+                        <div className="relative group">
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
+                            <FormControl><Input type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="••••••••" {...field} className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-12" /></FormControl>
+                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={showPassword ? (language === 'de' ? 'Passwort ausblenden' : 'Hide password') : (language === 'de' ? 'Passwort anzeigen' : 'Show password')}>
                               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                             </button>
                           </div>
-                        </FormControl>
+                        <FormDescription className="pt-1 text-xs leading-relaxed text-muted-foreground">
+                          {language === 'de' ? '8–32 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.' : '8–32 characters with uppercase and lowercase letters, a number and a special character.'}
+                        </FormDescription>
+                        <FormMessage className="text-xs text-destructive" />
                       </FormItem>
                     )}
                   />
@@ -754,23 +728,22 @@ function SignupPageContent() {
                     name="confirmPassword"
                     render={({ field }) => (
                       <FormItem className="space-y-1">
-                        <FormLabel className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">{language === 'de' ? 'Bestätigen' : 'Confirm'}</FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Lock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
-                            <Input type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" placeholder="••••••••" {...field} className="h-16 pl-16 pr-14 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm shadow-none" />
-                            <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors shrink-0 z-10" aria-label={showConfirmPassword ? (language === 'de' ? 'Passwort ausblenden' : 'Hide password') : (language === 'de' ? 'Passwort anzeigen' : 'Show password')}>
+                        <FormLabel className="text-sm font-medium text-muted-foreground px-1">{language === 'de' ? 'Bestätigen' : 'Confirm'}</FormLabel>
+                        <div className="relative group">
+                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
+                            <FormControl><Input type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" placeholder="••••••••" {...field} className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-12" /></FormControl>
+                            <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={showConfirmPassword ? (language === 'de' ? 'Passwort ausblenden' : 'Hide password') : (language === 'de' ? 'Passwort anzeigen' : 'Show password')}>
                               {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                             </button>
                           </div>
-                        </FormControl>
+                        <FormMessage className="text-xs text-destructive" />
                       </FormItem>
                     )}
                   />
 
                   <div className="pt-4 flex gap-4">
-                    <Button type="button" variant="ghost" onClick={() => setStep(1)} className="flex-1 h-14 rounded-full font-black text-slate-400 uppercase tracking-widest text-[11px]">{language === 'de' ? 'ZURÜCK' : 'BACK'}</Button>
-                    <Button type="button" onClick={handleStep2Next} className="flex-[2] h-14 rounded-full font-black uppercase tracking-widest" disabled={!validation.hasLength || !validation.hasUpper || !validation.hasLower || !validation.hasNumber || !validation.hasSpecial || !passwordsMatch}>{language === 'de' ? 'WEITER' : 'CONTINUE'}</Button>
+                    <Button type="button" variant="ghost" onClick={() => setStep(1)} className="flex-1 h-12 rounded-xl font-semibold text-slate-400 tracking-normal text-sm">{language === 'de' ? 'Zurück' : 'Back'}</Button>
+                    <Button type="button" onClick={handleStep2Next} className="flex-[2] h-12 rounded-xl font-semibold tracking-normal" disabled={!validation.hasLength || !validation.hasUpper || !validation.hasLower || !validation.hasNumber || !validation.hasSpecial || !passwordsMatch}>{language === 'de' ? 'Weiter' : 'Continue'}</Button>
                   </div>
                 </motion.div>
               )}
@@ -782,13 +755,12 @@ function SignupPageContent() {
                     name="fullName"
                     render={({ field }) => (
                       <FormItem className="space-y-1">
-                        <FormLabel className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">{language === 'de' ? 'Vollständiger Name' : 'Full Name'}</FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <User className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
-                            <Input placeholder={language === 'de' ? 'Max Mustermann' : 'John Doe'} autoComplete="name" {...field} className="h-16 pl-16 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm shadow-none" />
+                        <FormLabel className="text-sm font-medium text-muted-foreground px-1">{language === 'de' ? 'Vollständiger Name' : 'Full Name'}</FormLabel>
+                        <div className="relative group">
+                            <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
+                            <FormControl><Input placeholder={language === 'de' ? 'Max Mustermann' : 'John Doe'} autoComplete="name" {...field} className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-4" /></FormControl>
                           </div>
-                        </FormControl>
+                        <FormMessage className="text-xs text-destructive" />
                       </FormItem>
                     )}
                   />
@@ -797,35 +769,35 @@ function SignupPageContent() {
                     name="birthday"
                     render={({ field }) => (
                       <FormItem className="space-y-1">
-                        <FormLabel className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">{language === 'de' ? 'Geburtsdatum' : 'Birthday'}</FormLabel>
-                        <FormControl>
-                          <div className="relative group">
-                            <Calendar className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
-                            <Input 
-                              placeholder="DD/MM/YYYY" 
+                        <FormLabel className="text-sm font-medium text-muted-foreground px-1">{language === 'de' ? 'Geburtsdatum' : 'Birthday'}</FormLabel>
+                        <div className="relative group">
+                            <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary z-10" />
+                            <FormControl><Input
+                              inputMode="numeric" placeholder={language === 'de' ? 'TT/MM/JJJJ' : 'DD/MM/YYYY'}
                               autoComplete="bday"
                               {...field} 
                               maxLength={10}
-                              className="h-16 pl-16 rounded-full border-none bg-zinc-100/80 dark:bg-neutral-900/50 focus-visible:ring-1 focus-visible:ring-primary/20 font-bold text-slate-900 dark:text-white placeholder:text-slate-400 transition-all text-base lg:text-sm shadow-none" 
+                              className="h-12 w-full rounded-xl border border-input bg-muted/40 text-base font-medium text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 shadow-none pl-12 pr-4"
                               onChange={(e) => {
                                 let v = e.target.value.replace(/\D/g, '');
                                 if (v.length > 2) v = v.substring(0, 2) + '/' + v.substring(2);
                                 if (v.length > 5) v = v.substring(0, 5) + '/' + v.substring(5, 9);
                                 field.onChange(v);
                               }}
-                            />
+                            /></FormControl>
                           </div>
-                        </FormControl>
+                        <FormDescription className="pt-1 text-xs text-muted-foreground">{language === 'de' ? 'Activa ist ab 16 Jahren.' : 'Activa is for ages 16 and up.'}</FormDescription>
+                        <FormMessage className="text-xs text-destructive" />
                       </FormItem>
                     )}
                   />
                   <div className="pt-4 flex gap-4">
-                    <Button type="button" variant="ghost" onClick={() => setStep(2)} className="flex-1 h-14 rounded-full font-black text-slate-400 uppercase tracking-widest text-[11px]">{language === 'de' ? 'ZURÜCK' : 'BACK'}</Button>
-                    <Button type="submit" className="flex-[2] h-14 rounded-full font-black uppercase tracking-widest" disabled={form.formState.isSubmitting || fullNameValue.length < 2 || birthdayValue.length !== 10}>
-                      {form.formState.isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : (language === 'de' ? "KONTO ERSTELLEN" : "CREATE ACCOUNT")}
+                    <Button type="button" variant="ghost" onClick={() => setStep(2)} className="flex-1 h-12 rounded-xl font-semibold text-slate-400 tracking-normal text-sm">{language === 'de' ? 'Zurück' : 'Back'}</Button>
+                    <Button type="submit" className="flex-[2] h-12 rounded-xl font-semibold tracking-normal" disabled={form.formState.isSubmitting || fullNameValue.length < 2 || birthdayValue.length !== 10}>
+                      {form.formState.isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : (language === 'de' ? "Konto erstellen" : "Create account")}
                     </Button>
                   </div>
-                  {submitError && <p className="text-[10px] font-black text-rose-500 text-center uppercase tracking-widest">{submitError}</p>}
+                  {submitError && <p className="text-xs font-semibold text-rose-500 text-center tracking-normal">{submitError}</p>}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -882,23 +854,22 @@ function SignupPageContent() {
         </LegalDialog>
 
         {/* Footer */}
-        <div className="mt-16 text-center">
-          <p className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest">
+        <div className="mt-8 text-center">
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 tracking-normal">
             {language === 'de' ? 'Schon ein Konto?' : 'Already have an account?'} 
             <button 
               onClick={() => {
                 
                 router.push('/login');
               }}
-              className="text-primary ml-2 hover:underline underline-offset-4 font-black"
+              className="text-primary ml-2 hover:underline underline-offset-4 font-semibold"
             >
               {language === 'de' ? 'Einloggen' : 'Sign in'}
             </button>
           </p>
         </div>
 
-      </div>
-    </main>
+    </AuthShell>
   );
 }
 
@@ -924,18 +895,18 @@ function LegalDialog({
 }: LegalDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-2xl flex-col overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white p-0 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
+      <DialogContent className="flex max-h-[85dvh] w-[calc(100vw-2rem)] max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white p-0 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
         <div className="shrink-0 border-b border-slate-200 px-6 py-5 dark:border-white/10">
           <DialogHeader className="text-left">
             <div className="flex items-center gap-3 mb-1">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                 {icon}
               </div>
-              <DialogTitle className="text-xl font-black uppercase tracking-tight text-slate-900 dark:text-white">
+              <DialogTitle className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
                 {title}
               </DialogTitle>
             </div>
-            <DialogDescription className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
+            <DialogDescription className="text-xs font-semibold text-slate-400 dark:text-slate-500 tracking-normal mt-0.5">
               {subtitle}
             </DialogDescription>
           </DialogHeader>
@@ -951,7 +922,7 @@ function LegalDialog({
           <Button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="w-full h-12 rounded-full font-black uppercase tracking-widest transition-all"
+            className="w-full h-12 rounded-xl font-semibold tracking-normal transition-all"
           >
             {closeText}
           </Button>

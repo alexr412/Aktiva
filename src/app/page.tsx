@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocationNoticeOpen } from '@/components/common/LocationGate';
+
 import { DesktopNav } from '@/components/desktop-nav';
 import { AppHeader } from '@/components/app-header';
 import { DesktopSearchBar } from '@/components/search/DesktopSearchBar';
@@ -182,7 +184,8 @@ function HomeContent() {
       };
     }
   }, [scrollTriggerId, isOpenRoomsMode]);
-  const { gateState, isLocating, position, requestLocation } = useLocation();
+  const { gateState, isLocating, position } = useLocation();
+  const locationNoticeOpen = useLocationNoticeOpen();
   const { planningState, exitPlanningMode } = usePlanningMode();
   const manualDestination = planningState.isPlanning ? planningState.destination : null;
   const userLocation = useMemo(() => {
@@ -1381,12 +1384,6 @@ function HomeContent() {
 
 
 
-  useEffect(() => {
-    if (user) {
-      requestLocation({ interactive: false });
-    }
-  }, [requestLocation, user]);
-
   const handleCategoryChange = (categoryId: string[], tabId: string) => {
     debugLog('feed', 'handleCategoryChange tapped:', { categoryId, tabId });
     setIsOpenRoomsMode(false);
@@ -1949,6 +1946,7 @@ function HomeContent() {
     }
 
     if (feedState === 'location_unavailable') {
+      if (locationNoticeOpen) return null;
       return (
         <div className="flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto my-12" role="alert">
           <div className="bg-amber-50 dark:bg-amber-950/20 p-4 rounded-full mb-4">

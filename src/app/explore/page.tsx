@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocationNoticeOpen } from '@/components/common/LocationGate';
+
 import { useState, useEffect, useMemo } from 'react';
 import { motion, useAnimation, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -52,6 +54,7 @@ export default function ExplorePage() {
     const animationControls = useAnimation();
     
     const { gateState, isLocating, position, requestLocation } = useLocation();
+    const locationNoticeOpen = useLocationNoticeOpen();
     const userLocation = useMemo(() => {
       const destination = planningState.isPlanning ? planningState.destination : null;
       if (destination && Number.isFinite(destination.lat) && Number.isFinite(destination.lng)) return { lat: destination.lat, lng: destination.lng };
@@ -405,7 +408,7 @@ export default function ExplorePage() {
                           </div>
                         )}
                         {!userLocation ? (
-                            isLocationLoading ? (
+                            locationNoticeOpen ? null : isLocationLoading ? (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                                     <div className="relative w-12 h-12 animate-pulse">
                                         <Image src="/assets/logo-heart.png" alt="Activa" fill sizes="48px" className="object-contain" />

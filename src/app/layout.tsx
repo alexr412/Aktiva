@@ -113,6 +113,7 @@ export default function RootLayout({
             <AppSplashScreen />
             <LocationProvider>
               <PlanningModeProvider>
+                <LocationGate>
                 <AppBootstrapGate>
                   <FriendRadarProvider>
                     <FavoritesProvider>
@@ -137,7 +138,7 @@ export default function RootLayout({
                     </FavoritesProvider>
                   </FriendRadarProvider>
                 </AppBootstrapGate>
-                <LocationGate />
+                </LocationGate>
               </PlanningModeProvider>
             </LocationProvider>
             </PlaceFeedPolicyProvider>

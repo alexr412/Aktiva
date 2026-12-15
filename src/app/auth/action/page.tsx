@@ -5,8 +5,9 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { PasswordResetUI } from '@/components/auth/password-reset-ui';
 import { verifyEmailCode, recoverEmailCode } from '@/lib/firebase/auth';
 import { useLanguage } from '@/hooks/use-language';
-import { MapPin, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import Image from 'next/image';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 
@@ -82,20 +83,7 @@ function AuthActionContent() {
   // 2. Modus: verifyEmail oder recoverEmail
   if (mode === 'verifyEmail' || mode === 'recoverEmail') {
     return (
-      <main className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-950 flex flex-col items-center justify-start sm:justify-center px-4 py-8 sm:py-12 antialiased overflow-y-auto">
-        <div className="w-full max-w-[400px] flex flex-col items-center my-auto">
-          {/* Logo Section */}
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8 text-center"
-          >
-            <div className="flex items-center justify-center gap-2 mb-3">
-              <MapPin className="w-9 h-9 sm:w-10 sm:h-10 text-primary" />
-              <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">activa<span className="text-primary">.</span></h1>
-            </div>
-            <p className="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Connect. Explore. Live.</p>
-          </motion.div>
+      <AuthShell language={language} title={language === 'de' ? 'Dein Activa-Konto.' : 'Your Activa account.'}>
 
           {verifyState === 'loading' && (
             <div className="text-center py-10 space-y-4">
@@ -118,7 +106,7 @@ function AuthActionContent() {
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
                   {mode === 'verifyEmail' 
                     ? (language === 'de' ? 'E-Mail verifiziert' : 'Email Verified')
                     : (language === 'de' ? 'E-Mail wiederhergestellt' : 'Email Recovered')}
@@ -138,7 +126,7 @@ function AuthActionContent() {
               <Button
                 type="button"
                 onClick={() => router.push('/login?verification=success')}
-                className="w-full h-14 text-sm font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest bg-primary text-white hover:bg-primary/90 shadow-none border-none"
+                className="w-full h-12 text-sm font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal bg-primary text-white hover:bg-primary/90 shadow-none border border-transparent"
               >
                 {language === 'de' ? 'Zum Login' : 'Go to Login'}
               </Button>
@@ -155,7 +143,7 @@ function AuthActionContent() {
                 <AlertCircle className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
                   {language === 'de' ? 'Link nicht mehr gültig' : 'Link no longer valid'}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
@@ -167,32 +155,19 @@ function AuthActionContent() {
               <Button
                 type="button"
                 onClick={() => router.push('/login')}
-                className="w-full h-14 text-sm font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest bg-primary text-white hover:bg-primary/90 shadow-none border-none"
+                className="w-full h-12 text-sm font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal bg-primary text-white hover:bg-primary/90 shadow-none border border-transparent"
               >
                 {language === 'de' ? 'Zum Login' : 'Go to Login'}
               </Button>
             </motion.div>
           )}
-        </div>
-      </main>
+      </AuthShell>
     );
   }
 
   // 3. Unbekannter oder fehlender mode
   return (
-    <main className="flex-1 min-h-0 w-full bg-white dark:bg-neutral-950 flex flex-col items-center justify-start sm:justify-center px-4 py-8 sm:py-12 antialiased overflow-y-auto">
-      <div className="w-full max-w-[400px] flex flex-col items-center my-auto">
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 text-center"
-        >
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <MapPin className="w-9 h-9 sm:w-10 sm:h-10 text-primary" />
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">activa<span className="text-primary">.</span></h1>
-          </div>
-          <p className="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px]">Connect. Explore. Live.</p>
-        </motion.div>
+    <AuthShell language={language} title={language === 'de' ? 'Dein Activa-Konto.' : 'Your Activa account.'}>
 
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
@@ -203,7 +178,7 @@ function AuthActionContent() {
             <AlertCircle className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
               {language === 'de' ? 'Link nicht gültig' : 'Link not valid'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 font-medium leading-relaxed">
@@ -215,12 +190,11 @@ function AuthActionContent() {
           <Button
             type="button"
             onClick={() => router.push('/login')}
-            className="w-full h-14 text-sm font-black rounded-full transition-all active:scale-[0.98] uppercase tracking-widest bg-primary text-white hover:bg-primary/90 shadow-none border-none"
+            className="w-full h-12 text-sm font-semibold rounded-xl transition-all active:scale-[0.98] tracking-normal bg-primary text-white hover:bg-primary/90 shadow-none border border-transparent"
           >
             {language === 'de' ? 'Zum Login' : 'Go to Login'}
           </Button>
         </motion.div>
-      </div>
-    </main>
+      </AuthShell>
   );
 }
