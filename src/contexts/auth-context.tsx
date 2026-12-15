@@ -378,7 +378,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [dbProfile, simulatedRole]);
 
-  const publicRoutes = ['/login', '/signup', '/terms', '/privacy', '/imprint', '/licenses', '/accessibility', '/cancellation'];
+  const publicRoutes = ['/login', '/signup', '/reset-password', '/auth/action', '/terms', '/privacy', '/imprint', '/licenses', '/accessibility', '/cancellation'];
   const isPublicInviteRoute = pathname ? (
     /^\/activities\/[^/]+\/invite$/.test(pathname) ||
     /^\/activity\/[^/]+\/invite$/.test(pathname)

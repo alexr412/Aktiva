@@ -22,7 +22,7 @@
     "test:location": "npx tsx src/contexts/location-context.test.ts",
     "test:communication": "npx tsx src/lib/communication.test.ts",
     "test:referral": "npx tsx src/lib/referral.test.ts",
-    "test:reset-password": "npx tsx src/lib/firebase/reset-password.test.ts",
+    "test:reset-password": "node --import tsx --test src/lib/firebase/reset-password.test.ts src/contexts/auth-route-access.test.ts",
     "test:address": "npx tsx src/components/activa/place-details-address.test.ts",
     "test:optimistic-chat": "npx tsx src/app/chat/optimistic-chat.test.ts",
     "test:chat-feed": "node --import tsx --test src/lib/chat-feed-agenda.test.ts src/lib/chat-activity-metadata.test.ts src/lib/feed-sort.test.ts src/lib/feed-category-visibility.test.ts && node scripts/test-chat-feed-sync.cjs",
