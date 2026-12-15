@@ -43,6 +43,7 @@ import { MapResultPanel } from './map-result-panel';
 import { MapResultSheet } from './map-result-sheet';
 import { AlertTriangle, MapPin, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DEFAULT_MAP_STYLE_URL, getClusterLabelFontStack, prepareMapStyle } from './map-style';
 
 export type MapStatus = 'loading' | 'ready' | 'error';
 
@@ -235,13 +236,18 @@ export function ActivaMap({
     const container = mapContainerRef.current;
 
     // Resolve Style URL: use NEXT_PUBLIC_MAP_STYLE_URL if configured, otherwise fallback to OpenFreeMap Positron
-    const fallbackStyleUrl = 'https://tiles.openfreemap.org/styles/positron';
+    const fallbackStyleUrl = DEFAULT_MAP_STYLE_URL;
     const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL || fallbackStyleUrl;
 
     let map: maplibregl.Map | null = null;
     let resizeFrame: number | null = null;
     let isReady = false;
     let hasRetriedDefaultStyle = false;
+    let activeStyleUrl = styleUrl;
+    const styleOptions = {
+      diff: false,
+      transformStyle: (_previous: maplibregl.StyleSpecification | undefined, next: maplibregl.StyleSpecification) => prepareMapStyle(next),
+    };
 
     // ResizeObserver for responsive container resizing with requestAnimationFrame debouncing
     const observer = new ResizeObserver(() => {
@@ -266,6 +272,7 @@ export function ActivaMap({
       map = new maplibregl.Map({
         container: container,
         style: styleUrl,
+        transformStyle: styleOptions.transformStyle,
         center: effectiveCenter,
         zoom: 13,
         attributionControl: false,
@@ -291,6 +298,7 @@ export function ActivaMap({
       map.on('load', () => {
         const activeMap = map;
         if (!activeMap) return;
+        const clusterLabelFonts = getClusterLabelFontStack(activeMap.getStyle());
         applySoftPastelBasemapStyle(activeMap);
         neutralizeBrokenRoadShieldLayers(activeMap);
         isReady = true;
@@ -418,7 +426,7 @@ export function ActivaMap({
           filter: ['has', 'point_count'],
           layout: {
             'text-field': '{point_count_abbreviated}',
-            'text-font': ['Noto Sans Regular', 'Open Sans Regular', 'Arial Unicode MS Regular'],
+            'text-font': clusterLabelFonts,
             'text-size': 12,
           },
           paint: {
@@ -463,7 +471,7 @@ export function ActivaMap({
           filter: ['has', 'point_count'],
           layout: {
             'text-field': '{point_count_abbreviated}',
-            'text-font': ['Noto Sans Regular', 'Open Sans Regular', 'Arial Unicode MS Regular'],
+            'text-font': clusterLabelFonts,
             'text-size': 12,
           },
           paint: {
@@ -592,11 +600,24 @@ export function ActivaMap({
           console.warn('[ActivaMap] Non-fatal runtime map event:', e.error?.message || e);
           return;
         }
-        const status = (e.error as Error & { status?: number })?.status;
-        if (!hasRetriedDefaultStyle && styleUrl !== fallbackStyleUrl && (status === 401 || status === 403)) {
+        const requestError = e.error as Error & { status?: number; url?: string };
+        const status = requestError?.status;
+        const failedStyleRequest = requestError?.url === activeStyleUrl;
+        if (!hasRetriedDefaultStyle && styleUrl !== fallbackStyleUrl
+          && (failedStyleRequest || status === 401 || status === 403)) {
           hasRetriedDefaultStyle = true;
-          map?.setStyle(fallbackStyleUrl);
+          activeStyleUrl = fallbackStyleUrl;
+          // A failed style never emits style.load. Clear it without a transform first,
+          // otherwise MapLibre defers the replacement forever while waiting for it.
+          map?.setStyle(null, { diff: false, transformStyle: undefined });
+          map?.setStyle(fallbackStyleUrl, styleOptions);
           return;
+        }
+        if (failedStyleRequest) {
+          setMapStatus('error');
+          setMapError(languageRef.current === 'de'
+            ? 'Die Karte konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.'
+            : 'The map could not be loaded. Check your connection and try again.');
         }
         console.error('[ActivaMap] Map load error:', e.error?.message || e);
       });
