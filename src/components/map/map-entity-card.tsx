@@ -4,10 +4,12 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { X, MapPin, Calendar, Users, Star, Share2, Navigation, Heart, ChevronRight, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SpotCover } from '@/components/activa/spot-cover';
+import { getSpotIllustrationArtwork } from '@/components/activa/spot-illustration-artwork';
 import type { Place, Activity } from '@/lib/types';
 import type { NearbyFriend } from '@/hooks/use-friend-radar';
 import type { SelectedMapEntity } from './map-types';
-import { formatPlaceDistance, getPlaceCategoryIconSVG, getActivityJoinState, formatActivityDateTime } from './map-marker-data';
+import { formatPlaceDistance, getActivityJoinState, formatActivityDateTime } from './map-marker-data';
 import { getPrimaryIconData } from '@/lib/tag-config';
 import { formatDistanceBucketText, normalizePrecisionMeters } from '@/lib/radar-types';
 import { cn } from '@/lib/utils';
@@ -58,9 +60,8 @@ export function MapEntityCard({
 
   if (entity.type === 'place') {
     const place = entity.data as Place;
-    const placeMeta = getPrimaryIconData(place, language);
-    const MetaIcon = placeMeta.icon;
-    const category = placeMeta.label;
+    const artwork = getSpotIllustrationArtwork(place);
+    const category = getPrimaryIconData(place, language).label;
     const name = place.name || (isDe ? 'Unbenannter Ort' : 'Unnamed place');
     const ratingText = typeof place.rating === 'number' && place.rating > 0 ? place.rating.toFixed(1) : null;
     const distText = formatPlaceDistance(place.lat, place.lon ?? (place as any).lng, userLocation, language);
@@ -79,8 +80,9 @@ export function MapEntityCard({
           className
         )}
       >
-        {/* Header Bar */}
-        <div className={cn('relative w-full h-28 overflow-hidden flex items-center justify-center shrink-0', placeMeta.gradientClass)}>
+        <div className="relative h-28 w-full shrink-0 overflow-hidden bg-slate-200 dark:bg-neutral-800">
+          <SpotCover place={place} artwork={artwork} german={isDe} />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" aria-hidden="true" />
           {/* Favorite Button (Left) */}
           <button
             type="button"
@@ -91,7 +93,7 @@ export function MapEntityCard({
             disabled={isFavoriteLoading}
             className={cn(
               'absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all z-20 shadow-md cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-400',
-              isFavorite ? 'bg-rose-500 text-white' : 'bg-black/40 hover:bg-black/60 text-white'
+              isFavorite ? 'bg-rose-500 text-white' : 'bg-black/55 text-white hover:bg-black/75'
             )}
             aria-label={
               isFavorite
@@ -109,17 +111,13 @@ export function MapEntityCard({
               e.stopPropagation();
               onClose();
             }}
-            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-all z-20 shadow-md cursor-pointer focus-visible:ring-2 focus-visible:ring-white/50"
+            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center transition-all z-20 shadow-md cursor-pointer focus-visible:ring-2 focus-visible:ring-white/50"
             aria-label={isDe ? 'Schließen' : 'Close'}
           >
             <X className="w-4 h-4 stroke-[2.5]" />
           </button>
 
-          {/* Center Category Icon */}
-          <MetaIcon className="w-10 h-10 text-white/95 drop-shadow-md" />
-
-          {/* Category Pill */}
-          <div className="absolute bottom-2.5 left-3 bg-white/95 dark:bg-neutral-900/90 text-slate-900 dark:text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full backdrop-blur-sm border border-white/20 shadow-sm">
+          <div className="absolute bottom-2.5 left-3 rounded-lg border border-white/20 bg-[#102526]/85 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
             {category}
           </div>
         </div>
