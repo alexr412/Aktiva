@@ -863,6 +863,10 @@ export const secureRequestPayout = onCall(async (request) => {
     throw new HttpsError("unauthenticated", "Der Nutzer muss eingeloggt sein.");
   }
 
+  if (process.env.ACTIVA_ENABLE_PAYOUT_REQUESTS !== "true") {
+    throw new HttpsError("failed-precondition", "Auszahlungen sind derzeit deaktiviert.");
+  }
+
   const { amount, operationId } = request.data;
   const uid = request.auth.uid;
 

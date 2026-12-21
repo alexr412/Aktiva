@@ -1,16 +1,12 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/hooks/use-language';
 
-import { requestPayout } from '@/lib/firebase/firestore';
-import { submitKYCDocument } from '@/lib/firebase/storage';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Wallet, ArrowUpCircle, Info, Loader2, CheckCircle2, History, Banknote, ShieldAlert, Upload, ShieldCheck, Lock, Copy } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { ArrowLeft, Wallet, Loader2, History, Banknote, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TrophyXpPopover } from '@/components/profile/TrophyXpPopover';
 import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
@@ -18,17 +14,11 @@ import { db } from '@/lib/firebase/client';
 import { format } from 'date-fns';
 
 
-const MIN_PAYOUT = 50;
-
 export default function WalletPage() {
     const { user, userProfile, loading: authLoading } = useAuth();
     const language = useLanguage();
     const router = useRouter();
-    const { toast } = useToast();
-
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    
-    const [activeTab, setActiveTab] = useState<'fiat' | 'points'>('fiat');
+    const [activeTab, setActiveTab] = useState<'fiat' | 'points'>('points');
     const [ledgerEntries, setLedgerEntries] = useState<any[]>([]);
     const [loadingLedger, setLoadingLedger] = useState(true);
     const [fiatTransactions, setFiatTransactions] = useState<any[]>([]);
@@ -176,97 +166,12 @@ export default function WalletPage() {
         }
     };
 
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [isUploadingKYC, setIsUploadingKYC] = useState(false);
-    const [showSuccess, setShowSuccess] = useState(false);
-
     const currentBalance = userProfile?.balancesInCents
         ? (userProfile.fiatBalance || 0) / 100
         : (userProfile?.fiatBalance || 0);
     const escrowBalance = userProfile?.balancesInCents
         ? (userProfile.escrowBalance || 0) / 100
         : (userProfile?.escrowBalance || 0);
-    const kycStatus = userProfile?.kycStatus || 'unverified';
-    const canWithdraw = currentBalance >= MIN_PAYOUT && kycStatus === 'verified';
-
-    const handlePayoutRequest = async () => {
-        if (!user || !canWithdraw) return;
-        
-        setIsProcessing(true);
-        try {
-            await requestPayout(user.uid, currentBalance);
-            setShowSuccess(true);
-            toast({
-                title: language === 'de' ? "Auszahlung angefordert!" : "Payout requested!",
-                description: language === 'de' ? "Deine Anfrage wird innerhalb von 3 Werktagen geprüft." : "Your request will be reviewed within 3 business days.",
-            });
-
-        } catch (error: any) {
-            toast({
-                variant: 'destructive',
-                title: language === 'de' ? 'Fehler' : 'Error',
-                description: error.message || (language === 'de' ? 'Die Auszahlung konnte nicht angefordert werden.' : 'The payout could not be requested.'),
-            });
-
-        } finally {
-            setIsProcessing(false);
-        }
-    };
-
-    const handleKYCUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file || !user) return;
-
-        if (file.size > 5 * 1024 * 1024) {
-            toast({ 
-                variant: 'destructive', 
-                title: language === 'de' ? "Datei zu groß" : "File too large", 
-                description: language === 'de' ? "Das Dokument darf maximal 5MB groß sein." : "The document must be 5MB maximum." 
-            });
-            return;
-        }
-
-
-        setIsUploadingKYC(true);
-        try {
-            await submitKYCDocument(user.uid, file);
-            toast({ 
-                title: language === 'de' ? "Dokument hochgeladen" : "Document uploaded", 
-                description: language === 'de' ? "Wir prüfen deine Identität nun." : "We are now verifying your identity." 
-            });
-
-        } catch (err: any) {
-            toast({ 
-                variant: 'destructive', 
-                title: language === 'de' ? "Upload fehlgeschlagen" : "Upload failed", 
-                description: err.message 
-            });
-
-        } finally {
-            setIsUploadingKYC(false);
-        }
-    };
-
-    if (showSuccess) {
-        return (
-            <div className="flex h-full w-full items-center justify-center p-4 bg-emerald-50 dark:bg-neutral-950">
-                <Card className="w-full max-w-md border border-slate-100 dark:border-neutral-800 shadow-2xl rounded-[2.5rem] text-center p-8 bg-white dark:bg-neutral-900">
-                    <div className="mx-auto bg-emerald-100 dark:bg-emerald-950/60 p-4 rounded-full w-fit mb-6">
-                        <CheckCircle2 className="h-12 w-12 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                    <CardTitle className="text-2xl font-black mb-2 text-slate-900 dark:text-white">{language === 'de' ? 'Anfrage erhalten!' : 'Request received!'}</CardTitle>
-                    <CardDescription className="text-base font-medium text-emerald-800 dark:text-emerald-300">
-                        {language === 'de' ? 'Wir überweisen' : 'We will transfer'} <strong>€{currentBalance.toFixed(2)}</strong> {language === 'de' ? 'auf dein hinterlegtes Konto.' : 'to your account.'}
-                    </CardDescription>
-                    <Button onClick={() => router.replace('/profile')} className="mt-8 w-full h-14 rounded-2xl font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl shadow-emerald-100 dark:shadow-none">
-                        {language === 'de' ? 'Zum Profil' : 'Back to Profile'}
-                    </Button>
-
-                </Card>
-            </div>
-        );
-    }
-
     return (
         <div className="flex h-full w-full flex-col bg-slate-50 dark:bg-neutral-950 overflow-y-auto">
             <header className="flex h-16 shrink-0 items-center px-4 bg-white dark:bg-neutral-900 border-b border-slate-100 dark:border-neutral-800 sticky top-0 z-10">
@@ -307,43 +212,6 @@ export default function WalletPage() {
 
                     {activeTab === 'fiat' ? (
                         <>
-                            {/* KYC Indicator Section */}
-                            <div className={cn(
-                                "p-4 rounded-2xl border flex items-center gap-4",
-                                kycStatus === 'verified' ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-100 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-300" :
-                                kycStatus === 'pending' ? "bg-blue-50 dark:bg-blue-950/40 border-blue-100 dark:border-blue-900/50 text-blue-700 dark:text-blue-300" :
-                                "bg-amber-50 dark:bg-amber-950/40 border-amber-100 dark:border-amber-900/50 text-amber-700 dark:text-amber-300"
-                            )}>
-                                <div className={cn(
-                                    "p-2 rounded-xl bg-white dark:bg-neutral-800 shadow-sm",
-                                    kycStatus === 'verified' ? "text-emerald-600 dark:text-emerald-400" :
-                                    kycStatus === 'pending' ? "text-blue-600 dark:text-blue-400" :
-                                    "text-amber-600 dark:text-amber-400"
-                                )}>
-                                    {kycStatus === 'verified' ? <ShieldCheck className="h-5 w-5" /> : 
-                                     kycStatus === 'pending' ? <Loader2 className="h-5 w-5 animate-spin" /> : 
-                                     <ShieldAlert className="h-5 w-5" />}
-                                </div>
-                                <div className="flex-1 text-left">
-                                    <p className="text-[10px] font-black uppercase tracking-widest opacity-70">{language === 'de' ? 'Identitätsstatus' : 'Identity Status'}</p>
-                                    <p className="text-sm font-black uppercase">{kycStatus}</p>
-                                </div>
-
-                                {kycStatus === 'unverified' && (
-                                    <Button 
-                                        variant="ghost" 
-                                        size="sm" 
-                                        onClick={() => fileInputRef.current?.click()}
-                                        disabled={isUploadingKYC}
-                                        className="rounded-xl font-black text-[10px] uppercase bg-white/50 dark:bg-neutral-800/80 dark:text-white hover:bg-white dark:hover:bg-neutral-700"
-                                    >
-                                        {isUploadingKYC ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3 mr-1" />}
-                                        {language === 'de' ? 'Verifizieren' : 'Verify'}
-                                    </Button>
-                                )}
-                                <input type="file" ref={fileInputRef} onChange={handleKYCUpload} className="hidden" accept="image/*,.pdf" />
-                            </div>
-
                             {/* Balance Card */}
                             <div className="bg-slate-900 dark:bg-neutral-900 border border-transparent dark:border-neutral-800 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden text-left w-full">
                                 <div className="relative z-10">
@@ -364,72 +232,12 @@ export default function WalletPage() {
                                         <span className="text-sm font-black text-blue-400">€{escrowBalance.toFixed(2)}</span>
                                     </div>
                                     
-                                    <div className="mt-8 flex gap-2">
-                                        <Button 
-                                            onClick={handlePayoutRequest} 
-                                            disabled={!canWithdraw || isProcessing}
-                                            className={cn(
-                                                "flex-1 h-14 rounded-2xl font-black transition-all shadow-xl",
-                                                canWithdraw 
-                                                    ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-900/20" 
-                                                    : "bg-white/10 text-white/40 cursor-not-allowed border-none"
-                                            )}
-                                        >
-                                            {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowUpCircle className="h-5 w-5 mr-2" />}
-                                            {canWithdraw ? (language === 'de' ? 'Auszahlen' : 'Withdraw') : kycStatus !== 'verified' ? (language === 'de' ? 'KYC erforderlich' : 'KYC Required') : `Minimum: €${MIN_PAYOUT}`}
-                                        </Button>
-                                    </div>
+                                    <p className="mt-6 text-sm text-slate-300">
+                                        {language === 'de' ? 'Auszahlungen und der Ausweis-Upload sind derzeit deaktiviert.' : 'Withdrawals and identity document uploads are currently disabled.'}
+                                    </p>
                                 </div>
                                 <Banknote className="absolute -bottom-6 -right-6 h-40 w-40 text-white/5 rotate-12" />
                             </div>
-
-                            {/* KYC Warning Box */}
-                            {kycStatus !== 'verified' && (
-                                <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-2xl flex items-start gap-3 text-left">
-                                    <ShieldAlert className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
-                                    <div>
-                                        <p className="text-xs font-black text-destructive uppercase tracking-tight">{language === 'de' ? 'Aktion erforderlich' : 'Action Required'}</p>
-                                        <p className="text-[11px] text-destructive/80 font-medium leading-relaxed mt-1">
-                                            {language === 'de' ? 'Aus regulatorischen Gründen ist für die Auszahlung von Fiat-Guthaben eine einmalige Identitätsprüfung (KYC) erforderlich. Bitte lade ein Foto deines Personalausweises hoch.' : 'For regulatory reasons, a one-time identity verification (KYC) is required to withdraw fiat balances. Please upload a photo of your ID.'}
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Modul 16: Escrow Info */}
-                            <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 rounded-3xl p-6 flex items-start gap-4 text-left">
-                                <div className="bg-white dark:bg-neutral-800 p-2 rounded-xl shadow-sm shrink-0">
-                                    <Lock className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                                </div>
-                                <div>
-                                    <h4 className="font-black text-blue-900 dark:text-blue-300 text-sm mb-1">{language === 'de' ? 'Über ausstehende Zahlungen' : 'About pending payments'}</h4>
-                                    <p className="text-xs text-blue-800/70 dark:text-blue-300/70 font-medium leading-relaxed">
-                                        {language === 'de' ? 'Einnahmen aus Ticketverkäufen werden in Treuhand (Escrow) gehalten, bis du die Aktivität erfolgreich abgeschlossen hast. Dies schützt Teilnehmer und sichert faire Rückerstattungen bei Absagen.' : 'Earnings from ticket sales are held in escrow until you have successfully completed the activity. This protects participants and ensures fair refunds in case of cancellations.'}
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Progress to Payout */}
-                            {kycStatus === 'verified' && !canWithdraw && currentBalance > 0 && (
-                                <Card className="border border-slate-100 dark:border-neutral-800 shadow-sm rounded-3xl p-6 bg-white dark:bg-neutral-900 text-left">
-                                    <div className="space-y-4">
-                                        <div className="flex justify-between items-center text-sm font-bold text-slate-600 dark:text-neutral-300">
-                                            <span>{language === 'de' ? 'Auszahlungsziel' : 'Payout Goal'}</span>
-                                            <span>{((currentBalance / MIN_PAYOUT) * 100).toFixed(0)}%</span>
-                                        </div>
-
-                                        <div className="h-3 w-full bg-slate-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                                            <div 
-                                                className="h-full bg-emerald-500 rounded-full transition-all duration-1000" 
-                                                style={{ width: `${(currentBalance / MIN_PAYOUT) * 100}%` }}
-                                            />
-                                        </div>
-                                        <p className="text-[11px] text-slate-400 dark:text-neutral-400 font-medium leading-relaxed">
-                                            {language === 'de' ? `Du kannst dein Guthaben ab einem Betrag von <strong>€${MIN_PAYOUT}.00</strong> anfordern. Sammle weitere Teilnahmen bei deinen Events, um das Ziel zu erreichen.` : `You can request your balance starting from <strong>€${MIN_PAYOUT}.00</strong>. Collect more participations in your events to reach the goal.`}
-                                        </p>
-                                    </div>
-                                </Card>
-                            )}
 
                             {/* Transaction History List */}
                             <div className="space-y-4 pt-4 w-full text-left">

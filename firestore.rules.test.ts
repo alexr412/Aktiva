@@ -1408,10 +1408,13 @@ export async function runFirestoreRulesTests() {
     // 13. Gast kann KYC-Dokument nicht hochladen
     await assertFails(uploadBytes(ref(guestStorage, 'kyc/alice/identity_document.pdf'), validImgBytes, { contentType: 'application/pdf' }));
 
-    // 14. Owner kann gültiges KYC-PDF mit festem Dateinamen (identity_document.pdf) hochladen
-    await assertSucceeds(uploadBytes(ref(aliceStorage, 'kyc/alice/identity_document.pdf'), validImgBytes, { contentType: 'application/pdf' }));
-    // JPEG/PNG/WebP ebenfalls erlaubt für KYC
-    await assertSucceeds(uploadBytes(ref(aliceStorage, 'kyc/alice/identity_document.jpg'), validImgBytes, { contentType: 'image/jpeg' }));
+    // 14. Neue KYC-Uploads sind auch für den Kontoinhaber gesperrt.
+    const identityDocumentPath = 'kyc/alice/identity_document.pdf';
+    await assertFails(uploadBytes(ref(aliceStorage, identityDocumentPath), validImgBytes, { contentType: 'application/pdf' }));
+    await assertFails(uploadBytes(ref(aliceStorage, 'kyc/alice/identity_document.jpg'), validImgBytes, { contentType: 'image/jpeg' }));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await uploadBytes(ref(context.storage(), identityDocumentPath), validImgBytes, { contentType: 'application/pdf' });
+    });
 
     // 15. KYC-Upload mit beliebigem Dateinamen wird blockiert
     await assertFails(uploadBytes(ref(aliceStorage, 'kyc/alice/my_passport.pdf'), validImgBytes, { contentType: 'application/pdf' }));

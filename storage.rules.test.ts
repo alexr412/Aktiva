@@ -49,14 +49,17 @@ export async function runStorageRulesTests() {
       } catch (e) {}
     });
 
-    console.log('Running Test 1: Owner can upload valid KYC document (JPEG, <10MB, allowed filename)...');
+    console.log('Running Test 1: Owner cannot create a new KYC document during launch...');
     const aliceStorage = testEnv.authenticatedContext('alice').storage();
     const aliceRef = ref(aliceStorage, 'kyc/alice/identity_document.jpg');
     const dummyBuffer = Buffer.from('dummy image content');
-    await assertSucceeds(uploadBytes(aliceRef, dummyBuffer, { contentType: 'image/jpeg' }));
+    await assertFails(uploadBytes(aliceRef, dummyBuffer, { contentType: 'image/jpeg' }));
     console.log('✅ Test 1 passed');
 
-    console.log('Running Test 1b: Owner can read own allowed KYC file...');
+    console.log('Running Test 1b: Owner can read an existing KYC file...');
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await uploadBytes(ref(context.storage(), aliceRef.fullPath), dummyBuffer, { contentType: 'image/jpeg' });
+    });
     await assertSucceeds(getBytes(aliceRef));
     console.log('✅ Test 1b passed');
 
@@ -180,7 +183,9 @@ export async function runStorageRulesTests() {
     console.log('Running Test 9: Deny overwrite of existing KYC file (resource == null)...');
     const charlieStorage = testEnv.authenticatedContext('charlie').storage();
     const charlieRef = ref(charlieStorage, 'kyc/charlie/identity_document.jpg');
-    await assertSucceeds(uploadBytes(charlieRef, dummyBuffer, { contentType: 'image/jpeg' }));
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await uploadBytes(ref(context.storage(), charlieRef.fullPath), dummyBuffer, { contentType: 'image/jpeg' });
+    });
     await assertFails(uploadBytes(charlieRef, Buffer.from('overwrite attempt'), { contentType: 'image/jpeg' }));
     console.log('✅ Test 9 passed');
 

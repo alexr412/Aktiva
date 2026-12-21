@@ -616,6 +616,21 @@ async function testSecureRequestPayout() {
     (err: any) => err.name === "HttpsError" && err.code === "unauthenticated"
   );
 
+  const previousPayoutSetting = process.env.ACTIVA_ENABLE_PAYOUT_REQUESTS;
+  delete process.env.ACTIVA_ENABLE_PAYOUT_REQUESTS;
+  mockDbState["users"] = {
+    user1: { kycStatus: "verified", fiatBalance: 10000, escrowBalance: 0, balancesInCents: true }
+  };
+  await assert.rejects(
+    (secureRequestPayout as any)({ amount: 60.0, operationId: "op_disabled" }, { uid: "user1" }),
+    (err: any) => err.name === "HttpsError" && err.code === "failed-precondition" && err.message.includes("deaktiviert")
+  );
+  assert.equal(mockDbState["users"]["user1"].fiatBalance, 10000);
+  assert.deepEqual(mockDbState["payoutRequests"] || {}, {});
+  assert.deepEqual(mockDbState["financial_ledger"] || {}, {});
+  assert.deepEqual(mockDbState["processed_operations"] || {}, {});
+  process.env.ACTIVA_ENABLE_PAYOUT_REQUESTS = "true";
+
   // Test Case B: missing operationId
   await assert.rejects(
     (secureRequestPayout as any)({ amount: 60.0 }, { uid: "user1" }),
@@ -680,6 +695,9 @@ async function testSecureRequestPayout() {
   // Test Case H: idempotency on duplicate operationId
   const dupResult = await (secureRequestPayout as any)({ amount: 60.0, operationId: "op_valid" }, { uid: "user1" });
   assert.deepStrictEqual(dupResult, { success: true, duplicated: true });
+
+  if (previousPayoutSetting === undefined) delete process.env.ACTIVA_ENABLE_PAYOUT_REQUESTS;
+  else process.env.ACTIVA_ENABLE_PAYOUT_REQUESTS = previousPayoutSetting;
 
   console.log("✅ testSecureRequestPayout passed");
 }

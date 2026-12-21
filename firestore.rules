@@ -1070,14 +1070,7 @@ service cloud.firestore {
     }
     
     match /kycRequests/{requestId} {
-      allow create: if isSignedIn() && isUserOnboardedAndActive(request.auth.uid) &&
-        request.resource.data.keys().hasOnly(['userId', 'documentUrl', 'status', 'submittedAt']) &&
-        request.resource.data.userId == request.auth.uid &&
-        request.resource.data.status == 'pending' &&
-        request.resource.data.submittedAt == request.time &&
-        getUserData().get('kycStatus', 'unverified') in ['unverified', 'rejected'] &&
-        request.resource.data.documentUrl is string &&
-        request.resource.data.documentUrl.matches('https://firebasestorage[.]googleapis[.]com/v0/b/[^/]+/o/kyc%2F' + request.auth.uid + '%2Fidentity_document[.](jpg|jpeg|png|webp|pdf)[?].*');
+      allow create: if false; // New identity checks are disabled for launch.
       allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow update: if false; // Cloud Functions owned
       allow delete: if false;

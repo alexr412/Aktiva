@@ -119,7 +119,8 @@ async function run() {
     await assertFails(setDoc(doc(other, 'kycRequests/forged-file'), { ...request, documentUrl: kycUrl.replace('%2Fother%2F', '%2Fhost%2F') }));
     await assertFails(setDoc(doc(other, 'kycRequests/forged-status'), { ...request, status: 'approved' }));
     await assertFails(setDoc(doc(other, 'kycRequests/extra-fields'), { ...request, approved: true }));
-    await assertSucceeds(setDoc(doc(other, 'kycRequests/valid'), request));
+    await assertFails(setDoc(doc(other, 'kycRequests/valid'), request));
+    await database.doc('kycRequests/valid').set({ ...request, submittedAt: admin.firestore.FieldValue.serverTimestamp() });
     const payments = require('../functions/src/payments.ts');
     const storage = app.storage();
     storage.bucket = () => ({ file: () => ({ getMetadata: async () => [{ contentType: 'image/jpeg', size: '100' }] }) });
@@ -128,7 +129,7 @@ async function run() {
     await database.doc('users/other').update({ kycStatus: 'verified' });
     await payments.onKycRequestCreated.run({ data: await database.doc('kycRequests/valid').get() });
     assert.equal((await database.doc('users/other').get()).data().kycStatus, 'verified');
-    console.log('PASS KYC ownership and uploaded path checks; stale triggers cannot reset verified users.');
+    console.log('PASS new KYC requests are blocked; stale triggers cannot reset verified users.');
 
     for (const [id, handler, uid] of [['paid-cancel', payments.secureCancelActivity, 'host'], ['paid-leave', payments.secureLeaveActivity, 'other']]) {
       await database.doc('users/host').update({ escrowBalance: 900 });
