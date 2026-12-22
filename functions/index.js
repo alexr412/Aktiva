@@ -120,6 +120,7 @@ lazyExport('onUserCreated', './lib/users');
 lazyExport('requireSocialEmailVerification', './lib/users');
 lazyExport('verifyEmailStatus', './lib/users');
 lazyExport('checkAndRecordVerificationEmail', './lib/users');
+lazyExport('sendActivaRegistrationEmail', './lib/registration-email');
 lazyExport('cleanupEmptyChats', './lib/users');
 lazyExport('onUserDeleted', './lib/users');
 lazyExport('applyReferralCode', './lib/users');

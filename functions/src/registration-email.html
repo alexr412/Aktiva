@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="{{locale}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{subject}}</title>
+  <style>
+    .mail-hero {
+      max-height: 256px;
+      object-fit: cover;
+      object-position: center 27%;
+    }
+    @media screen and (max-width: 480px) {
+      .mail-gutter { padding: 20px 14px 28px !important; }
+      .mail-brand { padding: 10px 20px 14px !important; }
+      .mail-content { padding: 25px 20px 27px !important; }
+      .mail-title { font-size: 34px !important; }
+      .mail-hero { max-height: 170px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:#87debd;color:#f8f8f5;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;">
+    {{preheader}}
+  </div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#87debd" style="min-height:100vh;background-color:#87debd;background-image:linear-gradient(110deg,#24c799 0%,#afe957 31%,#ffd44e 57%,#ff9950 78%,#fa6781 100%);background-image:radial-gradient(ellipse at 2% 102%,#2a9fb0 0%,transparent 55%),radial-gradient(ellipse at 6% 0%,#24c799 0%,transparent 48%),radial-gradient(ellipse at 102% 100%,#fa6781 0%,transparent 62%),linear-gradient(110deg,#afe957 8%,#ffd44e 57%,#ff9950 94%);">
+    <tr>
+      <td class="mail-gutter" align="center" valign="top" style="padding:42px 24px 36px;">
+        <!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;">
+          <tr>
+            <td class="mail-brand" bgcolor="#171923" style="padding:13px 30px 16px;background:#171923;border-radius:20px 20px 0 0;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td valign="middle">
+                    <img src="https://www.activa-app.com/icon-192.png" width="35" height="35" alt="" style="display:block;border:0;border-radius:8px;">
+                  </td>
+                  <td valign="middle" style="padding-left:8px;color:#f8f8f5;font-size:22px;font-weight:bold;letter-spacing:-0.6px;">Activa</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td bgcolor="#34465c" style="padding:0;background:#34465c;">
+              <img class="mail-hero" src="https://www.activa-app.com/assets/spot-illustrations/modern-v4/park.webp" width="600" alt="" style="display:block;width:100%;height:auto;border:0;">
+            </td>
+          </tr>
+          <tr>
+            <td class="mail-content" bgcolor="#171923" style="padding:32px 38px 34px;background:#171923;border-radius:0 0 20px 20px;">
+              <h1 class="mail-title" style="margin:0 0 13px;color:#f8f8f5;font-size:47px;line-height:1.04;letter-spacing:-1.6px;">{{headline}}</h1>
+              <p style="margin:0 0 23px;color:#d4d7e2;font-size:16px;line-height:1.5;">{{intro}}</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="center" bgcolor="#d0f575" style="background:#d0f575;border-radius:9px;mso-padding-alt:15px 15px;">
+                    <a href="{{verification_url}}" style="display:inline-block;padding:15px;border-radius:9px;color:#171923;font-size:16px;font-weight:bold;line-height:20px;text-decoration:none;mso-padding-alt:0;">{{action}}</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:17px 0 0;color:#b9bdcc;font-size:13px;line-height:1.55;">{{fallbackLead}} <a href="{{verification_url}}" style="color:#f3f5f8;font-weight:bold;text-decoration:underline;white-space:nowrap;">{{fallbackAction}}</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:15px 8px 0;">
+              <p style="margin:0;color:#192225;font-size:13px;line-height:1.55;">{{safety}}</p>
+            </td>
+          </tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

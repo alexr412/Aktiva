@@ -34,6 +34,7 @@ export const ENDPOINT_POLICY_MANIFEST: Record<string, EndpointPolicyManifestEntr
   requireSocialEmailVerification: { name: 'requireSocialEmailVerification', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'D', description: 'Callable for social email verification' },
   verifyEmailStatus: { name: 'verifyEmailStatus', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'D', description: 'Callable for checking email verification status' },
   checkAndRecordVerificationEmail: { name: 'checkAndRecordVerificationEmail', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'D', description: 'Callable for recording verification email' },
+  sendActivaRegistrationEmail: { name: 'sendActivaRegistrationEmail', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'enforced', targetStage: 'D', description: 'Sends branded verification mail only to the authenticated account email' },
   cleanupEmptyChats: { name: 'cleanupEmptyChats', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'D', description: 'Callable for empty chat cleanup' },
   applyReferralCode: { name: 'applyReferralCode', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable for applying referral code' },
   getPublicProfile: { name: 'getPublicProfile', sourceHandlerType: 'callable', deploymentState: 'deployed', clientReferenceState: 'referenced', currentAppCheck: 'implicit_not_enforced', targetStage: 'C', description: 'Callable to fetch user public profile' },
@@ -364,17 +365,18 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
       counts[entry.currentAppCheck]++;
     }
 
-    assert.strictEqual(manifestEntries.length, 79, 'Total inventory count must be exactly 79');
-    assert.strictEqual(counts.enforced, 2, 'Must have exactly 2 enforced handlers (submitSupportTicket, matchContacts)');
+    assert.strictEqual(manifestEntries.length, 80, 'Total inventory count must be exactly 80');
+    assert.strictEqual(counts.enforced, 3, 'Must have exactly 3 enforced handlers');
     assert.strictEqual(counts.explicitly_disabled, 2, 'Must have exactly 2 explicitly_disabled handlers (secureCreateActivity, secureBoostEntity)');
     assert.strictEqual(counts.implicit_not_enforced, 55, 'Must have exactly 55 implicit_not_enforced handlers');
     assert.strictEqual(counts.exempt, 20, 'Must have exactly 20 exempt non-callable handlers');
 
-    // Document & assert that of the 2 enforced handlers, submitSupportTicket is deployed and matchContacts is source_only
+    // The support and registration endpoints are exported, while contact matching is source-only.
     const submitEntry = ENDPOINT_POLICY_MANIFEST['submitSupportTicket'];
     const matchEntry = ENDPOINT_POLICY_MANIFEST['matchContacts'];
     assert.strictEqual(submitEntry.deploymentState, 'deployed', 'submitSupportTicket must be deployed');
     assert.strictEqual(matchEntry.deploymentState, 'source_only', 'matchContacts must be source_only');
+    assert.strictEqual(ENDPOINT_POLICY_MANIFEST['sendActivaRegistrationEmail'].deploymentState, 'deployed');
   });
 
   await t.test('verifies handler type distribution including the preview callable', () => {
@@ -391,8 +393,8 @@ test('TypeScript Compiler API Endpoint Inventory & App Check Policy Parity Test'
       counts[entry.sourceHandlerType]++;
     }
 
-    assert.strictEqual(manifestEntries.length, 79, 'Total inventory count must be exactly 79');
-    assert.strictEqual(counts.callable, 59, 'Must have exactly 59 callable handlers');
+    assert.strictEqual(manifestEntries.length, 80, 'Total inventory count must be exactly 80');
+    assert.strictEqual(counts.callable, 60, 'Must have exactly 60 callable handlers');
     assert.strictEqual(counts.firestore, 12, 'Must have exactly 12 firestore handlers');
     assert.strictEqual(counts.auth, 2, 'Must have exactly 2 auth handlers (onUserCreated, onUserDeleted)');
     assert.strictEqual(counts.scheduler, 5, 'Must have exactly 5 scheduler handlers');

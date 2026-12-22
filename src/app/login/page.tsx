@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/hooks/use-language';
-import { auth, signIn, signOut, sendPasswordReset, signInWithApple, handleSuccessfulSocialLogin, navigatePostLogin } from '@/lib/firebase/auth';
+import { auth, signIn, signOut, sendPasswordReset, signInWithApple, handleSuccessfulSocialLogin, navigatePostLogin, sendRegistrationVerificationEmail } from '@/lib/firebase/auth';
 import { signInWithPopup, signInWithRedirect, GoogleAuthProvider } from 'firebase/auth';
 import { sendEmailVerification, type User } from 'firebase/auth';
 import { debugLog } from '@/lib/debug';
@@ -202,17 +202,7 @@ function LoginPageContent() {
       if (!user.emailVerified) {
         let verificationEmailSent = false;
         try {
-          const { httpsCallable } = await import('firebase/functions');
-          const { functions: clientFunctions } = await import('@/lib/firebase/client');
-          if (clientFunctions) {
-            const checkThrottle = httpsCallable(clientFunctions, 'checkAndRecordVerificationEmail');
-            const res = await checkThrottle();
-            const { allowed } = res.data as { allowed: boolean };
-            if (allowed) {
-              await sendEmailVerification(user);
-              verificationEmailSent = true;
-            }
-          }
+          verificationEmailSent = await sendRegistrationVerificationEmail(user, language, true);
         } catch (verifError: any) {
           console.warn("Could not check/resend email verification link:", verifError);
         }

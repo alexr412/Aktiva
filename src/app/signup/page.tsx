@@ -404,7 +404,8 @@ function SignupPageContent() {
         values.password,
         undefined,
         values.birthday,
-        values.marketingConsent
+        values.marketingConsent,
+        language
       );
 
       // Save legal timestamps to user profile in Firestore

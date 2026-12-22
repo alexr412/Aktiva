@@ -22,7 +22,8 @@ import {
   getAdditionalUserInfo,
   type User,
 } from 'firebase/auth';
-import { auth, db } from './client';
+import { httpsCallable } from 'firebase/functions';
+import { auth, db, functions as clientFunctions } from './client';
 import { doc, getDoc } from 'firebase/firestore';
 import { createUserProfileDocument, getUserProfile, updateUserProfile } from './firestore';
 import { deleteFCMToken } from './messaging';
@@ -30,7 +31,30 @@ import { ACTIVA_APP_URL } from '../app-origin';
 
 export { auth };
 
-export async function signUp(name: string, email: string, password: string, username?: string, birthday?: string, marketingConsent: boolean = false): Promise<User> {
+export async function sendRegistrationVerificationEmail(user: User, language: 'de' | 'en', resend = false): Promise<boolean> {
+  if (process.env.NEXT_PUBLIC_ACTIVA_CUSTOM_REGISTRATION_MAIL === 'true' && clientFunctions) {
+    try {
+      const send = httpsCallable<{ language: 'de' | 'en' }, { status: 'sent' | 'verified' | 'pending' | 'firebase' }>(clientFunctions, 'sendActivaRegistrationEmail');
+      const { data } = await send({ language });
+      if (data.status !== 'firebase') return data.status === 'sent';
+    } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
+      // Only fall back when the branded endpoint could not have sent an email.
+      if (code !== 'functions/not-found' && code !== 'functions/unauthenticated') return false;
+    }
+  }
+
+  if (resend) {
+    if (!clientFunctions) return false;
+    const check = httpsCallable<void, { allowed: boolean }>(clientFunctions, 'checkAndRecordVerificationEmail');
+    if (!(await check()).data.allowed) return false;
+  }
+
+  await sendEmailVerification(user);
+  return true;
+}
+
+export async function signUp(name: string, email: string, password: string, username?: string, birthday?: string, marketingConsent = false, language: 'de' | 'en' = 'de'): Promise<User> {
   if (!auth) throw new Error('Firebase has not been initialized.');
 
   const domain = email.split('@')[1]?.toLowerCase();
@@ -54,7 +78,7 @@ export async function signUp(name: string, email: string, password: string, user
   });
   
   // Initiierung der Email-Verifizierung unmittelbar nach Kontoerstellung
-  await sendEmailVerification(userCredential.user);
+  await sendRegistrationVerificationEmail(userCredential.user, language);
   
   // Create a corresponding user document in Firestore
   await createUserProfileDocument(userCredential.user, { username, birthday }, marketingConsent);
