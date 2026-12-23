@@ -28,6 +28,8 @@ async function reserveDelivery(uid: string): Promise<boolean> {
 export const sendActivaRegistrationEmail = onCall({
   enforceAppCheck: true,
   secrets: [resendApiKey],
+  minInstances: 0,
+  maxInstances: 1,
   timeoutSeconds: 30,
 }, async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in before requesting email verification.');
