@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, User, Bell, Users, Palette, Info, ChevronRight, ChevronDown, Trash2, Loader2, KeyRound, Globe, Ban, Bug, LogOut, Heart, Radar, MapPin, Sparkles, UserCheck, Star, Activity, CheckCircle2, ShieldBan, Scale, MessageSquare } from 'lucide-react';
+import { ArrowLeft, User, Bell, Users, Palette, Info, ChevronRight, ChevronDown, Trash2, Loader2, KeyRound, Globe, Ban, Bug, LogOut, Radar, MapPin, Sparkles, UserCheck, Star, Activity, CheckCircle2, ShieldBan, Scale, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
@@ -377,24 +377,6 @@ export default function SettingsPage() {
             </header>
 
             <div className="p-6 space-y-8 max-w-2xl mx-auto w-full">
-                    {/* Fundraising Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <Heart className="h-5 w-5 text-red-500 fill-red-500" />
-                            <span>{language === 'de' ? 'Community Support' : 'Community Support'}</span>
-
-                        </h2>
-                        <div className="space-y-2">
-                            <button onClick={() => window.open('https://paypal.me/aktiva', '_blank')} className="flex w-full items-center justify-between rounded-lg border-2 border-red-500/20 bg-red-500/5 p-4 text-left transition-colors hover:bg-red-500/10 gap-3">
-                                <div className="flex-1 min-w-0">
-                                    <p className="font-bold text-red-600 truncate">{language === 'de' ? 'Unterstütze Activa' : 'Support Activa'}</p>
-                                    <p className="text-sm text-red-600/70 leading-normal">{language === 'de' ? 'Spende einen kleinen Betrag & erhalte das Supporter-Badge.' : 'Donate a small amount & get the supporter badge.'}</p>
-                                </div>
-                                <ChevronRight className="h-5 w-5 text-red-500 shrink-0" />
-                            </button>
-                        </div>
-                    </div>
-
                     {/* Friends Radar Section */}
                     <div className="space-y-4">
                         <h2 className="flex items-center gap-3">
