@@ -1,12 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import { db } from '@/lib/firebase/client';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 import type { Report, Refund, CreatorApplication } from '@/lib/types';
 import { ACTIVE_REPORT_STATUSES } from '@/lib/types';
-import { canModerateContent, canManagePayments, canApproveCreators } from '@/lib/permissions';
+import { canModerateContent, canManagePayments, canApproveCreators, canManageSupport } from '@/lib/permissions';
+import { countActiveSupportTickets } from '@/lib/firebase/support-tickets';
 
 export interface PayoutRequest {
   id: string;
@@ -26,6 +28,8 @@ interface AdminMetricsContextType {
   pendingRefundsCount: number;
   pendingRefundsAmount: number;
   pendingCreatorAppsCount: number;
+  activeSupportCount: number | null;
+  refreshSupportCount: () => void;
   reportsList: Report[];
   payoutsList: PayoutRequest[];
   refundsList: Refund[];
@@ -41,6 +45,8 @@ const AdminMetricsContext = createContext<AdminMetricsContextType>({
   pendingRefundsCount: 0,
   pendingRefundsAmount: 0,
   pendingCreatorAppsCount: 0,
+  activeSupportCount: null,
+  refreshSupportCount: () => {},
   reportsList: [],
   payoutsList: [],
   refundsList: [],
@@ -53,12 +59,36 @@ export const useAdminMetrics = () => useContext(AdminMetricsContext);
 export function AdminMetricsProvider({ children }: { children: React.ReactNode }) {
   const { userProfile, loading: authLoading } = useAuth();
   const role = userProfile?.role;
+  const uid = userProfile?.uid;
+  const pathname = usePathname();
 
   const [reportsList, setReportsList] = useState<Report[]>([]);
   const [payoutsList, setPayoutsList] = useState<PayoutRequest[]>([]);
   const [refundsList, setRefundsList] = useState<Refund[]>([]);
   const [creatorAppsList, setCreatorAppsList] = useState<CreatorApplication[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [activeSupportCount, setActiveSupportCount] = useState<number | null>(null);
+  const [supportCountVersion, setSupportCountVersion] = useState(0);
+  const refreshSupportCount = useCallback(() => setSupportCountVersion(version => version + 1), []);
+
+  useEffect(() => {
+    if (authLoading || !uid || !canManageSupport(role) || !db) {
+      setActiveSupportCount(null);
+      return;
+    }
+
+    let active = true;
+    countActiveSupportTickets(db)
+      .then(count => { if (active) setActiveSupportCount(count); })
+      .catch(() => { if (active) setActiveSupportCount(null); });
+    return () => { active = false; };
+  }, [authLoading, uid, role, pathname, supportCountVersion]);
+
+  useEffect(() => {
+    if (authLoading || !uid || !canManageSupport(role)) return;
+    window.addEventListener('focus', refreshSupportCount);
+    return () => window.removeEventListener('focus', refreshSupportCount);
+  }, [authLoading, uid, role, refreshSupportCount]);
 
   useEffect(() => {
     if (authLoading || !db) {
@@ -161,6 +191,8 @@ export function AdminMetricsProvider({ children }: { children: React.ReactNode }
         pendingRefundsCount,
         pendingRefundsAmount,
         pendingCreatorAppsCount,
+        activeSupportCount,
+        refreshSupportCount,
         reportsList,
         payoutsList,
         refundsList,

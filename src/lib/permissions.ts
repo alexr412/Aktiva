@@ -34,6 +34,10 @@ export function canManageUsers(role?: string | null): boolean {
   return norm === 'admin' || norm === 'superadmin';
 }
 
+export function canManageSupport(role?: string | null): boolean {
+  return canManageUsers(role);
+}
+
 export function canManagePayments(role?: string | null): boolean {
   const norm = normalizeRole(role);
   return norm === 'finance' || norm === 'admin' || norm === 'superadmin';

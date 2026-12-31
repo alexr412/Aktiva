@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from "@/hooks/use-auth";
 import { useRouter, usePathname } from "next/navigation";
-import { ShieldAlert, Grid, ArrowLeft, Search, LayoutDashboard, Users, AlertTriangle, Wallet, RotateCcw, Cpu, Zap } from "lucide-react";
+import { ShieldAlert, Grid, ArrowLeft, Search, LayoutDashboard, Users, AlertTriangle, Wallet, RotateCcw, Cpu, Zap, Inbox } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
@@ -19,6 +19,7 @@ import {
   canViewUsageMetrics,
   canModerateContent,
   canManagePayments,
+  canManageSupport,
   canManageSystem
 } from "@/lib/permissions";
 
@@ -28,7 +29,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const { openReportsCount, pendingPayoutsCount, pendingRefundsCount } = useAdminMetrics();
+  const { openReportsCount, pendingPayoutsCount, pendingRefundsCount, activeSupportCount } = useAdminMetrics();
 
   const role = userProfile?.role;
   const isAllowed = canViewAdminDashboard(role);
@@ -77,6 +78,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   // Filter Nav Items according to user permissions
   const navItems = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, show: canViewAdminDashboard(role) },
+    { href: "/admin/support", label: "Support", icon: Inbox, badge: activeSupportCount ?? undefined, show: canManageSupport(role) },
     { href: "/admin/users", label: "Nutzer", icon: Users, show: canManageUsers(role) },
     { href: "/admin/spots", label: "Spots prüfen", icon: ShieldAlert, badge: pendingSpotReviews, show: canManageUsers(role) },
     { href: "/admin/usage", label: "Verbrauch", icon: Zap, show: canViewUsageMetrics(role) },

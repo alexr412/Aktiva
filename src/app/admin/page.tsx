@@ -33,10 +33,11 @@ import {
   ArrowRight,
   Sparkles,
   AlertTriangle,
+  Inbox,
 } from "lucide-react";
 import { formatFirstName } from '@/lib/utils';
 
-import { canViewAdminDashboard } from "@/lib/permissions";
+import { canManageSupport, canViewAdminDashboard } from "@/lib/permissions";
 
 export default function AdminDashboardPage() {
   const { userProfile, loading: authLoading } = useAuth();
@@ -44,6 +45,7 @@ export default function AdminDashboardPage() {
   const { toast } = useToast();
 
   const isAllowed = canViewAdminDashboard(userProfile?.role);
+  const showSupport = canManageSupport(userProfile?.role);
 
   const {
     openReportsCount,
@@ -53,6 +55,7 @@ export default function AdminDashboardPage() {
     pendingRefundsCount,
     pendingRefundsAmount,
     pendingCreatorAppsCount,
+    activeSupportCount,
     reportsList,
     payoutsList,
     refundsList,
@@ -177,8 +180,19 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* EXECUTIVE KPI CARDS GRID (Top 4) */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className={showSupport
+        ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
+        : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'}>
+        {showSupport && (
+          <AdminKpiCard
+            title="Support"
+            value={activeSupportCount ?? '–'}
+            subtitle="Offen und in Bearbeitung"
+            icon={Inbox}
+            href="/admin/support"
+            accentColor="emerald"
+          />
+        )}
         <AdminKpiCard
           title="Moderation"
           value={openReportsCount}

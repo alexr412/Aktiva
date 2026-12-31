@@ -27,6 +27,15 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { FAQ_DATA, type FAQItem } from '@/lib/faq-data';
 import { cn } from '@/lib/utils';
+import { getSupportPlatform, type SupportCategory, type SupportPlatform } from '@/lib/support-tickets';
+
+interface SupportSubmission {
+  category: SupportCategory;
+  subject: string;
+  message: string;
+  platform: SupportPlatform;
+  appVersion: string;
+}
 
 export default function HelpSettingsPage() {
   const router = useRouter();
@@ -38,11 +47,11 @@ export default function HelpSettingsPage() {
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   // Support Form state
-  const [category, setCategory] = useState<'bug' | 'feedback' | 'account' | 'safety' | 'other'>('bug');
+  const [category, setCategory] = useState<SupportCategory>('bug');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
 
   // FAQ filtering
   const filteredFaqs = FAQ_DATA.filter((item) => {
@@ -87,7 +96,7 @@ export default function HelpSettingsPage() {
     }
 
     setIsSubmitting(true);
-    setSubmittedSuccess(false);
+    setSubmittedTicketId(null);
 
     try {
       const { functions: clientFunctions } = await import('@/lib/firebase/client');
@@ -95,26 +104,21 @@ export default function HelpSettingsPage() {
         throw new Error('Firebase Functions client not initialized.');
       }
       const { httpsCallable } = await import('firebase/functions');
-      const submitFn = httpsCallable(clientFunctions, 'submitSupportTicket');
+      const submitFn = httpsCallable<SupportSubmission, { success: boolean; ticketId: string }>(clientFunctions, 'submitSupportTicket');
 
       const res = await submitFn({
         category,
         subject: subject.trim(),
         message: message.trim(),
-        platform: 'web',
+        platform: getSupportPlatform(),
         appVersion: '1.0.0',
       });
 
-      const data = res.data as { success: boolean; message: string };
-
-      toast({
-        title: language === 'de' ? 'Erfolg' : 'Success',
-        description: data.message || (language === 'de' ? 'Deine Supportanfrage wurde erfolgreich übermittelt.' : 'Your support request has been submitted successfully.'),
-      });
+      if (!res.data.success || !res.data.ticketId) throw new Error('Support ticket receipt is missing.');
 
       setSubject('');
       setMessage('');
-      setSubmittedSuccess(true);
+      setSubmittedTicketId(res.data.ticketId);
     } catch (err: any) {
       console.error('Support ticket submission failed:', err);
       let errMsg = language === 'de' ? 'Senden der Supportanfrage fehlgeschlagen.' : 'Failed to submit support request.';
@@ -261,14 +265,13 @@ export default function HelpSettingsPage() {
           </div>
 
           <form onSubmit={handleSubmitTicket} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
-            {submittedSuccess && (
-              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 flex items-center gap-3 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
+            {submittedTicketId && (
+              <div role="status" className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 flex items-start gap-3 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>
-                  {language === 'de'
-                    ? 'Deine Supportanfrage wurde erfolgreich übermittelt.'
-                    : 'Your support request has been submitted successfully.'}
-                </span>
+                <div className="min-w-0 space-y-1">
+                  <p>{language === 'de' ? 'Deine Supportanfrage wurde gesendet.' : 'Your support request was sent.'}</p>
+                  <p>{language === 'de' ? 'Ticketnummer' : 'Ticket number'} <code className="break-all">{submittedTicketId}</code></p>
+                </div>
               </div>
             )}
 
@@ -278,7 +281,7 @@ export default function HelpSettingsPage() {
               </Label>
               <Select
                 value={category}
-                onValueChange={(val: any) => setCategory(val)}
+                onValueChange={(value: SupportCategory) => setCategory(value)}
               >
                 <SelectTrigger className="h-11 rounded-xl bg-background font-medium">
                   <SelectValue />

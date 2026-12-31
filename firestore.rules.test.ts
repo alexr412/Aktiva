@@ -1,8 +1,9 @@
 import assert from 'assert';
 import * as fs from 'fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, updateDoc, getDoc, deleteDoc, writeBatch, serverTimestamp, arrayUnion, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, writeBatch, serverTimestamp, arrayUnion, Timestamp } from 'firebase/firestore';
 import { ref, uploadBytes, deleteObject, getBytes } from 'firebase/storage';
+import { changeSupportStatus, countActiveSupportTickets, supportInboxQuery } from './src/lib/firebase/support-tickets';
 
 const PROJECT_ID = 'demo-aktiva-rules';
 
@@ -4065,6 +4066,8 @@ export async function runFirestoreRulesTests() {
     const guestDb = testEnv.unauthenticatedContext().firestore();
     const bobDb = testEnv.authenticatedContext('bob').firestore();
     const adminDb = testEnv.authenticatedContext('adminUser1').firestore();
+    await seedDoc('users/supportModerator', { role: 'moderator' });
+    const moderatorDb = testEnv.authenticatedContext('supportModerator').firestore();
 
     // Unauthenticated read -> FAILS
     await assertFails(getDoc(doc(guestDb, 'support_tickets/ticket1')));
@@ -4074,6 +4077,15 @@ export async function runFirestoreRulesTests() {
 
     // Foreign user read -> FAILS
     await assertFails(getDoc(doc(bobDb, 'support_tickets/ticket1')));
+
+    // The full inbox and its aggregate count are restricted to admins.
+    await assertFails(getDocs(supportInboxQuery(tutUser1Db)));
+    await assertFails(getDocs(supportInboxQuery(moderatorDb)));
+    await assertFails(countActiveSupportTickets(moderatorDb));
+    const inbox = await assertSucceeds(getDocs(supportInboxQuery(adminDb)));
+    assert.ok(inbox.docs.some(ticket => ticket.id === 'ticket1'));
+    const activeBefore = await assertSucceeds(countActiveSupportTickets(adminDb));
+    assert.ok(activeBefore >= 1);
 
     // Client direct create -> FAILS
     await assertFails(
@@ -4096,13 +4108,11 @@ export async function runFirestoreRulesTests() {
     // Client direct delete -> FAILS
     await assertFails(deleteDoc(doc(tutUser1Db, 'support_tickets/ticket1')));
 
-    // Admin valid status update -> SUCCEEDS
-    await assertSucceeds(
-      updateDoc(doc(adminDb, 'support_tickets/ticket1'), {
-        status: 'in_progress',
-        updatedAt: serverTimestamp()
-      })
-    );
+    assert.equal(await assertSucceeds(changeSupportStatus(adminDb, 'ticket1', 'open', 'in_progress')), 'saved');
+    assert.equal(await assertSucceeds(changeSupportStatus(adminDb, 'ticket1', 'open', 'closed')), 'conflict');
+    assert.equal(await assertSucceeds(countActiveSupportTickets(adminDb)), activeBefore);
+    assert.equal(await assertSucceeds(changeSupportStatus(adminDb, 'ticket1', 'in_progress', 'resolved')), 'saved');
+    assert.equal(await assertSucceeds(countActiveSupportTickets(adminDb)), activeBefore - 1);
 
     // Admin invalid status update -> FAILS
     await assertFails(
