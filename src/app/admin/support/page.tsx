@@ -15,6 +15,7 @@ import { canManageSupport } from '@/lib/permissions';
 import {
   SUPPORT_CATEGORIES,
   SUPPORT_STATUSES,
+  formatSupportTicketNumber,
   type SupportCategory,
   type SupportStatus,
   type SupportTicket,
@@ -95,7 +96,7 @@ function TicketRow({ ticket }: { ticket: SupportTicket }) {
         <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
           <div className="min-w-0">
             <dt className="font-semibold">Ticketnummer</dt>
-            <dd className="break-all font-mono">{ticket.id}</dd>
+            <dd className="break-all font-mono">{formatSupportTicketNumber(ticket.id)}</dd>
           </div>
           <div className="min-w-0">
             <dt className="font-semibold">Konto</dt>

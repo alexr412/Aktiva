@@ -1,4 +1,6 @@
 import assert from 'assert';
+import { test } from 'node:test';
+import { renderSupportReceipt, sendSupportReceipt } from './support-receipt';
 
 console.log('🧪 Starting Aktiva Support Ticket Backend & Validation Unit Tests...\n');
 
@@ -99,3 +101,47 @@ assert.strictEqual(req6.error, 'resource-exhausted', 'Request 6 error must be re
 console.log('  ✅ Request 6 -> resource-exhausted');
 
 console.log('\n🎉 All Support Ticket Validation & Rate Limit Tests Passed!');
+
+const receiptDetails = {
+  ticketNumber: '#12345678',
+  subject: 'Stadt & Karte',
+  message: 'Erste Zeile\r\n<img src=x onerror=alert(1)>',
+  language: 'de',
+};
+
+test('a support receipt repeats the reference, subject and literal message in HTML and text', () => {
+  const receipt = renderSupportReceipt(receiptDetails);
+  assert.match(receipt.subject, /#12345678/);
+  assert.match(receipt.text, /kümmert sich um dein Anliegen/);
+  assert.ok(receipt.text.includes(receiptDetails.message));
+  assert.match(receipt.html, /Stadt &amp; Karte/);
+  assert.ok(receipt.html.includes('Erste Zeile<br>&lt;img'));
+  assert.doesNotMatch(receipt.html, /<img src=x/);
+  assert.match(renderSupportReceipt({ ...receiptDetails, language: 'en' }).html, /<html lang="en">/);
+});
+
+test('a transient delivery failure retries the same message and idempotency key', async () => {
+  const calls: RequestInit[] = [];
+  const sender = { apiKey: 'test', from: 'activa@example.invalid', to: 'recipient@example.invalid', eventKey: 'test-receipt' };
+  const sent = await sendSupportReceipt(sender, receiptDetails, async (_url, init) => {
+    calls.push(init!);
+    return new Response(null, { status: calls.length === 1 ? 503 : 200 });
+  });
+  assert.equal(sent, true);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].body, calls[1].body);
+  assert.equal(new Headers(calls[0].headers).get('idempotency-key'), 'support-receipt/test-receipt');
+  assert.deepEqual(calls[0].headers, calls[1].headers);
+  assert.deepEqual(JSON.parse(String(calls[1].body)).to, [sender.to]);
+});
+
+test('a permanent provider rejection does not trigger a retry', async () => {
+  let attempts = 0;
+  const sent = await sendSupportReceipt(
+    { apiKey: 'test', from: 'activa@example.invalid', to: 'recipient@example.invalid', eventKey: 'test-receipt' },
+    receiptDetails,
+    async () => { attempts++; return new Response(null, { status: 422 }); },
+  );
+  assert.equal(sent, false);
+  assert.equal(attempts, 1);
+});

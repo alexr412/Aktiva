@@ -27,7 +27,13 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { FAQ_DATA, type FAQItem } from '@/lib/faq-data';
 import { cn } from '@/lib/utils';
-import { getSupportPlatform, type SupportCategory, type SupportPlatform } from '@/lib/support-tickets';
+import {
+  formatSupportTicketNumber,
+  getSupportPlatform,
+  type SupportCategory,
+  type SupportConfirmationEmail,
+  type SupportPlatform,
+} from '@/lib/support-tickets';
 
 interface SupportSubmission {
   category: SupportCategory;
@@ -35,7 +41,19 @@ interface SupportSubmission {
   message: string;
   platform: SupportPlatform;
   appVersion: string;
+  language: 'de' | 'en';
 }
+
+interface SupportReceipt {
+  ticketNumber: string;
+  confirmationEmail?: SupportConfirmationEmail;
+}
+
+const receiptMessages = {
+  sent: { de: 'Eine Kopie deiner Anfrage ist per E-Mail unterwegs.', en: 'A copy of your request is on its way by email.' },
+  unavailable: { de: 'Der E-Mail-Versand konnte gerade nicht bestätigt werden.', en: 'Email delivery could not be confirmed right now.' },
+  unverified: { de: 'Für die E-Mail-Bestätigung brauchst du eine verifizierte Konto-Adresse.', en: 'You need a verified account address to receive an email confirmation.' },
+};
 
 export default function HelpSettingsPage() {
   const router = useRouter();
@@ -51,7 +69,7 @@ export default function HelpSettingsPage() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<SupportReceipt | null>(null);
 
   // FAQ filtering
   const filteredFaqs = FAQ_DATA.filter((item) => {
@@ -96,7 +114,7 @@ export default function HelpSettingsPage() {
     }
 
     setIsSubmitting(true);
-    setSubmittedTicketId(null);
+    setReceipt(null);
 
     try {
       const { functions: clientFunctions } = await import('@/lib/firebase/client');
@@ -104,7 +122,11 @@ export default function HelpSettingsPage() {
         throw new Error('Firebase Functions client not initialized.');
       }
       const { httpsCallable } = await import('firebase/functions');
-      const submitFn = httpsCallable<SupportSubmission, { success: boolean; ticketId: string }>(clientFunctions, 'submitSupportTicket');
+      const submitFn = httpsCallable<SupportSubmission, {
+        success: boolean;
+        ticketId: string;
+        confirmationEmail?: SupportConfirmationEmail;
+      }>(clientFunctions, 'submitSupportTicket');
 
       const res = await submitFn({
         category,
@@ -112,13 +134,17 @@ export default function HelpSettingsPage() {
         message: message.trim(),
         platform: getSupportPlatform(),
         appVersion: '1.0.0',
+        language,
       });
 
       if (!res.data.success || !res.data.ticketId) throw new Error('Support ticket receipt is missing.');
 
       setSubject('');
       setMessage('');
-      setSubmittedTicketId(res.data.ticketId);
+      setReceipt({
+        ticketNumber: formatSupportTicketNumber(res.data.ticketId),
+        confirmationEmail: res.data.confirmationEmail,
+      });
     } catch (err: any) {
       console.error('Support ticket submission failed:', err);
       let errMsg = language === 'de' ? 'Senden der Supportanfrage fehlgeschlagen.' : 'Failed to submit support request.';
@@ -154,7 +180,40 @@ export default function HelpSettingsPage() {
         </h1>
       </header>
 
-      <div className="p-6 space-y-8 max-w-2xl mx-auto w-full">
+      <div className="mx-auto w-full max-w-2xl space-y-8 px-4 py-6 sm:px-6">
+        <section id="video-tutorial" aria-labelledby="video-tutorial-title" className="scroll-mt-24 rounded-2xl border bg-card p-4 sm:p-5">
+          <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_200px]">
+            <div>
+              <span className="mb-3 inline-grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                <PlayCircle aria-hidden="true" className="size-5" />
+              </span>
+              <h2 id="video-tutorial-title" className="text-xl font-semibold tracking-tight">
+                {language === 'de' ? 'Video-Tutorial' : 'Video tutorial'}
+              </h2>
+              <p id="video-tutorial-description" className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                {language === 'de'
+                  ? 'Entdecke einen Spot, schlage ein Treffen vor und finde bei Bedarf den Support.'
+                  : 'Discover a spot, plan a meetup and find support when you need it.'}
+              </p>
+            </div>
+            <video
+              controls
+              playsInline
+              preload="none"
+              width={720}
+              height={1280}
+              poster="/tutorial/activa-tutorial.jpg"
+              aria-labelledby="video-tutorial-title"
+              aria-describedby="video-tutorial-description"
+              className="mx-auto aspect-[9/16] w-full max-w-[240px] rounded-xl bg-black"
+            >
+              <source src="/tutorial/activa-tutorial.mp4" type="video/mp4" />
+              <track kind="captions" src="/tutorial/activa-tutorial.en.vtt" srcLang="en" label="English" default={language === 'en'} />
+              <a href="/tutorial/activa-tutorial.mp4">{language === 'de' ? 'Video öffnen' : 'Open video'}</a>
+            </video>
+          </div>
+        </section>
+
         {/* Quick Actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button
@@ -167,7 +226,7 @@ export default function HelpSettingsPage() {
             </div>
             <div>
               <p className="font-bold text-sm text-foreground">
-                {language === 'de' ? 'Tutorial erneut ansehen' : 'Watch Tutorial Again'}
+                {language === 'de' ? 'Interaktive Tour starten' : 'Start interactive tour'}
               </p>
               <p className="text-xs text-muted-foreground">
                 {language === 'de' ? 'Durchlaufe die App-Führung erneut.' : 'Replay the app walkthrough.'}
@@ -252,7 +311,7 @@ export default function HelpSettingsPage() {
         </div>
 
         {/* Support Ticket Form Section */}
-        <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-neutral-800">
+        <div id="supportanfrage" className="scroll-mt-24 space-y-4 border-t pt-4">
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-foreground">
               {language === 'de' ? 'Support-Anfrage senden' : 'Submit Support Request'}
@@ -265,12 +324,13 @@ export default function HelpSettingsPage() {
           </div>
 
           <form onSubmit={handleSubmitTicket} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
-            {submittedTicketId && (
+            {receipt && (
               <div role="status" className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 flex items-start gap-3 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                 <div className="min-w-0 space-y-1">
                   <p>{language === 'de' ? 'Deine Supportanfrage wurde gesendet.' : 'Your support request was sent.'}</p>
-                  <p>{language === 'de' ? 'Ticketnummer' : 'Ticket number'} <code className="break-all">{submittedTicketId}</code></p>
+                  <p>{language === 'de' ? 'Ticketnummer' : 'Ticket number'} <code className="break-all">{receipt.ticketNumber}</code></p>
+                  {receipt.confirmationEmail && <p className="font-medium">{receiptMessages[receipt.confirmationEmail][language]}</p>}
                 </div>
               </div>
             )}
@@ -335,8 +395,8 @@ export default function HelpSettingsPage() {
             {/* Privacy Note */}
             <p className="text-[10px] text-muted-foreground leading-normal italic">
               {language === 'de'
-                ? 'Deine Angaben werden vertraulich zur Bearbeitung deines Anliegens verarbeitet. Bitte gib keine vertraulichen Passwörter oder Zahlungsdaten ein.'
-                : 'Your details are processed confidentially to resolve your request. Please do not enter sensitive passwords or payment details.'}
+                ? 'Eine Kopie deiner Anfrage geht an die bestätigte E-Mail-Adresse deines Kontos. Bitte gib keine Passwörter oder Zahlungsdaten ein.'
+                : 'A copy of your request goes to your verified account email. Please do not enter passwords or payment details.'}
             </p>
 
             <Button

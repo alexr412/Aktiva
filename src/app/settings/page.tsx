@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, User, Bell, Users, Palette, Info, ChevronRight, ChevronDown, Trash2, Loader2, KeyRound, Globe, Ban, Bug, LogOut, Radar, MapPin, Sparkles, UserCheck, Star, Activity, CheckCircle2, ShieldBan, Scale, MessageSquare } from 'lucide-react';
+import { ArrowLeft, User, Bell, Users, Palette, Info, ChevronDown, Trash2, Loader2, KeyRound, Globe, Ban, LogOut, Radar, MapPin, Sparkles, UserCheck, Star, Activity, CheckCircle2, ShieldBan, Scale, MessageSquare, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
@@ -34,6 +34,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
+import { SettingsAction, SettingsSection } from '@/components/settings/SettingsSection';
+import { ProfileAvatar } from '@/components/ui/profile-avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from "@/lib/utils";
@@ -49,6 +51,19 @@ type NotificationSettings = {
 const REQUIRED_ACTIVITIES_COUNT = 20;
 const REQUIRED_AVERAGE_RATING = 4.4;
 const REQUIRED_RATINGS_COUNT = 10;
+
+const settingsSections = [
+    { id: 'konto', de: 'Konto', en: 'Account', icon: User },
+    { id: 'mitteilungen', de: 'Benachrichtigungen', en: 'Notifications', icon: Bell },
+    { id: 'darstellung', de: 'Erscheinungsbild', en: 'Appearance', icon: Palette },
+    { id: 'radar', de: 'Freunde-Radar', en: 'Friends Radar', icon: Radar },
+    { id: 'sicherheit', de: 'Datenschutz & Sicherheit', en: 'Privacy & Safety', icon: ShieldBan },
+    { id: 'hilfe', de: 'Hilfe & Support', en: 'Help & Support', icon: MessageSquare },
+    { id: 'creator', de: 'Creator-Programm', en: 'Creator Program', icon: UserCheck },
+    { id: 'ueber', de: 'Über Activa', en: 'About Activa', icon: Info },
+] as const;
+
+const settingsActionGroup = 'divide-y divide-border rounded-2xl border bg-card';
 
 const formatPermissionState = (state: string, isDe: boolean) => {
   const s = (state || '').toLowerCase();
@@ -368,22 +383,167 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="flex flex-col h-full w-full bg-secondary overflow-y-auto pb-bottom-nav-safe">
-            <header className="sticky top-0 z-20 flex h-16 items-center border-b bg-background px-4 shrink-0">
-                <Button variant="ghost" size="icon" className="mr-2" onClick={() => router.back()} aria-label={language === 'de' ? 'Zurück' : 'Back'}>
-                    <ArrowLeft />
-                </Button>
-                <h1 className="text-xl font-bold">{language === 'de' ? 'Einstellungen' : 'Settings'}</h1>
+        <div className="h-full w-full overflow-y-auto bg-background pb-bottom-nav-safe">
+            <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur-md">
+                <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+                    <Button variant="outline" size="icon" className="size-10 rounded-xl" onClick={() => router.back()} aria-label={language === 'de' ? 'Zurück' : 'Back'}>
+                        <ArrowLeft aria-hidden="true" className="size-5" />
+                    </Button>
+                    <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{language === 'de' ? 'Einstellungen' : 'Settings'}</h1>
+                </div>
             </header>
 
-            <div className="p-6 space-y-8 max-w-2xl mx-auto w-full">
-                    {/* Friends Radar Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <Radar className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Freunde-Radar' : 'Friends Radar'}</span>
-                        </h2>
-                        <div className="space-y-4 rounded-2xl border border-slate-200/80 dark:border-neutral-800 bg-card p-5 shadow-sm">
+            <div className="mx-auto grid w-full max-w-6xl gap-5 px-4 py-5 sm:px-6 sm:py-7 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-9 lg:px-8">
+                <nav aria-label={language === 'de' ? 'Einstellungsbereiche' : 'Settings sections'} className="lg:sticky lg:top-24 lg:self-start">
+                    <ul className="flex flex-wrap gap-1.5 lg:block lg:space-y-1 lg:rounded-2xl lg:border lg:bg-card lg:p-2">
+                        {settingsSections.map(({ id, icon: Icon, ...labels }) => (
+                            <li key={id} className={cn(
+                                !['konto', 'mitteilungen', 'hilfe'].includes(id) && 'hidden lg:block',
+                            )}>
+                                <a href={`#${id}`} className="flex min-h-9 items-center gap-1.5 rounded-xl border bg-card px-2.5 py-2 text-xs font-medium text-foreground hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring lg:gap-2.5 lg:border-0 lg:bg-transparent lg:text-sm">
+                                    <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                                    {id === 'mitteilungen' ? (language === 'de' ? 'Mitteilungen' : 'Notifications') : labels[language]}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+                <div className="min-w-0 space-y-7 pb-6 sm:space-y-9">
+                    <div className="flex items-center gap-3.5 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:gap-4 sm:px-5">
+                        <ProfileAvatar className="size-12 shrink-0 sm:size-14" photoURL={userProfile?.photoURL} displayName={userProfile?.displayName || user.displayName || 'Activa'} />
+                        <div className="min-w-0">
+                            <p className="truncate text-base font-semibold tracking-tight sm:text-lg">{userProfile?.displayName || user.displayName || (language === 'de' ? 'Dein Activa-Konto' : 'Your Activa account')}</p>
+                            {user.email && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}
+                        </div>
+                    </div>
+                    <SettingsSection id="konto" icon={User} title={language === 'de' ? 'Konto' : 'Account'}>
+                        <div className={settingsActionGroup}>
+                            <SettingsAction icon={User} onClick={() => router.push('/profile/edit')}
+                                title={language === 'de' ? 'Profil bearbeiten' : 'Edit profile'}
+                                description={language === 'de' ? 'Name, Bio und Interessen ändern' : 'Update your name, bio and interests'} />
+                            <SettingsAction icon={KeyRound} onClick={handlePasswordReset} busy={isSendingReset}
+                                title={language === 'de' ? 'Passwort ändern' : 'Change password'}
+                                description={language === 'de' ? 'Link zum Zurücksetzen anfordern' : 'Request a password reset link'} />
+                            <SettingsAction icon={Globe} onClick={() => router.push('/settings/language')}
+                                title={language === 'de' ? 'Sprache' : 'Language'}
+                                description={language === 'de' ? 'Sprache der App ändern' : 'Change the app language'} />
+                        </div>
+                    </SettingsSection>
+
+                    <SettingsSection id="mitteilungen" icon={Bell} title={language === 'de' ? 'Benachrichtigungen' : 'Notifications'}>
+
+                        {/* Master Push Status Card */}
+                        <div className="p-4 rounded-2xl border bg-card space-y-3">
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="space-y-1">
+                                    <h4 className="font-bold text-sm">
+                                        {language === 'de' ? 'System-Push-Benachrichtigungen' : 'System Push Notifications'}
+                                    </h4>
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        {pushCapability === 'granted' && (language === 'de' ? 'Push-Benachrichtigungen sind für dieses Gerät aktiv.' : 'Push notifications are active on this device.')}
+                                        {pushCapability === 'default' && (language === 'de' ? 'Erhalte Infos zu Chats & Events auch wenn Activa geschlossen ist.' : 'Get notifications even when Activa is closed.')}
+                                        {pushCapability === 'denied' && (language === 'de' ? 'Benachrichtigungen wurden im Browser blockiert. Bitte in den Systemeinstellungen des Browsers freigeben.' : 'Notifications were blocked in your browser. Please enable them in browser settings.')}
+                                        {pushCapability === 'installed-pwa-required' && (language === 'de' ? 'Füge Activa zum Home-Bildschirm hinzu, um Push auf iOS zu aktivieren.' : 'Add Activa to Home Screen to enable iOS push.')}
+                                        {pushCapability === 'unsupported' && (language === 'de' ? 'Push wird auf diesem Browser/Gerät nicht unterstützt.' : 'Push is not supported on this device/browser.')}
+                                        {pushCapability === 'registration-error' && (language === 'de' ? 'Fehler bei der Registrierung. Bitte erneut versuchen.' : 'Registration error. Please retry.')}
+                                    </p>
+                                </div>
+
+                                {pushCapability === 'default' && (
+                                    <Button size="sm" onClick={handleEnablePush} disabled={isEnablingPush} className="shrink-0 text-xs font-bold rounded-full">
+                                        {isEnablingPush && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                                        {language === 'de' ? 'Aktivieren' : 'Enable'}
+                                    </Button>
+                                )}
+
+                                {pushCapability === 'granted' && (
+                                    <span className="shrink-0 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                                        {language === 'de' ? 'Aktiv' : 'Active'}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                <div className="space-y-2 rounded-2xl border bg-card p-4">
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex-1 min-w-0 pr-2">
+                                    <Label htmlFor="local-highlights" className="font-medium flex items-center gap-2">
+                                      <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                                      <span className="truncate">{language === 'de' ? 'Lokale Highlights' : 'Local Highlights'}</span>
+                                    </Label>
+                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Infos zu Top-Aktivitäten im 2km Umkreis.' : 'Info about top activities in a 2km radius.'}</p>
+                                </div>
+                                <Switch
+                                    id="local-highlights"
+                                    checked={notifications.localHighlights}
+                                    onCheckedChange={(checked) => handleNotificationChange('localHighlights', checked)}
+                                    className="shrink-0"
+                                />
+                            </div>
+                            <Separator className="my-4"/>
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex-1 min-w-0 pr-2">
+                                    <Label htmlFor="nearby-friend-activities" className="font-medium flex items-center gap-2">
+                                      <Users className="h-3.5 w-3.5 text-primary shrink-0" />
+                                      <span className="truncate">{language === 'de' ? 'Aktivitäten von Freunden in der Nähe' : 'Nearby Friend Activities'}</span>
+                                    </Label>
+                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Benachrichtigung, wenn Freunde eine Aktivität im Umkreis erstellen.' : 'Notify when friends create an activity nearby.'}</p>
+                                </div>
+                                <Switch
+                                    id="nearby-friend-activities"
+                                    checked={notifications.nearbyFriendActivityNotifications}
+                                    onCheckedChange={(checked) => handleNotificationChange('nearbyFriendActivityNotifications', checked)}
+                                    className="shrink-0"
+                                />
+                            </div>
+                            <Separator className="my-4"/>
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex-1 min-w-0 pr-2">
+                                    <Label htmlFor="friend-requests" className="font-medium">{language === 'de' ? 'Freundesanfragen' : 'Friend Requests'}</Label>
+                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Bei neuen Anfragen informieren.' : 'Notify on new friend requests.'}</p>
+                                </div>
+                                <Switch
+                                    id="friend-requests"
+                                    checked={notifications.friendRequests}
+                                    onCheckedChange={(checked) => handleNotificationChange('friendRequests', checked)}
+                                    className="shrink-0"
+                                />
+                            </div>
+                            <Separator className="my-4"/>
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex-1 min-w-0 pr-2">
+                                    <Label htmlFor="activity-invites" className="font-medium">{language === 'de' ? 'Einladungen' : 'Invites'}</Label>
+                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Bei Einladungen zu Aktivitäten informieren.' : 'Notify on activity invites.'}</p>
+                                </div>
+                                <Switch
+                                    id="activity-invites"
+                                    checked={notifications.activityInvites}
+                                    onCheckedChange={(checked) => handleNotificationChange('activityInvites', checked)}
+                                    className="shrink-0"
+                                />
+                            </div>
+                             <Separator className="my-4"/>
+                             <div className="flex items-center justify-between gap-4">
+                                <div className="flex-1 min-w-0 pr-2">
+                                    <Label htmlFor="chat-messages" className="font-medium">{language === 'de' ? 'Chat-Nachrichten' : 'Chat Messages'}</Label>
+                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Bei neuen Nachrichten benachrichtigen.' : 'Notify on new chat messages.'}</p>
+                                </div>
+                                <Switch
+                                    id="chat-messages"
+                                    checked={notifications.chatMessages}
+                                    onCheckedChange={(checked) => handleNotificationChange('chatMessages', checked)}
+                                    className="shrink-0"
+                                />
+                            </div>
+                        </div>
+                    </SettingsSection>
+
+                    <SettingsSection id="darstellung" icon={Palette} title={language === 'de' ? 'Erscheinungsbild' : 'Appearance'}>
+                         <ThemeSelector />
+                    </SettingsSection>
+
+                    <SettingsSection id="radar" icon={Radar} title={language === 'de' ? 'Freunde-Radar' : 'Friends Radar'}>
+                        <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
                             {!hasAccess ? (
                               <div className="space-y-3">
                                 <div className="flex items-center justify-between">
@@ -551,187 +711,29 @@ export default function SettingsPage() {
                               </>
                             )}
                         </div>
-                    </div>
+                    </SettingsSection>
 
-                    <RadarConsentDialog
-                      open={consentOpen}
-                      onOpenChange={setConsentOpen}
-                      onAccept={handleConsentAccept}
-                      onCancel={() => {
-                        toast({ title: language === 'de' ? 'Aktivierung abgebrochen' : 'Activation cancelled' });
-                      }}
-                      language={language}
-                    />
-
-                    {/* Notifications Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <Bell className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Benachrichtigungen' : 'Notifications'}</span>
-                        </h2>
-
-                        {/* Master Push Status Card */}
-                        <div className="p-4 rounded-2xl border bg-card space-y-3">
-                            <div className="flex items-center justify-between gap-4">
-                                <div className="space-y-1">
-                                    <h4 className="font-bold text-sm">
-                                        {language === 'de' ? 'System-Push-Benachrichtigungen' : 'System Push Notifications'}
-                                    </h4>
-                                    <p className="text-xs text-muted-foreground leading-relaxed">
-                                        {pushCapability === 'granted' && (language === 'de' ? 'Push-Benachrichtigungen sind für dieses Gerät aktiv.' : 'Push notifications are active on this device.')}
-                                        {pushCapability === 'default' && (language === 'de' ? 'Erhalte Infos zu Chats & Events auch wenn Activa geschlossen ist.' : 'Get notifications even when Activa is closed.')}
-                                        {pushCapability === 'denied' && (language === 'de' ? 'Benachrichtigungen wurden im Browser blockiert. Bitte in den Systemeinstellungen des Browsers freigeben.' : 'Notifications were blocked in your browser. Please enable them in browser settings.')}
-                                        {pushCapability === 'installed-pwa-required' && (language === 'de' ? 'Füge Activa zum Home-Bildschirm hinzu, um Push auf iOS zu aktivieren.' : 'Add Activa to Home Screen to enable iOS push.')}
-                                        {pushCapability === 'unsupported' && (language === 'de' ? 'Push wird auf diesem Browser/Gerät nicht unterstützt.' : 'Push is not supported on this device/browser.')}
-                                        {pushCapability === 'registration-error' && (language === 'de' ? 'Fehler bei der Registrierung. Bitte erneut versuchen.' : 'Registration error. Please retry.')}
-                                    </p>
-                                </div>
-
-                                {pushCapability === 'default' && (
-                                    <Button size="sm" onClick={handleEnablePush} disabled={isEnablingPush} className="shrink-0 text-xs font-bold rounded-full">
-                                        {isEnablingPush && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-                                        {language === 'de' ? 'Aktivieren' : 'Enable'}
-                                    </Button>
-                                )}
-
-                                {pushCapability === 'granted' && (
-                                    <span className="shrink-0 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-                                        {language === 'de' ? 'Aktiv' : 'Active'}
-                                    </span>
-                                )}
-                            </div>
+                    <SettingsSection id="sicherheit" icon={ShieldBan} title={language === 'de' ? 'Datenschutz & Sicherheit' : 'Privacy & Safety'}>
+                        <div className={settingsActionGroup}>
+                            <SettingsAction icon={Ban} onClick={() => router.push('/settings/blocked')}
+                                title={language === 'de' ? 'Blockierte Nutzer' : 'Blocked users'}
+                                description={language === 'de' ? 'Blockierte Kontakte verwalten' : 'Manage blocked contacts'} />
                         </div>
+                    </SettingsSection>
 
-                <div className="space-y-2 rounded-lg border bg-card p-4">
-                            <div className="flex items-center justify-between gap-4">
-                                <div className="flex-1 min-w-0 pr-2">
-                                    <Label htmlFor="local-highlights" className="font-medium flex items-center gap-2">
-                                      <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                                      <span className="truncate">{language === 'de' ? 'Lokale Highlights' : 'Local Highlights'}</span>
-                                    </Label>
-                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Infos zu Top-Aktivitäten im 2km Umkreis.' : 'Info about top activities in a 2km radius.'}</p>
-                                </div>
-                                <Switch
-                                    id="local-highlights"
-                                    checked={notifications.localHighlights}
-                                    onCheckedChange={(checked) => handleNotificationChange('localHighlights', checked)}
-                                    className="shrink-0"
-                                />
-                            </div>
-                            <Separator className="my-4"/>
-                            <div className="flex items-center justify-between gap-4">
-                                <div className="flex-1 min-w-0 pr-2">
-                                    <Label htmlFor="nearby-friend-activities" className="font-medium flex items-center gap-2">
-                                      <Users className="h-3.5 w-3.5 text-primary shrink-0" />
-                                      <span className="truncate">{language === 'de' ? 'Aktivitäten von Freunden in der Nähe' : 'Nearby Friend Activities'}</span>
-                                    </Label>
-                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Benachrichtigung, wenn Freunde eine Aktivität im Umkreis erstellen.' : 'Notify when friends create an activity nearby.'}</p>
-                                </div>
-                                <Switch
-                                    id="nearby-friend-activities"
-                                    checked={notifications.nearbyFriendActivityNotifications}
-                                    onCheckedChange={(checked) => handleNotificationChange('nearbyFriendActivityNotifications', checked)}
-                                    className="shrink-0"
-                                />
-                            </div>
-                            <Separator className="my-4"/>
-                            <div className="flex items-center justify-between gap-4">
-                                <div className="flex-1 min-w-0 pr-2">
-                                    <Label htmlFor="friend-requests" className="font-medium">{language === 'de' ? 'Freundesanfragen' : 'Friend Requests'}</Label>
-                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Bei neuen Anfragen informieren.' : 'Notify on new friend requests.'}</p>
-                                </div>
-                                <Switch
-                                    id="friend-requests"
-                                    checked={notifications.friendRequests}
-                                    onCheckedChange={(checked) => handleNotificationChange('friendRequests', checked)}
-                                    className="shrink-0"
-                                />
-                            </div>
-                            <Separator className="my-4"/>
-                            <div className="flex items-center justify-between gap-4">
-                                <div className="flex-1 min-w-0 pr-2">
-                                    <Label htmlFor="activity-invites" className="font-medium">{language === 'de' ? 'Einladungen' : 'Invites'}</Label>
-                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Bei Einladungen zu Aktivitäten informieren.' : 'Notify on activity invites.'}</p>
-                                </div>
-                                <Switch
-                                    id="activity-invites"
-                                    checked={notifications.activityInvites}
-                                    onCheckedChange={(checked) => handleNotificationChange('activityInvites', checked)}
-                                    className="shrink-0"
-                                />
-                            </div>
-                             <Separator className="my-4"/>
-                             <div className="flex items-center justify-between gap-4">
-                                <div className="flex-1 min-w-0 pr-2">
-                                    <Label htmlFor="chat-messages" className="font-medium">{language === 'de' ? 'Chat-Nachrichten' : 'Chat Messages'}</Label>
-                                    <p className="text-sm text-muted-foreground break-words">{language === 'de' ? 'Bei neuen Nachrichten benachrichtigen.' : 'Notify on new chat messages.'}</p>
-                                </div>
-                                <Switch
-                                    id="chat-messages"
-                                    checked={notifications.chatMessages}
-                                    onCheckedChange={(checked) => handleNotificationChange('chatMessages', checked)}
-                                    className="shrink-0"
-                                />
-                            </div>
+                    <SettingsSection id="hilfe" icon={MessageSquare} title={language === 'de' ? 'Hilfe & Support' : 'Help & Support'}>
+                        <div className={settingsActionGroup}>
+                            <SettingsAction icon={PlayCircle} onClick={() => router.push('/settings/help#video-tutorial')}
+                                title={language === 'de' ? 'Video-Tutorial' : 'Video tutorial'}
+                                description={language === 'de' ? 'Spots finden und ein Treffen planen' : 'Find spots and plan a meetup'} />
+                            <SettingsAction icon={MessageSquare} onClick={() => router.push('/settings/help#supportanfrage')}
+                                title={language === 'de' ? 'Support kontaktieren' : 'Contact support'}
+                                description={language === 'de' ? 'Häufige Fragen und Supportanfragen' : 'Frequently asked questions and support requests'} />
                         </div>
-                    </div>
+                    </SettingsSection>
 
-                    {/* Account Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <User className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Konto' : 'Account'}</span>
-
-                        </h2>
-                        <div className="space-y-2">
-                            <button onClick={() => router.push('/profile/edit')} className="flex w-full items-center justify-between rounded-lg border bg-card p-4 text-left transition-colors hover:bg-muted">
-                                <div>
-                                    <p className="font-medium">{language === 'de' ? 'Profil bearbeiten' : 'Edit Profile'}</p>
-                                    <p className="text-sm text-muted-foreground">{language === 'de' ? 'Aktualisiere deinen Namen, Bio, Interessen, etc.' : 'Update your name, bio, interests, etc.'}</p>
-                                </div>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                            </button>
-                             <button onClick={handlePasswordReset} disabled={isSendingReset} className="flex w-full items-center justify-between rounded-lg border bg-card p-4 text-left transition-colors hover:bg-muted">
-                                <div>
-                                    <p className="font-medium">{language === 'de' ? 'Passwort ändern' : 'Change Password'}</p>
-                                    <p className="text-sm text-muted-foreground">{language === 'de' ? 'Lege ein neues Passwort für dich fest.' : 'Set a new password for your account.'}</p>
-                                </div>
-                                {isSendingReset ? <Loader2 className="h-5 w-5 animate-spin" /> : <KeyRound className="h-5 w-5 text-muted-foreground" />}
-                            </button>
-                             <button onClick={() => router.push('/settings/language')} className="flex w-full items-center justify-between rounded-lg border bg-card p-4 text-left transition-colors hover:bg-muted">
-                                <div>
-                                    <p className="font-medium">{language === 'de' ? 'Sprache' : 'Language'}</p>
-                                    <p className="text-sm text-muted-foreground">{language === 'de' ? 'Ändere die Sprache der App.' : 'Change application language.'}</p>
-                                </div>
-                                <Globe className="h-5 w-5 text-muted-foreground" />
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Privacy & Safety Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <Ban className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Datenschutz & Sicherheit' : 'Privacy & Safety'}</span>
-                        </h2>
-                        <div className="space-y-2">
-                             <button onClick={() => router.push('/settings/blocked')} className="flex w-full items-center justify-between rounded-lg border bg-card p-4 text-left transition-colors hover:bg-muted">
-                                <div>
-                                    <p className="font-medium">{language === 'de' ? 'Blockierte Nutzer' : 'Blocked Users'}</p>
-                                    <p className="text-sm text-muted-foreground">{language === 'de' ? 'Verwalte blockierte Kontakte.' : 'Manage your blocked contacts.'}</p>
-                                </div>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* MODUL 19: Creator Status Program */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <UserCheck className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Creator Programm' : 'Creator Program'}</span>
-                        </h2>
-                        <Card className="border-none shadow-sm overflow-hidden bg-card rounded-2xl">
+                    <SettingsSection id="creator" icon={UserCheck} title={language === 'de' ? 'Creator-Programm' : 'Creator Program'}>
+                        <Card className="overflow-hidden rounded-2xl border bg-card shadow-none">
                           <CardContent className="p-6 space-y-6">
                             <div className="space-y-1">
                               <div className="flex justify-between items-start">
@@ -793,61 +795,32 @@ export default function SettingsPage() {
                             )}
                           </CardContent>
                         </Card>
-                    </div>
+                    </SettingsSection>
 
-                    {/* Appearance Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <Palette className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Erscheinungsbild' : 'Appearance'}</span>
-                        </h2>
-                         <ThemeSelector />
-                    </div>
-
-                    {/* Support Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <Bug className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Hilfe & Support' : 'Help & Support'}</span>
-                        </h2>
-                        <div className="space-y-2">
-                             <button onClick={() => router.push('/settings/help')} className="flex w-full items-center justify-between rounded-lg border bg-card p-4 text-left transition-colors hover:bg-muted">
-                                <div>
-                                    <p className="font-medium">{language === 'de' ? 'Hilfe & Support Center' : 'Help & Support Center'}</p>
-                                    <p className="text-sm text-muted-foreground">{language === 'de' ? 'FAQ, App-Tutorial & Supportanfragen.' : 'FAQ, App Tutorial & Support Requests.'}</p>
-                                </div>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                            </button>
+                    <SettingsSection id="ueber" icon={Info} title={language === 'de' ? 'Über Activa' : 'About Activa'}>
+                        <div className={settingsActionGroup}>
+                            <SettingsAction icon={Scale} onClick={() => router.push('/settings/legal')}
+                                title={language === 'de' ? 'Rechtliches' : 'Legal'}
+                                description={language === 'de' ? 'Impressum, Datenschutz und Nutzungsbedingungen' : 'Imprint, privacy and terms of use'} />
+                            <p className="flex items-center justify-between px-4 py-3.5 text-sm text-muted-foreground sm:px-5">
+                                <span>Version</span><span className="font-medium tabular-nums">1.0.0</span>
+                            </p>
                         </div>
-                    </div>
-                     
-                    {/* About Section */}
-                    <div className="space-y-4">
-                        <h2 className="flex items-center gap-3">
-                            <Info className="h-5 w-5 text-primary" />
-                            <span>{language === 'de' ? 'Über' : 'About'}</span>
-                        </h2>
-                        <div className="space-y-2">
-                           <div className="flex w-full items-center justify-between rounded-lg border bg-card p-4 text-left">
-                                <div>
-                                    <p className="font-medium">{language === 'de' ? 'Version' : 'Version'}</p>
+                    </SettingsSection>
 
-                                </div>
-                                <p className="text-sm text-muted-foreground">1.0.0</p>
-                            </div>
-                             <button onClick={() => router.push('/settings/legal')} className="flex w-full items-center justify-between rounded-lg border bg-card p-4 text-left transition-colors hover:bg-muted">
-                                <div>
-                                    <p className="font-medium">{language === 'de' ? 'Rechtliches' : 'Legal'}</p>
-                                    <p className="text-sm text-muted-foreground">{language === 'de' ? 'Impressum, Datenschutz, AGB & mehr' : 'Imprint, Privacy, Terms & more'}</p>
-                                </div>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                            </button>
-                        </div>
-                    </div>
+                    <RadarConsentDialog
+                      open={consentOpen}
+                      onOpenChange={setConsentOpen}
+                      onAccept={handleConsentAccept}
+                      onCancel={() => {
+                        toast({ title: language === 'de' ? 'Aktivierung abgebrochen' : 'Activation cancelled' });
+                      }}
+                      language={language}
+                    />
 
                     {/* Log out section */}
-                    <div className="space-y-4 pt-4">
-                         <Button variant="ghost" onClick={handleSignOut} className="w-full text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 hover:bg-red-500/10 dark:hover:bg-red-400/10 font-bold">
+                    <div className="border-t pt-5">
+                         <Button variant="ghost" onClick={handleSignOut} className="h-11 w-full justify-start rounded-xl text-muted-foreground hover:text-foreground">
                             <LogOut className="mr-2 h-5 w-5" />
                             {language === 'de' ? 'Abmelden' : 'Log Out'}
                         </Button>
@@ -859,7 +832,7 @@ export default function SettingsPage() {
                             <Trash2 className="h-5 w-5" />
                             <span>{language === 'de' ? 'Gefahrenzone' : 'Danger Zone'}</span>
                         </h2>
-                        <div className="rounded-lg border-2 border-destructive/50 bg-card p-4">
+                        <div className="rounded-2xl border border-destructive/30 bg-card p-4 sm:p-5">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="font-medium">{language === 'de' ? 'Account löschen' : 'Delete Account'}</p>
@@ -943,6 +916,7 @@ export default function SettingsPage() {
                         </div>
                     </div>
                 </div>
+            </div>
         </div>
     );
 }

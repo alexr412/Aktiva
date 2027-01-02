@@ -1,6 +1,10 @@
+import { randomInt, randomUUID } from 'node:crypto';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
-import * as admin from 'firebase-admin';
+import { getAuth } from 'firebase-admin/auth';
+import { FieldValue, getFirestore, type DocumentData } from 'firebase-admin/firestore';
+import { defineSecret } from 'firebase-functions/params';
 import { enforceRateLimit } from './rate-limit';
+import { sendSupportReceipt } from './support-receipt';
 
 export interface SubmitSupportTicketInput {
   category: 'bug' | 'feedback' | 'account' | 'safety' | 'other';
@@ -8,12 +12,35 @@ export interface SubmitSupportTicketInput {
   message: string;
   appVersion?: string;
   platform?: 'ios' | 'android' | 'web';
+  language?: 'de' | 'en';
 }
 
 const ALLOWED_CATEGORIES = ['bug', 'feedback', 'account', 'safety', 'other'];
 const ALLOWED_PLATFORMS = ['ios', 'android', 'web'];
+const resendApiKey = defineSecret('ACTIVA_REGISTRATION_MAIL_API_KEY');
 
-export const submitSupportTicket = onCall({ enforceAppCheck: true }, async (request) => {
+async function createNumberedTicket(data: DocumentData) {
+  const tickets = getFirestore().collection('support_tickets');
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const ref = tickets.doc(String(randomInt(10_000_000, 100_000_000)));
+    try {
+      // create is atomic and never replaces an existing ticket with the same number.
+      await ref.create(data);
+      return ref.id;
+    } catch (error) {
+      if (error?.code !== 6) throw error; // gRPC ALREADY_EXISTS
+    }
+  }
+  throw new HttpsError('unavailable', 'Eine Ticketnummer konnte gerade nicht vergeben werden.');
+}
+
+export const submitSupportTicket = onCall({
+  enforceAppCheck: true,
+  secrets: [resendApiKey],
+  minInstances: 0,
+  maxInstances: 1,
+  timeoutSeconds: 30,
+}, async request => {
   if (!request.auth) {
     throw new HttpsError('unauthenticated', 'Authentifizierung erforderlich.');
   }
@@ -50,27 +77,53 @@ export const submitSupportTicket = onCall({ enforceAppCheck: true }, async (requ
     cleanAppVersion = appVersion.trim().slice(0, 20);
   }
 
-  const db = admin.firestore();
-  const ticketRef = db.collection('support_tickets').doc();
-
-  const ticketData: Record<string, any> = {
+  const ticketData = {
     userId,
     category,
     subject: trimmedSubject,
     message: trimmedMessage,
     status: 'open',
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+    ...(cleanPlatform && { platform: cleanPlatform }),
+    ...(cleanAppVersion && { appVersion: cleanAppVersion }),
   };
 
-  if (cleanPlatform) ticketData.platform = cleanPlatform;
-  if (cleanAppVersion) ticketData.appVersion = cleanAppVersion;
+  const ticketId = await createNumberedTicket(ticketData);
+  const ticketNumber = `#${ticketId}`;
+  let confirmationEmail: 'sent' | 'unavailable' | 'unverified' = 'unavailable';
 
-  await ticketRef.set(ticketData);
+  // Report delivery separately from the already saved request.
+  try {
+    const account = await getAuth().getUser(userId);
+    if (account.disabled || !account.emailVerified || !account.email ||
+        account.email.toLowerCase() !== request.auth.token.email?.toLowerCase()) {
+      confirmationEmail = 'unverified';
+    } else {
+      const from = process.env.ACTIVA_REGISTRATION_MAIL_FROM?.trim();
+      const apiKey = resendApiKey.value();
+      if (from && apiKey) {
+        const sent = await sendSupportReceipt({ apiKey, from, to: account.email, eventKey: randomUUID() }, {
+          ticketNumber,
+          subject: trimmedSubject,
+          message: trimmedMessage,
+          language: data.language,
+        });
+        if (sent) confirmationEmail = 'sent';
+      }
+    }
+  } catch {
+    // Keep ticket content, recipient addresses and provider messages out of logs.
+  }
+  if (confirmationEmail === 'unavailable') {
+    console.warn('Activa support receipt could not be confirmed by the email provider.');
+  }
 
   return {
     success: true,
     message: 'Deine Supportanfrage wurde erfolgreich übermittelt.',
-    ticketId: ticketRef.id,
+    ticketId,
+    ticketNumber,
+    confirmationEmail,
   };
 });

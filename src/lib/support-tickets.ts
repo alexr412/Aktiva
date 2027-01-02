@@ -21,6 +21,7 @@ export const ACTIVE_SUPPORT_STATUSES = ['open', 'in_progress'] as const;
 export type SupportCategory = keyof typeof SUPPORT_CATEGORIES;
 export type SupportStatus = keyof typeof SUPPORT_STATUSES;
 export type SupportPlatform = 'android' | 'ios' | 'web';
+export type SupportConfirmationEmail = 'sent' | 'unavailable' | 'unverified';
 
 export interface SupportTicket {
   id: string;
@@ -38,4 +39,8 @@ export function getSupportPlatform(device: Pick<DeviceInfo, 'isAndroid' | 'isIOS
   if (device.isAndroid) return 'android';
   if (device.isIOS) return 'ios';
   return 'web';
+}
+
+export function formatSupportTicketNumber(ticketId: string): string {
+  return /^\d{8}$/.test(ticketId) ? `#${ticketId}` : ticketId;
 }

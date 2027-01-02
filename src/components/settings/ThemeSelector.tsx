@@ -23,18 +23,9 @@ export function ThemeSelector() {
     const isDarkMode = mounted ? mode === 'dark' : false;
 
     return (
-        <div className="rounded-lg border bg-card p-4">
-            <div className="space-y-1">
-                <p className="font-medium">{language === 'de' ? 'Erscheinungsbild' : 'Appearance'}</p>
-                <p className="text-sm text-muted-foreground">
-                    {language === 'de' ? 'Passe deine App-Ansicht an.' : 'Customize your experience.'}
-                </p>
-            </div>
-            
-            <Separator className="my-4" />
-
+        <div className="rounded-2xl border bg-card p-4 sm:p-5">
             {/* Accent Color Section with Gating */}
-            <div className="relative w-full p-4 border border-border rounded-xl mt-4">
+            <div className="relative w-full rounded-xl border p-4">
                 <div className="space-y-1 mb-4">
                     <p className="text-sm font-bold">{language === 'de' ? 'Akzentfarbe' : 'Accent Color'}</p>
                     <p className="text-xs text-muted-foreground">
