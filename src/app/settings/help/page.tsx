@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   HelpCircle,
-  PlayCircle,
+  Compass,
   Scale,
   Search,
   Send,
@@ -181,77 +181,42 @@ export default function HelpSettingsPage() {
       </header>
 
       <div className="mx-auto w-full max-w-2xl space-y-8 px-4 py-6 sm:px-6">
-        <section id="video-tutorial" aria-labelledby="video-tutorial-title" className="scroll-mt-24 rounded-2xl border bg-card p-4 sm:p-5">
-          <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_200px]">
-            <div>
-              <span className="mb-3 inline-grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                <PlayCircle aria-hidden="true" className="size-5" />
-              </span>
-              <h2 id="video-tutorial-title" className="text-xl font-semibold tracking-tight">
-                {language === 'de' ? 'Video-Tutorial' : 'Video tutorial'}
-              </h2>
-              <p id="video-tutorial-description" className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                {language === 'de'
-                  ? 'Entdecke einen Spot, schlage ein Treffen vor und finde bei Bedarf den Support.'
-                  : 'Discover a spot, plan a meetup and find support when you need it.'}
-              </p>
-            </div>
-            <video
-              controls
-              playsInline
-              preload="none"
-              width={720}
-              height={1280}
-              poster="/tutorial/activa-tutorial.jpg"
-              aria-labelledby="video-tutorial-title"
-              aria-describedby="video-tutorial-description"
-              className="mx-auto aspect-[9/16] w-full max-w-[240px] rounded-xl bg-black"
-            >
-              <source src="/tutorial/activa-tutorial.mp4" type="video/mp4" />
-              <track kind="captions" src="/tutorial/activa-tutorial.en.vtt" srcLang="en" label="English" default={language === 'en'} />
-              <a href="/tutorial/activa-tutorial.mp4">{language === 'de' ? 'Video öffnen' : 'Open video'}</a>
-            </video>
+        <section aria-labelledby="interactive-tour-title" className="flex flex-col items-start gap-4 rounded-2xl border border-primary/20 bg-card p-4 sm:flex-row sm:items-center sm:p-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Compass aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="interactive-tour-title" className="text-lg font-semibold tracking-tight">
+              {language === 'de' ? 'Interaktive Tour' : 'Interactive tour'}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {language === 'de'
+                ? 'Finde Spots, probiere die Filter aus und öffne das Formular für dein erstes Treffen.'
+                : 'Find spots, try the filters and open the form for your first meetup.'}
+            </p>
           </div>
+          <Button type="button" data-tutorial-id="tour-replay" onClick={handleReplayTutorial} className="min-h-11 shrink-0">
+            {language === 'de' ? 'Tour starten' : 'Start tour'}
+          </Button>
         </section>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button
-            type="button"
-            onClick={handleReplayTutorial}
-            className="flex items-center gap-4 rounded-2xl border bg-card p-4 text-left transition-all hover:bg-slate-50 dark:hover:bg-neutral-800 shadow-sm cursor-pointer"
-          >
-            <div className="p-3 bg-primary/10 rounded-xl text-primary shrink-0">
-              <PlayCircle className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="font-bold text-sm text-foreground">
-                {language === 'de' ? 'Interaktive Tour starten' : 'Start interactive tour'}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {language === 'de' ? 'Durchlaufe die App-Führung erneut.' : 'Replay the app walkthrough.'}
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => router.push('/settings/legal')}
-            className="flex items-center gap-4 rounded-2xl border bg-card p-4 text-left transition-all hover:bg-slate-50 dark:hover:bg-neutral-800 shadow-sm cursor-pointer"
-          >
-            <div className="p-3 bg-slate-100 dark:bg-neutral-800 rounded-xl text-slate-600 dark:text-neutral-300 shrink-0">
-              <Scale className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="font-bold text-sm text-foreground">
-                {language === 'de' ? 'Rechtliches & AGB' : 'Legal & Terms'}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {language === 'de' ? 'Impressum, Datenschutz & AGB.' : 'Imprint, Privacy & Terms.'}
-              </p>
-            </div>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => router.push('/settings/legal')}
+          className="flex w-full items-center gap-4 rounded-2xl border bg-card p-4 text-left transition-all hover:bg-slate-50 dark:hover:bg-neutral-800 shadow-sm cursor-pointer"
+        >
+          <div className="p-3 bg-slate-100 dark:bg-neutral-800 rounded-xl text-slate-600 dark:text-neutral-300 shrink-0">
+            <Scale className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="font-bold text-sm text-foreground">
+              {language === 'de' ? 'Rechtliches & AGB' : 'Legal & Terms'}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {language === 'de' ? 'Impressum, Datenschutz & AGB.' : 'Imprint, Privacy & Terms.'}
+            </p>
+          </div>
+        </button>
 
         {/* FAQ Section */}
         <div className="space-y-4">

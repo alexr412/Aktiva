@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, User, Bell, Users, Palette, Info, ChevronDown, Trash2, Loader2, KeyRound, Globe, Ban, LogOut, Radar, MapPin, Sparkles, UserCheck, Star, Activity, CheckCircle2, ShieldBan, Scale, MessageSquare, PlayCircle } from 'lucide-react';
+import { ArrowLeft, User, Bell, Users, Palette, Info, ChevronDown, Trash2, Loader2, KeyRound, Globe, Ban, LogOut, Radar, MapPin, Sparkles, UserCheck, Star, Activity, CheckCircle2, ShieldBan, Scale, MessageSquare, Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
@@ -723,9 +723,9 @@ export default function SettingsPage() {
 
                     <SettingsSection id="hilfe" icon={MessageSquare} title={language === 'de' ? 'Hilfe & Support' : 'Help & Support'}>
                         <div className={settingsActionGroup}>
-                            <SettingsAction icon={PlayCircle} onClick={() => router.push('/settings/help#video-tutorial')}
-                                title={language === 'de' ? 'Video-Tutorial' : 'Video tutorial'}
-                                description={language === 'de' ? 'Spots finden und ein Treffen planen' : 'Find spots and plan a meetup'} />
+                            <SettingsAction icon={Compass} onClick={() => router.push('/?tutorial=replay')}
+                                title={language === 'de' ? 'Interaktive Tour starten' : 'Start interactive tour'}
+                                description={language === 'de' ? 'Lerne die wichtigsten Funktionen direkt in der App kennen' : 'Explore the key features right in the app'} />
                             <SettingsAction icon={MessageSquare} onClick={() => router.push('/settings/help#supportanfrage')}
                                 title={language === 'de' ? 'Support kontaktieren' : 'Contact support'}
                                 description={language === 'de' ? 'Häufige Fragen und Supportanfragen' : 'Frequently asked questions and support requests'} />

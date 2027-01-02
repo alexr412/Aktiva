@@ -1,117 +1,140 @@
 export const CURRENT_APP_TUTORIAL_VERSION = 1;
 
+export type TutorialAction = 'filters' | 'create';
+
 export interface TutorialStepConfig {
-  id: number;
-  route?: string;
+  route: string;
   targetId: string;
-  headerTargetId?: string;
-  titleKey: string;
-  descriptionKey: string;
+  action?: TutorialAction;
+  de: { title: string; description: string; actionLabel?: string };
+  en: { title: string; description: string; actionLabel?: string };
 }
 
-export const TUTORIAL_STEPS: TutorialStepConfig[] = [
+export const TUTORIAL_STEPS: readonly TutorialStepConfig[] = [
   {
-    id: 1,
-    route: '/',
-    targetId: 'header-profile-identity',
-    titleKey: 'tutorial.step1.title',
-    descriptionKey: 'tutorial.step1.description',
-  },
-  {
-    id: 2,
     route: '/',
     targetId: 'header-location',
-    titleKey: 'tutorial.step2.title',
-    descriptionKey: 'tutorial.step2.description',
+    de: {
+      title: 'Wähle deine Umgebung',
+      description: 'Die Stadt oben bestimmt, welche Spots und Aktivitäten du siehst. Tippe auf den Ort, um in einer anderen Stadt zu stöbern.',
+    },
+    en: {
+      title: 'Choose your area',
+      description: 'The city at the top determines which spots and activities you see. Tap the location to browse another city.',
+    },
   },
   {
-    id: 3,
     route: '/',
-    targetId: 'feed-intro',
-    headerTargetId: 'nav-feed',
-    titleKey: 'tutorial.step3.title',
-    descriptionKey: 'tutorial.step3.description',
+    targetId: 'feed-search',
+    de: {
+      title: 'Suche nach einem Spot',
+      description: 'Suchst du ein Café, einen Basketballplatz oder einen bestimmten Ort? Gib deinen Wunsch ein und stell den Umkreis neben dem Suchfeld ein.',
+    },
+    en: {
+      title: 'Search for a spot',
+      description: 'Looking for a café, a basketball court or a specific venue? Enter what you have in mind and set the radius next to the search field.',
+    },
   },
   {
-    id: 4,
     route: '/',
-    targetId: 'feed-filters',
-    titleKey: 'tutorial.step4.title',
-    descriptionKey: 'tutorial.step4.description',
+    targetId: 'feed-filter-trigger',
+    action: 'filters',
+    de: {
+      title: 'Passe deinen Feed an',
+      description: 'Unter „Filter“ findest du aktive Treffen, Community-Aktivitäten und Favoriten. Mit dem Auge blendest du Kategorien im Feed ein oder aus.',
+      actionLabel: 'Filter öffnen',
+    },
+    en: {
+      title: 'Make the feed your own',
+      description: 'Open Filters for active meetups, community activities and favorites. Use the eye icon to show or hide categories in your feed.',
+      actionLabel: 'Open filters',
+    },
   },
   {
-    id: 5,
-    route: '/',
-    targetId: 'feed-filters',
-    titleKey: 'tutorial.step5.title',
-    descriptionKey: 'tutorial.step5.description',
-  },
-  {
-    id: 6,
-    route: '/',
-    targetId: 'feed-filters',
-    titleKey: 'tutorial.step6.title',
-    descriptionKey: 'tutorial.step6.description',
-  },
-  {
-    id: 7,
-    route: '/',
-    targetId: 'feed-filters',
-    titleKey: 'tutorial.step7.title',
-    descriptionKey: 'tutorial.step7.description',
-  },
-  {
-    id: 8,
     route: '/',
     targetId: 'spot-card-create',
-    titleKey: 'tutorial.step8.title',
-    descriptionKey: 'tutorial.step8.description',
+    de: {
+      title: 'Plane ein Treffen an einem Spot',
+      description: 'Über „Planen“ auf einer Spot-Karte kannst du direkt an diesem Ort ein Treffen planen. Über das Lesezeichen speicherst du den Spot.',
+    },
+    en: {
+      title: 'Plan a meetup at a spot',
+      description: 'Use “Plan” on a spot card to plan a meetup there. Tap the heart to save the spot for later.',
+    },
   },
   {
-    id: 9,
     route: '/',
     targetId: 'nav-create',
-    titleKey: 'tutorial.step9.title',
-    descriptionKey: 'tutorial.step9.description',
+    action: 'create',
+    de: {
+      title: 'Starte deine eigene Aktivität',
+      description: 'Über das Plus öffnest du das Formular für dein eigenes Treffen. Schau dir an, wie du Ort und Zeit festlegst, und schließe das Formular, um die Tour fortzusetzen.',
+      actionLabel: 'Formular öffnen',
+    },
+    en: {
+      title: 'Start your own activity',
+      description: 'Use the plus button to open the form for your own meetup. See how to set a place and time, then close the form to continue the tour.',
+      actionLabel: 'Open activity form',
+    },
   },
   {
-    id: 10,
     route: '/explore',
     targetId: 'nav-explore',
-    headerTargetId: 'header-explore',
-    titleKey: 'tutorial.step10.title',
-    descriptionKey: 'tutorial.step10.description',
+    de: {
+      title: 'Lass dich inspirieren',
+      description: 'Unter „Erkunden“ kannst du durch Spots und Aktivitäten stöbern. Speichere, was dich interessiert, oder öffne die Details.',
+    },
+    en: {
+      title: 'Find something to do',
+      description: 'Browse spots and activities in Explore. Save what looks interesting or open it to see the details.',
+    },
   },
   {
-    id: 11,
     route: '/map',
     targetId: 'nav-map',
-    headerTargetId: 'header-map',
-    titleKey: 'tutorial.step11.title',
-    descriptionKey: 'tutorial.step11.description',
+    de: {
+      title: 'Entdecke Orte auf der Karte',
+      description: 'Auf der Karte siehst du, wo sich Spots und Aktivitäten befinden. Tippe auf eine Markierung, um mehr über den Ort zu erfahren.',
+    },
+    en: {
+      title: 'Discover places on the map',
+      description: 'See where spots and activities are located. Tap a pin to learn more about the place.',
+    },
   },
   {
-    id: 12,
     route: '/chat',
     targetId: 'nav-chat',
-    headerTargetId: 'header-chat',
-    titleKey: 'tutorial.step12.title',
-    descriptionKey: 'tutorial.step12.description',
+    de: {
+      title: 'Sprich dich im Chat ab',
+      description: 'Hier findest du deine Unterhaltungen. Im Gruppenchat einer Aktivität könnt ihr euch zum Treffpunkt und zu den Details abstimmen.',
+    },
+    en: {
+      title: 'Coordinate in chat',
+      description: 'Find your conversations here. Use an activity’s group chat to agree on a meeting point and work out the details.',
+    },
   },
   {
-    id: 13,
     route: '/profile',
     targetId: 'nav-profile',
-    headerTargetId: 'header-profile',
-    titleKey: 'tutorial.step13.title',
-    descriptionKey: 'tutorial.step13.description',
+    de: {
+      title: 'Finde alles rund um dein Profil',
+      description: 'Im Profil findest du deine Aktivitäten und Freunde. Über das Zahnrad kommst du zu deinen Einstellungen.',
+    },
+    en: {
+      title: 'Manage your profile',
+      description: 'Find your activities and friends in your profile. Use the gear icon to open settings.',
+    },
   },
   {
-    id: 14,
-    route: '/profile',
-    targetId: 'nav-profile',
-    headerTargetId: 'header-profile',
-    titleKey: 'tutorial.step14.title',
-    descriptionKey: 'tutorial.step14.description',
+    route: '/settings/help',
+    targetId: 'tour-replay',
+    de: {
+      title: 'Hier findest du Hilfe',
+      description: 'Unter „Einstellungen → Hilfe & Support“ kannst du die Tour jederzeit erneut starten, Fragen nachlesen oder dem Support schreiben.',
+    },
+    en: {
+      title: 'Know where to get help',
+      description: 'Open Settings → Help & Support to replay the tour, look up answers or contact support.',
+    },
   },
 ];

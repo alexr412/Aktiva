@@ -26,12 +26,13 @@ type FeedFiltersPanelProps = {
   onShowAllCategories?: () => void;
   visibilityReady: boolean;
   toolbar?: FeedFiltersToolbar;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export function FeedFiltersPanel({
   systemTabs, activeCategory, activeTabId, onCategoryChange, isOpenRoomsMode,
   onOpenRoomsChange, hiddenCategoryIds, onToggleCategoryVisibility,
-  onShowAllCategories, visibilityReady, toolbar,
+  onShowAllCategories, visibilityReady, toolbar, onOpenChange,
 }: FeedFiltersPanelProps) {
   const language = useLanguage();
   const de = language === 'de';
@@ -53,7 +54,7 @@ export function FeedFiltersPanel({
   };
 
   return (
-    <Sheet>
+    <Sheet onOpenChange={onOpenChange}>
       <div data-tutorial-id="feed-filters" className={cn('flex min-w-0', toolbar ? 'flex-wrap items-center justify-between gap-x-3' : 'items-center gap-3 pb-3 sm:pb-4')}>
         {toolbar && <div className="min-w-0 flex-1 basis-auto" aria-live="polite" aria-atomic="true">
           <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{toolbar.title || summary}</h2>
@@ -65,7 +66,7 @@ export function FeedFiltersPanel({
         </div>}
         <div className={toolbar ? 'flex shrink-0 flex-wrap items-center gap-1' : 'contents'}>
           <SheetTrigger asChild>
-            <Button variant={toolbar ? 'ghost' : 'outline'} className={cn('h-11 shrink-0 gap-1.5', toolbar ? 'rounded-lg px-2.5 text-xs font-medium text-muted-foreground' : 'rounded-full px-4 font-bold', toolbar && (hiddenCount > 0 || !!activeCategory.length || isOpenRoomsMode) && 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300')}>
+            <Button data-tutorial-id="feed-filter-trigger" variant={toolbar ? 'ghost' : 'outline'} className={cn('h-11 shrink-0 gap-1.5', toolbar ? 'rounded-lg px-2.5 text-xs font-medium text-muted-foreground' : 'rounded-full px-4 font-bold', toolbar && (hiddenCount > 0 || !!activeCategory.length || isOpenRoomsMode) && 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300')}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               {de ? 'Filter' : 'Filters'}
               {hiddenCount > 0 && <span className="rounded-full bg-emerald-500/15 px-1.5 text-xs text-emerald-700 dark:text-emerald-300">{hiddenCount}</span>}

@@ -59,85 +59,24 @@ const testUrl2 = 'https://app.com/?tutorial=replay';
 assert.equal(cleanReplayUrl(testUrl2), '/', 'Query cleaning removes solo tutorial=replay leaving root /');
 console.log('✅ PASS: URLSearchParams removes solo tutorial=replay leaving /');
 
-// 4. 14-Step Structure & Route Mapping Assertions
-assert.equal(TUTORIAL_STEPS.length, 14, 'Tutorial must have exactly 14 steps');
-assert.equal(TUTORIAL_STEPS[0].targetId, 'header-profile-identity');
-assert.equal(TUTORIAL_STEPS[1].targetId, 'header-location');
-assert.equal(TUTORIAL_STEPS[2].targetId, 'feed-intro');
-assert.equal(TUTORIAL_STEPS[3].targetId, 'feed-filters');
-assert.equal(TUTORIAL_STEPS[4].targetId, 'feed-filters');
-assert.equal(TUTORIAL_STEPS[5].targetId, 'feed-filters');
-assert.equal(TUTORIAL_STEPS[6].targetId, 'feed-filters');
-assert.equal(TUTORIAL_STEPS[7].targetId, 'spot-card-create');
-assert.equal(TUTORIAL_STEPS[8].targetId, 'nav-create');
-assert.equal(TUTORIAL_STEPS[9].targetId, 'nav-explore');
-assert.equal(TUTORIAL_STEPS[9].route, '/explore');
-assert.equal(TUTORIAL_STEPS[10].targetId, 'nav-map');
-assert.equal(TUTORIAL_STEPS[10].route, '/map');
-assert.equal(TUTORIAL_STEPS[11].targetId, 'nav-chat');
-assert.equal(TUTORIAL_STEPS[11].route, '/chat');
-assert.equal(TUTORIAL_STEPS[12].targetId, 'nav-profile');
-assert.equal(TUTORIAL_STEPS[12].route, '/profile');
-assert.equal(TUTORIAL_STEPS[13].targetId, 'nav-profile');
-assert.equal(TUTORIAL_STEPS[13].titleKey, 'tutorial.step14.title');
-
-console.log('✅ PASS: TUTORIAL_STEPS 1-14 structure and route mapping verified');
-
-// 5. Desktop vs Mobile Position Calculation Test
-function getCardStyleTest(targetRect: { top: number; left: number; width: number; height: number } | null, viewportWidth: number, viewportHeight: number): { top?: number | string; left?: number | string } {
-  const isDesktop = viewportWidth >= 768;
-
-  if (!isDesktop) {
-    if (targetRect) {
-      const isTopHalf = targetRect.top < viewportHeight / 2;
-      if (isTopHalf) {
-        return { top: Math.min(targetRect.top + targetRect.height + 16, viewportHeight - 220), left: '50%' };
-      } else {
-        return { left: '50%' };
-      }
-    }
-    return { top: '50%', left: '50%' };
+// Verify the route order, the two real dialogs and German and English copy.
+assert.deepEqual(TUTORIAL_STEPS.map(({ route, targetId, action }) => [route, targetId, action]), [
+  ['/', 'header-location', undefined],
+  ['/', 'feed-search', undefined],
+  ['/', 'feed-filter-trigger', 'filters'],
+  ['/', 'spot-card-create', undefined],
+  ['/', 'nav-create', 'create'],
+  ['/explore', 'nav-explore', undefined],
+  ['/map', 'nav-map', undefined],
+  ['/chat', 'nav-chat', undefined],
+  ['/profile', 'nav-profile', undefined],
+  ['/settings/help', 'tour-replay', undefined],
+]);
+for (const step of TUTORIAL_STEPS) {
+  for (const language of ['de', 'en'] as const) {
+    const copy = step[language];
+    assert.ok(copy.title && copy.description);
+    assert.equal(Boolean(copy.actionLabel), Boolean(step.action));
   }
-
-  const cardWidth = 380;
-  const cardHeight = 210;
-  const padding = 20;
-  const gap = 16;
-
-  if (!targetRect) {
-    return { top: '50%', left: '50%' };
-  }
-
-  const targetCenterX = targetRect.left + targetRect.width / 2;
-  const targetBottom = targetRect.top + targetRect.height;
-  const targetRight = targetRect.left + targetRect.width;
-
-  let preferredLeft = targetCenterX - cardWidth / 2;
-  if (targetRect.left < 220) {
-    preferredLeft = targetRect.left;
-  } else if (targetRect.left > viewportWidth - 450) {
-    preferredLeft = targetRight - cardWidth;
-  }
-
-  const clampLeft = Math.max(padding, Math.min(preferredLeft, viewportWidth - cardWidth - padding));
-
-  if (targetBottom + gap + cardHeight <= viewportHeight - padding) {
-    return { top: targetBottom + gap, left: clampLeft };
-  }
-
-  const top = Math.max(padding, Math.min(targetBottom + gap, viewportHeight - cardHeight - padding));
-  return { top, left: clampLeft };
 }
-
-// Test Step 1 (Profile Identity at Top Left 16, 12) on 1440x900
-const desktopPos1 = getCardStyleTest({ top: 12, left: 16, width: 220, height: 44 }, 1440, 900);
-assert.equal(desktopPos1.top, 72, 'Desktop Tooltip must sit below top-left profile header target (12 + 44 + 16)');
-assert.equal(desktopPos1.left, 20, 'Desktop Tooltip left position must align with left edge target (clamped to padding 20)');
-console.log('✅ PASS: Desktop Tooltip (1440x900) positions in target proximity below Step 1 target');
-
-// Test Mobile (390x844)
-const mobilePos1 = getCardStyleTest({ top: 12, left: 16, width: 220, height: 44 }, 390, 844);
-assert.equal(mobilePos1.left, '50%', 'Mobile Tooltip uses centered 50% left position');
-console.log('✅ PASS: Mobile Tooltip (390x844) preserves centered mobile layout');
-
-console.log('🎉 All Tutorial Logic Tests Passed!');
+console.log('PASS: Tour route order, interactive controls and translations');

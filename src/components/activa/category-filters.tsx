@@ -76,6 +76,7 @@ type CategoryFiltersProps = {
   onCategoryChange: (categoryId: string[], tabId: string) => void;
   vertical?: boolean;
   presentation?: 'chips' | 'panel';
+  onPanelOpenChange?: (open: boolean) => void;
   isOpenRoomsMode?: boolean;
   onOpenRoomsChange?: (enabled: boolean) => void;
   hasJoinedSpots?: boolean;
@@ -93,6 +94,7 @@ export function CategoryFilters({
   onCategoryChange, 
   vertical = false,
   presentation = 'chips',
+  onPanelOpenChange,
   isOpenRoomsMode = false,
   onOpenRoomsChange,
   hasJoinedSpots = false,
@@ -216,6 +218,7 @@ export function CategoryFilters({
         onShowAllCategories={onShowAllCategories}
         visibilityReady={visibilityReady}
         toolbar={toolbar}
+        onOpenChange={onPanelOpenChange}
       />
     );
   }

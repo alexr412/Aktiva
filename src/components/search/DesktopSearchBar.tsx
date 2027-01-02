@@ -56,7 +56,7 @@ export function DesktopSearchBar({
         <button
           type="button"
           aria-label={isDe ? 'Standort ändern' : 'Change location'}
-          data-tutorial-id="header-location-desktop"
+          data-tutorial-id="header-location"
           onClick={onOpenLocationDialog}
           className="group/loc flex h-11 max-w-full min-w-0 items-center gap-1.5 rounded-lg px-2.5 text-left transition-colors hover:bg-accent"
         >
@@ -89,6 +89,7 @@ export function DesktopSearchBar({
           type="search"
           enterKeyHint="search"
           id="desktop-search-input"
+          data-tutorial-id="feed-search"
           aria-label={isDe ? 'Aktivitätssuche' : 'Activity search'}
           placeholder={isDe ? 'Was möchtest du unternehmen?' : 'What do you want to do?'}
           value={searchQuery}

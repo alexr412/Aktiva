@@ -791,118 +791,6 @@ const APP_TRANSLATIONS: Record<string, { de: string | ((...args: any[]) => strin
     de: 'Verbindungsproblem. Bitte versuche es später noch einmal.',
     en: 'Connection problem. Please try again later.'
   },
-  'tutorial.step1.title': {
-    de: 'Dein Profil',
-    en: 'Your Profile'
-  },
-  'tutorial.step1.description': {
-    de: 'Hier siehst du deinen Namen und deinen Profilbereich.',
-    en: 'Here you can see your name and profile section.'
-  },
-  'tutorial.step2.title': {
-    de: 'Aktueller Standort',
-    en: 'Current Location'
-  },
-  'tutorial.step2.description': {
-    de: 'Hier siehst du, für welchen Ort dir gerade Aktivitäten und Spots angezeigt werden.',
-    en: 'Here you can see the location currently selected for activities and spots.'
-  },
-  'tutorial.step3.title': {
-    de: 'Dein Feed',
-    en: 'Your Feed'
-  },
-  'tutorial.step3.description': {
-    de: 'Das ist der Kern von Activa. Hier siehst du, was in deiner Umgebung gerade los ist.',
-    en: 'This is the core of Activa. Here you can see what is happening around you.'
-  },
-  'tutorial.step4.title': {
-    de: 'Aktivitäten an Orten',
-    en: 'Activities at Places'
-  },
-  'tutorial.step4.description': {
-    de: 'Öffne Filter und wähle Aktiv. Dort findest du aktuelle Räume und Aktivitäten an bestehenden Orten in deiner Nähe.',
-    en: 'Open Filters and select Active to find current rooms and activities at existing spots nearby.'
-  },
-  'tutorial.step5.title': {
-    de: 'Community-Aktivitäten',
-    en: 'Community Activities'
-  },
-  'tutorial.step5.description': {
-    de: 'Öffne Filter und wähle Community. Dort findest du Aktivitäten, die andere Nutzer selbst erstellt haben.',
-    en: 'Open Filters and select Community to find meetups created directly by other users.'
-  },
-  'tutorial.step6.title': {
-    de: 'Deine Favoriten',
-    en: 'Your Favorites'
-  },
-  'tutorial.step6.description': {
-    de: 'Öffne Filter und wähle Favoriten. Dort findest du Aktivitäten und Orte wieder, die du gespeichert hast.',
-    en: 'Open Filters and select Favorites to find activities and spots you have saved.'
-  },
-  'tutorial.step7.title': {
-    de: 'Filter & Umkreis',
-    en: 'Filters & Radius'
-  },
-  'tutorial.step7.description': {
-    de: 'Im Filterpanel wählst du eine Ansicht und blendest Kategorien mit dem Auge ein oder aus. Den Umkreis stellst du neben der Suche ein.',
-    en: 'Choose a view in the filter panel and use the eye to show or hide categories. Adjust the radius next to search.'
-  },
-  'tutorial.step8.title': {
-    de: 'Aktivität an einem Ort',
-    en: 'Activity at a Spot'
-  },
-  'tutorial.step8.description': {
-    de: 'Mit dem + an einem Ort kannst du direkt dort eine Aktivität erstellen.',
-    en: 'Use the + button on a spot to host an activity right there.'
-  },
-  'tutorial.step9.title': {
-    de: 'Eigene Aktivität erstellen',
-    en: 'Create Custom Activity'
-  },
-  'tutorial.step9.description': {
-    de: 'Mit dem + unten kannst du eine eigene Aktivität unabhängig von einem vorgeschlagenen Ort erstellen.',
-    en: 'Tap the + button below to create your own custom activity anytime.'
-  },
-  'tutorial.step10.title': {
-    de: 'Entdecken',
-    en: 'Explore'
-  },
-  'tutorial.step10.description': {
-    de: 'Swipe durch Aktivitäten und Orte und finde schnell, was dich interessiert.',
-    en: 'Swipe through activities and spots to quickly find what interests you.'
-  },
-  'tutorial.step11.title': {
-    de: 'Karte',
-    en: 'Map'
-  },
-  'tutorial.step11.description': {
-    de: 'Auf der Karte siehst du Aktivitäten und Orte direkt in deiner Umgebung.',
-    en: 'View activities and spots geographically around you on the map.'
-  },
-  'tutorial.step12.title': {
-    de: 'Chats',
-    en: 'Chats'
-  },
-  'tutorial.step12.description': {
-    de: 'Hier schreibst du mit den Teilnehmern deiner Aktivitäten und planst eure Treffen.',
-    en: 'Chat with participants of your activities and organize meetups.'
-  },
-  'tutorial.step13.title': {
-    de: 'Profil',
-    en: 'Profile'
-  },
-  'tutorial.step13.description': {
-    de: 'Hier verwaltest du dein Profil, deine Aktivitäten, Favoriten und Einstellungen.',
-    en: 'Manage your profile, hosted activities, saved spots, and settings.'
-  },
-  'tutorial.step14.title': {
-    de: 'Regeln & Sicherheit',
-    en: 'Rules & Safety'
-  },
-  'tutorial.step14.description': {
-    de: 'Bleib stets respektvoll und freundlich. Beleidigungen sind nicht erlaubt – passe bei Treffen mit anderen immer auf deine Sicherheit auf!',
-    en: 'Be respectful and friendly at all times. Insults are not tolerated – stay safe when meeting others in person!'
-  },
   'tutorial.next': {
     de: 'Weiter',
     en: 'Next'
@@ -914,10 +802,6 @@ const APP_TRANSLATIONS: Record<string, { de: string | ((...args: any[]) => strin
   'tutorial.back': {
     de: 'Zurück',
     en: 'Back'
-  },
-  'tutorial.skip': {
-    de: 'Überspringen',
-    en: 'Skip'
   },
   'tutorial.progress': {
     de: (current: number, total: number) => `${current} von ${total}`,

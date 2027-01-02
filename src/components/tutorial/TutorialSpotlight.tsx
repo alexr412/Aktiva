@@ -1,86 +1,77 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
-export interface TargetRect {
-  id: string;
-  top: number;
-  left: number;
-  width: number;
-  height: number;
+interface SpotlightTarget {
+  element: HTMLElement;
+  rect: { top: number; left: number; width: number; height: number };
 }
 
-export function useTargetRect(targetId: string): TargetRect | null {
-  const rects = useTargetRects([targetId]);
-  return rects[0] || null;
-}
+export function useSpotlightTarget(targetId: string | null) {
+  const [target, setTarget] = useState<SpotlightTarget | null>(null);
 
-export function useTargetRects(targetIds: (string | undefined)[]): TargetRect[] {
-  const validIdsKey = targetIds.filter(Boolean).join(',');
-  const [rects, setRects] = useState<TargetRect[]>([]);
-
-  const updateRects = useCallback(() => {
-    const validIds = validIdsKey.split(',').filter(Boolean);
-    const result: TargetRect[] = [];
-
-    for (const id of validIds) {
-      const element = document.querySelector(`[data-tutorial-id="${id}"]`);
-      if (element) {
-        const r = element.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          result.push({
-            id,
-            top: r.top,
-            left: r.left,
-            width: r.width,
-            height: r.height,
-          });
-        }
-      }
+  useLayoutEffect(() => {
+    if (!targetId) {
+      setTarget(null);
+      return;
     }
 
-    setRects(result);
-  }, [validIdsKey]);
+    let observedElement: HTMLElement | undefined;
+    let frame = 0;
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
 
-  useEffect(() => {
-    updateRects();
+    function update() {
+      const element = Array.from(document.querySelectorAll<HTMLElement>(`[data-tutorial-id="${targetId}"]`))
+        .find(node => node.offsetWidth > 0 && node.offsetHeight > 0 && getComputedStyle(node).visibility === 'visible');
 
-    const validIds = validIdsKey.split(',').filter(Boolean);
-    const elements: Element[] = [];
-    let resizeObserver: ResizeObserver | null = null;
+      if (element !== observedElement) {
+        resizeObserver.disconnect();
+        observedElement = element;
+        if (element) {
+          element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+          resizeObserver.observe(element);
+        }
+      }
 
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        updateRects();
+      if (!element) {
+        setTarget(null);
+        return;
+      }
+
+      const bounds = element.getBoundingClientRect();
+      const left = Math.max(0, bounds.left);
+      const top = Math.max(0, bounds.top);
+      const width = Math.min(window.innerWidth, bounds.right) - left;
+      const height = Math.min(window.innerHeight, bounds.bottom) - top;
+      setTarget(previous => {
+        if (width <= 0 || height <= 0) return null;
+        if (previous?.element === element && previous.rect.top === top && previous.rect.left === left &&
+            previous.rect.width === width && previous.rect.height === height) return previous;
+        return { element, rect: { top, left, width, height } };
       });
     }
 
-    for (const id of validIds) {
-      const element = document.querySelector(`[data-tutorial-id="${id}"]`);
-      if (element) {
-        elements.push(element);
-        resizeObserver?.observe(element);
-      }
+    function scheduleUpdate() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
     }
 
-    const handleWindowEvents = () => {
-      updateRects();
-    };
-
-    window.addEventListener('resize', handleWindowEvents, { passive: true });
-    window.addEventListener('orientationchange', handleWindowEvents, { passive: true });
-    window.addEventListener('scroll', handleWindowEvents, { passive: true });
+    update();
+    const observer = new MutationObserver(records => {
+      if (records.some(record => !(record.target as Element).closest?.('[data-tutorial-overlay]'))) scheduleUpdate();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('scroll', scheduleUpdate, { capture: true, passive: true });
 
     return () => {
-      if (resizeObserver) {
-        elements.forEach((el) => resizeObserver?.unobserve(el));
-        resizeObserver.disconnect();
-      }
-      window.removeEventListener('resize', handleWindowEvents);
-      window.removeEventListener('orientationchange', handleWindowEvents);
-      window.removeEventListener('scroll', handleWindowEvents);
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      observer.disconnect();
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('scroll', scheduleUpdate, true);
     };
-  }, [validIdsKey, updateRects]);
+  }, [targetId]);
 
-  return rects;
+  return target?.element.dataset.tutorialId === targetId ? target : null;
 }

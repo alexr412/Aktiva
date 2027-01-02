@@ -57,8 +57,7 @@ import spotStyles from '@/components/activa/spot-card.module.css';
 import { CreateActivityDialog } from '@/components/activa/create-activity-dialog';
 import { ActivityIdeas } from '@/components/activa/activity-ideas';
 import type { ActivityIdea } from '@/lib/activity-ideas';
-import { AppTutorialProvider, useAppTutorial } from '@/lib/tutorial/tutorial-context';
-import { TutorialOverlay } from '@/components/tutorial/TutorialOverlay';
+import { useAppTutorial } from '@/lib/tutorial/tutorial-context';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useFriendRadar } from '@/hooks/use-friend-radar';
@@ -203,6 +202,7 @@ function HomeContent() {
 
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
   const [activityModalPlace, setActivityModalPlace] = useState<Place | 'custom' | null>(null);
+  const { dialogOpen: tutorialDialogOpen, onDialogChange, skipTutorial } = useAppTutorial();
   const [presetTitle, setPresetTitle] = useState('');
   const [presetCategory, setPresetCategory] = useState<string | undefined>(undefined);
   const [activeCategory, setActiveCategory] = useState<string[]>([]);
@@ -1499,6 +1499,7 @@ function HomeContent() {
     setPresetTitle('');
     setPresetCategory(undefined);
     setActivityModalPlace('custom');
+    onDialogChange('create', true);
   };
 
   const handleStartActivityIdea = (idea: ActivityIdea) => {
@@ -1519,6 +1520,7 @@ function HomeContent() {
     try {
       const newActivityRef = await createActivity(submission);
       setActivityModalPlace(null);
+      if (tutorialDialogOpen) skipTutorial();
       router.push(`/chat/${newActivityRef.id}`);
       return true;
     } catch (error: any) {
@@ -2224,6 +2226,7 @@ function HomeContent() {
                     <Input 
                       type="search" enterKeyHint="search"
                       id="search-input"
+                      data-tutorial-id="feed-search"
                       aria-label={language === "de" ? "Aktivitätssuche" : "Activity search"}
                       placeholder={language === "de" ? "Was möchtest du unternehmen?" : "What do you want to do?"} 
                       value={searchQuery} 
@@ -2295,6 +2298,7 @@ function HomeContent() {
             <div className="px-4 sm:px-6">
               <CategoryFilters 
                 presentation="panel"
+                onPanelOpenChange={(open) => onDialogChange('filters', open)}
                 toolbar={{
                   title: !isOpenRoomsMode && !isCommunityCategory && !isMySpotsCategory && !isFavoritesCategory ? (language === 'de' ? 'Spots entdecken' : 'Discover spots') : undefined,
                   actions: !isOpenRoomsMode && !isCommunityCategory && !isMySpotsCategory ? <FeedSortSelect compact value={sortBy} language={language} onChange={value => {
@@ -2373,6 +2377,7 @@ function HomeContent() {
         onOpenChange={(open) => {
           if (!open) {
             setActivityModalPlace(null);
+            onDialogChange('create', false);
             setPresetTitle('');
             setPresetCategory(undefined);
           }
@@ -2392,19 +2397,8 @@ function HomeContent() {
         isOpen={isPremiumUpsellOpen}
         onClose={() => setIsPremiumUpsellOpen(false)}
       />
-      <FeedTutorialDialogListener activityModalPlace={activityModalPlace} />
     </>
   );
-}
-
-function FeedTutorialDialogListener({ activityModalPlace }: { activityModalPlace: any }) {
-  const { onDialogOpen } = useAppTutorial();
-  useEffect(() => {
-    if (activityModalPlace) {
-      onDialogOpen(true);
-    }
-  }, [activityModalPlace, onDialogOpen]);
-  return null;
 }
 
 export default function Home() {

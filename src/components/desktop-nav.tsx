@@ -24,13 +24,13 @@ export function DesktopNav({ className, flat = false }: { className?: string; fl
       {MAIN_NAV_ITEMS.map((item) => {
         const isActive = getIsActiveNav(item.href, pathname);
         const label = language === 'de' ? item.labelDe : item.labelEn;
-        const headerTutorialId = item.href === '/' ? 'header-feed' : item.href === '/explore' ? 'header-explore' : item.href === '/map' ? 'header-map' : item.href === '/chat' ? 'header-chat' : item.href === '/profile' ? 'header-profile' : undefined;
+        const tutorialId = item.href === '/' ? 'nav-feed' : `nav-${item.href.slice(1)}`;
 
         return (
           <Link
             key={item.href}
             href={item.href}
-            data-tutorial-id={headerTutorialId}
+            data-tutorial-id={tutorialId}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
               'relative flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs transition-colors duration-200',

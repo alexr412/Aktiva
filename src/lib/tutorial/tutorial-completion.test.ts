@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { TUTORIAL_STEPS, type TutorialAction } from './tutorial-config';
 
-console.log('🧪 Starting 14-Step Tutorial Controller & Completion Logic Unit Tests (Cases A - F)...\n');
+const finalStep = TUTORIAL_STEPS.length;
+
+console.log('🧪 Starting Tutorial Controller & Completion Logic Unit Tests (Cases A - F)...\n');
 
 interface MockControllerState {
   isActive: boolean;
@@ -10,7 +14,7 @@ interface MockControllerState {
   writeCount: number;
   writeError: Error | null;
   isWritingRef: boolean;
-  step9WasOpened: boolean;
+  dialogOpen: boolean;
 }
 
 function createMockTutorialController(initialState: Partial<MockControllerState> = {}) {
@@ -22,7 +26,7 @@ function createMockTutorialController(initialState: Partial<MockControllerState>
     writeCount: 0,
     writeError: null,
     isWritingRef: false,
-    step9WasOpened: false,
+    dialogOpen: false,
     ...initialState,
   };
 
@@ -49,19 +53,19 @@ function createMockTutorialController(initialState: Partial<MockControllerState>
     }
   };
 
-  const onDialogOpen = async (open: boolean) => {
-    if (!state.isActive || state.currentStepIndex !== 9) return;
+  const onDialogOpen = async (action: TutorialAction, open: boolean) => {
+    if (!state.isActive || TUTORIAL_STEPS[state.currentStepIndex - 1].action !== action) return;
 
     if (open === true) {
-      state.step9WasOpened = true;
-    } else if (open === false && state.step9WasOpened) {
-      state.step9WasOpened = false;
-      state.currentStepIndex = 10;
+      state.dialogOpen = true;
+    } else if (open === false && state.dialogOpen) {
+      state.dialogOpen = false;
+      state.currentStepIndex += 1;
     }
   };
 
   const nextStep = async () => {
-    if (state.currentStepIndex < 14) {
+    if (state.currentStepIndex < finalStep) {
       state.currentStepIndex += 1;
     } else {
       await completeTutorial();
@@ -71,40 +75,37 @@ function createMockTutorialController(initialState: Partial<MockControllerState>
   return { state, onDialogOpen, nextStep, completeTutorial };
 }
 
-// Fall A: Step 9 Dialog Open -> Close Lifecycle (Advances to Step 10 ONLY after open === false with 0 Writes)
-console.log('Case A: Step 9 Dialog Lifecycle (Open -> Remains Step 9; Close -> Step 10 with 0 Writes)');
+// Opening either app dialog pauses the tour until that same dialog closes.
+for (const action of ['filters', 'create'] as const) {
+  test(`${action} resumes the tour after closing`, async () => {
+    const index = TUTORIAL_STEPS.findIndex(step => step.action === action) + 1;
+    assert.ok(index > 0);
+    const controller = createMockTutorialController({ currentStepIndex: index });
+    const unrelatedAction = action === 'filters' ? 'create' : 'filters';
+    await controller.onDialogOpen(action, false);
+    assert.equal(controller.state.currentStepIndex, index);
+    await controller.onDialogOpen(action, true);
+    assert.equal(controller.state.dialogOpen, true);
+    await controller.onDialogOpen(unrelatedAction, false);
+    assert.equal(controller.state.currentStepIndex, index);
+    await controller.onDialogOpen(action, false);
+    assert.equal(controller.state.dialogOpen, false);
+    assert.equal(controller.state.currentStepIndex, index + 1);
+    assert.equal(controller.state.writeCount, 0);
+    await controller.onDialogOpen(action, false);
+    assert.equal(controller.state.currentStepIndex, index + 1);
+  });
+}
+
+// Fall B: Final Step Final Completion -> 1 Write & Deactivation
+console.log('\nCase B: Final Step Final Completion (Final Step finish -> 1 Write)');
 (async () => {
-  const ctrl = createMockTutorialController({ currentStepIndex: 9, isActive: true });
-  
-  // 1. Dialog opens
-  await ctrl.onDialogOpen(true);
-  assert.strictEqual(ctrl.state.currentStepIndex, 9, 'Must remain on Step 9 while dialog is open');
-  assert.strictEqual(ctrl.state.step9WasOpened, true, 'Flag step9WasOpened must be true');
-  assert.strictEqual(ctrl.state.writeCount, 0, '0 writes when dialog opens');
-
-  // 2. Dialog closes
-  await ctrl.onDialogOpen(false);
-  assert.strictEqual(ctrl.state.currentStepIndex, 10, 'Must advance to Step 10 after dialog closes');
-  assert.strictEqual(ctrl.state.step9WasOpened, false, 'Flag step9WasOpened must reset to false');
-  assert.strictEqual(ctrl.state.writeCount, 0, '0 writes when dialog closes');
-  assert.strictEqual(ctrl.state.isActive, true, 'Tutorial remains active for steps 10-14');
-
-  // 3. Duplicate close event ignores
-  await ctrl.onDialogOpen(false);
-  assert.strictEqual(ctrl.state.currentStepIndex, 10, 'Duplicate close event does not re-trigger step transition');
-
-  console.log('  ✅ Case A PASSED: Step 9 advances to 10 ONLY after dialog close (open === false) with 0 Firestore writes');
-})();
-
-// Fall B: Step 14 Final Completion -> 1 Write & Deactivation
-console.log('\nCase B: Step 14 Final Completion (Step 14 finish -> 1 Write)');
-(async () => {
-  const ctrl = createMockTutorialController({ currentStepIndex: 14, isActive: true });
+  const ctrl = createMockTutorialController({ currentStepIndex: finalStep, isActive: true });
   await ctrl.nextStep();
 
-  assert.strictEqual(ctrl.state.writeCount, 1, 'Exactly 1 write at Step 14 finish');
-  assert.strictEqual(ctrl.state.isActive, false, 'Tutorial deactivates after step 14');
-  console.log('  ✅ Case B PASSED: Exactly 1 Firestore write at Step 14 finish');
+  assert.strictEqual(ctrl.state.writeCount, 1, 'Exactly 1 write at Final Step finish');
+  assert.strictEqual(ctrl.state.isActive, false, 'Tutorial deactivates after the final step');
+  console.log('  ✅ Case B PASSED: Exactly 1 Firestore write at Final Step finish');
 })();
 
 // Fall C: Skip Action -> 1 Write & Deactivation
@@ -122,7 +123,7 @@ console.log('\nCase C: Skip Action at Step 4 (Skip -> 1 Write)');
 console.log('\nCase D: Write Failure (Firestore error caught gracefully)');
 (async () => {
   const ctrl = createMockTutorialController({
-    currentStepIndex: 14,
+    currentStepIndex: finalStep,
     isActive: true,
     writeError: new Error('Firestore write failed: PERMISSION_DENIED'),
   });
@@ -135,9 +136,9 @@ console.log('\nCase D: Write Failure (Firestore error caught gracefully)');
 })();
 
 // Fall E: Replay Mode -> 0 Writes on Finish
-console.log('\nCase E: Replay Mode (Step 14 finish in replay -> 0 Writes)');
+console.log('\nCase E: Replay Mode (Final Step finish in replay -> 0 Writes)');
 (async () => {
-  const ctrl = createMockTutorialController({ currentStepIndex: 14, isActive: true, isReplay: true });
+  const ctrl = createMockTutorialController({ currentStepIndex: finalStep, isActive: true, isReplay: true });
   await ctrl.nextStep();
 
   assert.strictEqual(ctrl.state.writeCount, 0, 'Replay mode must trigger 0 writes');
@@ -148,11 +149,11 @@ console.log('\nCase E: Replay Mode (Step 14 finish in replay -> 0 Writes)');
 // Fall F: Double Invocation Deduplication
 console.log('\nCase F: Double Invocation Deduplication (Max 1 Write)');
 (async () => {
-  const ctrl = createMockTutorialController({ currentStepIndex: 14, isActive: true });
+  const ctrl = createMockTutorialController({ currentStepIndex: finalStep, isActive: true });
   await Promise.all([ctrl.completeTutorial(), ctrl.completeTutorial()]);
 
   assert.strictEqual(ctrl.state.writeCount, 1, 'Max 1 write on double invocation');
   console.log('  ✅ Case F PASSED: Deduplication ref lock ensures max 1 write');
 })();
 
-console.log('\n🎉 ALL 14-STEP TUTORIAL CONTROLLER TESTS PASSED SUCCESSFULLY!');
+console.log('\n🎉 ALL TUTORIAL CONTROLLER TESTS PASSED SUCCESSFULLY!');
