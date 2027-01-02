@@ -32,6 +32,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
           <li><strong>Profildaten:</strong> Benutzername, Bio, Geburtsdatum, Alter, Geschlecht, Interessen, "Social Battery" (Zweck: Personalisierung und Prüfung des Mindestalters von 16 Jahren).</li>
           <li><strong>Standortdaten:</strong> Präzise GPS-Koordinaten (Zweck: Ermittlung lokaler Aktivitäten via Geoapify).</li>
           <li><strong>Soziale Daten:</strong> Chat-Nachrichten, Freundesliste, Aktivitätsteilnahmen (Zweck: In-App-Interaktion).</li>
+          <li><strong>Supportdaten:</strong> Ticketnummer, Kategorie, Betreff, Nachricht, Kontokennung, Bearbeitungsstatus, Zeitstempel und gegebenenfalls Geräteplattform und App-Version. Wir nutzen diese Daten, um deine Anfrage zu bearbeiten.</li>
         </ul>
       </div>
 
@@ -43,6 +44,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
           <li><strong>MapTiler und OpenFreeMap:</strong> Darstellung von Karten. Beim Laden werden unter anderem die angeforderte Kartenregion und die IP-Adresse an den jeweiligen Anbieter übertragen.</li>
           <li><strong>Groq und Google Gemini:</strong> Optionale Auswertung von Suchtexten beziehungsweise numerische Aufbereitung von Aktivitätstexten für die Suche. Einfache Suchanfragen werden nach Möglichkeit ohne KI verarbeitet.</li>
           <li><strong>Vercel Inc.:</strong> Hosting der API und Web-Komponenten.</li>
+          <li><strong>Resend:</strong> Versand von Registrierungs- und Supportbestätigungen. Für eine Supportbestätigung erhält der Versanddienst die bestätigte E-Mail-Adresse, die Ticketnummer, den Betreff und den Nachrichtentext.</li>
         </ul>
       </div>
       <AccountDeletionInfo />
